@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>09 · EHR Workspace</title>
+<title>09 Â· EHR Workspace</title>
 <style>
   :root {
     --bg: #f4f6fb;
@@ -295,7 +295,7 @@
       </div>
       <div>
         <div class="brand-name">MediCore</div>
-        <div class="brand-sub">St. Mary's · ICU</div>
+        <div class="brand-sub">St. Mary's Â· ICU</div>
       </div>
     </div>
 
@@ -349,7 +349,7 @@
         <div class="user-avatar">AM</div>
         <div>
           <div class="user-name">Dr. Aarya Mehta</div>
-          <div class="user-role">Attending physician · ICU</div>
+          <div class="user-role">Attending physician Â· ICU</div>
         </div>
       </div>
     </div>
@@ -364,7 +364,7 @@
       <div class="top-search">
         <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         Search records, notes, orders
-        <kbd>⌘ K</kbd>
+        <kbd>âŒ˜ K</kbd>
       </div>
       <div class="top-right">
         <div class="demo" role="group" aria-label="Demo scenario">
@@ -384,9 +384,9 @@
     <main class="content">
       <div class="page-head">
         <div>
-          <div class="eyebrow">Patient record · ICU</div>
+          <div class="eyebrow">Patient record Â· ICU</div>
           <h1>Patient overview</h1>
-          <p>Live observations from bedside sensor hub ESP32-A7 · updated every second</p>
+          <p>Live observations from bedside sensor hub ESP32-A7 Â· updated every second</p>
         </div>
         <div class="head-actions">
           <button class="btn ghost">
@@ -410,8 +410,8 @@
             </div>
             <div class="b-chips">
               <span class="b-chip">MRN PT-0042</span>
-              <span class="b-chip">58 years · Female</span>
-              <span class="b-chip">ICU-03 · Bed 3</span>
+              <span class="b-chip">58 years Â· Female</span>
+              <span class="b-chip">ICU-03 Â· Bed 3</span>
               <span class="b-chip">Blood type O+</span>
               <span class="b-chip red">Allergy: Penicillin</span>
             </div>
@@ -428,7 +428,7 @@
           <button class="chart-tab">Medications</button>
           <button class="chart-tab">Notes</button>
           <button class="chart-tab">Documents</button>
-          <span class="tab-right"><i></i>Telemetry connected · <span id="lastSync">now</span></span>
+          <span class="tab-right"><i></i>Telemetry connected Â· <span id="lastSync">now</span></span>
         </nav>
       </section>
 
@@ -447,7 +447,7 @@
           </div>
           <div class="sum-value"><b id="hrVal">--</b><span>bpm</span></div>
           <canvas class="sum-spark" id="hrSpark"></canvas>
-          <div class="sum-foot"><span>Range <b>60–100</b></span><span id="hrDelta">steady</span></div>
+          <div class="sum-foot"><span>Range <b>60â€“100</b></span><span id="hrDelta">steady</span></div>
         </article>
 
         <article class="sum-card" data-vital="spo2">
@@ -456,9 +456,9 @@
             <span class="sum-label">Blood oxygen</span>
             <span class="sum-state" id="sumState-spo2">Normal</span>
           </div>
-          <div class="sum-value"><b id="spo2Val">--</b><span>% SpO₂</span></div>
+          <div class="sum-value"><b id="spo2Val">--</b><span>% SpOâ‚‚</span></div>
           <canvas class="sum-spark" id="spo2Spark"></canvas>
-          <div class="sum-foot"><span>Range <b>95–100</b></span><span id="spo2Delta">steady</span></div>
+          <div class="sum-foot"><span>Range <b>95â€“100</b></span><span id="spo2Delta">steady</span></div>
         </article>
 
         <article class="sum-card" data-vital="temp">
@@ -467,9 +467,9 @@
             <span class="sum-label">Temperature</span>
             <span class="sum-state" id="sumState-temp">Normal</span>
           </div>
-          <div class="sum-value"><b id="tempVal">--</b><span>°F</span></div>
+          <div class="sum-value"><b id="tempVal">--</b><span>Â°F</span></div>
           <canvas class="sum-spark" id="tempSpark"></canvas>
-          <div class="sum-foot"><span>Range <b>97–99</b></span><span id="tempDelta">steady</span></div>
+          <div class="sum-foot"><span>Range <b>97â€“99</b></span><span id="tempDelta">steady</span></div>
         </article>
 
         <article class="sum-card device-card">
@@ -492,7 +492,7 @@
           <div class="card-head">
             <div>
               <div class="card-title">Recent readings</div>
-              <div class="card-sub">Automatically recorded · most recent first</div>
+              <div class="card-sub">Automatically recorded Â· most recent first</div>
             </div>
             <div class="right">
               <div class="mini-tabs"><button class="active">All</button><button>Abnormal</button></div>
@@ -502,7 +502,7 @@
           <div class="table-wrap">
             <table class="readings">
               <thead>
-                <tr><th>Time</th><th>Heart rate</th><th>SpO₂</th><th>Temp</th><th>Status</th><th>Source</th></tr>
+                <tr><th>Time</th><th>Heart rate</th><th>SpOâ‚‚</th><th>Temp</th><th>Status</th><th>Source</th></tr>
               </thead>
               <tbody id="readingRows"></tbody>
             </table>
@@ -539,21 +539,21 @@
             <ul class="activity-list" id="activityList"></ul>
             <div class="activity-foot">
               <span>Alarm debounce <b>3s</b></span>
-              <span>Limits HR 60–100 · SpO₂ 95–100 · T 97–99</span>
+              <span>Limits HR 60â€“100 Â· SpOâ‚‚ 95â€“100 Â· T 97â€“99</span>
             </div>
           </section>
         </div>
       </div>
 
       <footer class="foot">
-        <span><b>MediCore EHR</b> · Patient Health Monitoring System · demo environment</span>
-        <span>Fictional patient data · not for clinical use · v3.2.1</span>
+        <span><b>MediCore EHR</b> Â· Patient Health Monitoring System Â· demo environment</span>
+        <span>Fictional patient data Â· not for clinical use Â· v3.2.1</span>
       </footer>
     </main>
   </div>
 </div>
 
-<script src="sim.js"></script>
+<script src="sim.js?v=6"></script>
 <script>
 (function () {
   const $ = (sel) => document.querySelector(sel);
@@ -607,7 +607,7 @@
     const diff = data[data.length - 1] - data[Math.max(0, data.length - 11)];
     const threshold = key === 'temp' ? .15 : key === 'spo2' ? .6 : 1.4;
     if (Math.abs(diff) < threshold) return 'steady';
-    return (diff > 0 ? '↑ ' : '↓ ') + (key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff))) + ' / 10s';
+    return (diff > 0 ? 'â†‘ ' : 'â†“ ') + (key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff))) + ' / 10s';
   }
 
   function updateVital(key, s) {
@@ -645,7 +645,7 @@
         '<td><span class="time">' + (i === 0 ? '<i></i>' : '') + VitalsSim.formatTime(when) + '</span></td>' +
         '<td class="num"><b>' + Math.round(hr) + '</b><small>bpm</small></td>' +
         '<td class="num"><b>' + Math.round(spo2) + '</b><small>%</small></td>' +
-        '<td class="num"><b>' + temp.toFixed(1) + '</b><small>°F</small></td>' +
+        '<td class="num"><b>' + temp.toFixed(1) + '</b><small>Â°F</small></td>' +
         '<td><span class="pill ' + (level === 'normal' ? '' : level) + '"><i></i>' + label + '</span></td>' +
         '<td style="font-size:8px;color:#94a1b5">ESP32-A7</td>' +
       '</tr>';
@@ -665,7 +665,7 @@
     if (s.overall.level === 'normal') { strip.hidden = true; return; }
     strip.hidden = false;
     strip.className = 'alert-strip' + (s.overall.level === 'critical' ? ' critical' : '');
-    $('#alertTitle').textContent = s.overall.level === 'critical' ? 'Critical vitals — check patient now.' : 'Reading outside normal range.';
+    $('#alertTitle').textContent = s.overall.level === 'critical' ? 'Critical vitals â€” check patient now.' : 'Reading outside normal range.';
     $('#alertNote').textContent = s.overall.level === 'critical'
       ? 'Sustained abnormal reading from bedside hub. Alarm active.'
       : 'Warning band reached. Alarm will escalate after 3 seconds.';

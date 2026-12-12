@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>01 · Dark Clinical Console</title>
+<title>01 Â· Dark Clinical Console</title>
 <style>
   :root {
     --bg: #080e13;
@@ -287,7 +287,7 @@
 <div class="app">
   <header class="topbar">
     <a class="brand" href="index.html">
-      <span class="brand-mark">✚</span>
+      <span class="brand-mark">âœš</span>
       <span class="brand-name">Pulse<b>Track</b></span>
       <span class="env">ICU</span>
     </a>
@@ -307,24 +307,24 @@
     <div class="p-name">
       <div class="eyebrow">Patient</div>
       <h1>Jane Doe</h1>
-      <div class="meta">Post-op monitoring · day 2</div>
+      <div class="meta">Post-op monitoring Â· day 2</div>
     </div>
     <dl class="p-grid">
       <div><dt>Patient ID</dt><dd>PT-0042</dd></div>
-      <div><dt>Age</dt><dd>58 · Female</dd></div>
-      <div><dt>Room</dt><dd>ICU-03 · Bed 3</dd></div>
+      <div><dt>Age</dt><dd>58 Â· Female</dd></div>
+      <div><dt>Room</dt><dd>ICU-03 Â· Bed 3</dd></div>
       <div><dt>Attending</dt><dd>Dr. A. Mehta</dd></div>
     </dl>
     <div class="live">
       <span class="live-dot"></span>
-      <div><strong>Live feed</strong><small><span id="battery">94</span>% battery · signal 4/5</small></div>
+      <div><strong>Live feed</strong><small><span id="battery">94</span>% battery Â· signal 4/5</small></div>
     </div>
   </section>
 
   <div class="alert-banner" id="alertBanner" hidden>
     <span class="alert-icon" id="alertIcon">!</span>
     <div class="alert-text">
-      <strong id="alertTitle">Critical — check patient now</strong>
+      <strong id="alertTitle">Critical â€” check patient now</strong>
       <span id="alertNote">Readings far out of range.</span>
     </div>
     <span class="alert-time" id="alertTime"></span>
@@ -340,7 +340,7 @@
         <span class="value" id="hrVal">--</span>
         <span class="status-chip" id="hrChip">Normal</span>
       </div>
-      <div class="vital-range" id="hrRange">Normal 60–100 bpm</div>
+      <div class="vital-range" id="hrRange">Normal 60â€“100 bpm</div>
       <canvas class="spark" id="hrSpark"></canvas>
       <div class="vital-foot"><span class="delta" id="hrDelta">steady</span><span class="sensor"><i></i>connected</span></div>
     </article>
@@ -348,13 +348,13 @@
     <article class="vital" data-vital="spo2">
       <div class="vital-head">
         <div class="vital-label"><i></i>Blood oxygen</div>
-        <span class="unit">% SpO₂</span>
+        <span class="unit">% SpOâ‚‚</span>
       </div>
       <div class="reading">
         <span class="value" id="spo2Val">--</span>
         <span class="status-chip" id="spo2Chip">Normal</span>
       </div>
-      <div class="vital-range" id="spo2Range">Normal 95–100 %</div>
+      <div class="vital-range" id="spo2Range">Normal 95â€“100 %</div>
       <canvas class="spark" id="spo2Spark"></canvas>
       <div class="vital-foot"><span class="delta" id="spo2Delta">steady</span><span class="sensor"><i></i>connected</span></div>
     </article>
@@ -362,13 +362,13 @@
     <article class="vital" data-vital="temp">
       <div class="vital-head">
         <div class="vital-label"><i></i>Body temperature</div>
-        <span class="unit">°F</span>
+        <span class="unit">Â°F</span>
       </div>
       <div class="reading">
         <span class="value" id="tempVal">--</span>
         <span class="status-chip" id="tempChip">Normal</span>
       </div>
-      <div class="vital-range" id="tempRange">Normal 97–99 °F</div>
+      <div class="vital-range" id="tempRange">Normal 97â€“99 Â°F</div>
       <canvas class="spark" id="tempSpark"></canvas>
       <div class="vital-foot"><span class="delta" id="tempDelta">steady</span><span class="sensor"><i></i>connected</span></div>
     </article>
@@ -379,7 +379,7 @@
       <div class="panel-head">
         <div>
           <div class="panel-title">Heart rate trend</div>
-          <div class="panel-sub">Last 48 seconds · sampled every 1s</div>
+          <div class="panel-sub">Last 48 seconds Â· sampled every 1s</div>
         </div>
         <div class="legend">
           <span><i></i>heart rate</span>
@@ -391,7 +391,7 @@
         <div><label>Average</label><b id="avgHr">--<small>bpm</small></b></div>
         <div><label>Minimum</label><b id="minHr">--<small>bpm</small></b></div>
         <div><label>Maximum</label><b id="maxHr">--<small>bpm</small></b></div>
-        <div><label>Device</label><b>ESP32<small>· ward 3</small></b></div>
+        <div><label>Device</label><b>ESP32<small>Â· ward 3</small></b></div>
       </div>
     </article>
 
@@ -400,7 +400,7 @@
         <div class="panel-head">
           <div>
             <div class="panel-title">Alarm thresholds</div>
-            <div class="panel-sub">Warning band · critical triggers further out</div>
+            <div class="panel-sub">Warning band Â· critical triggers further out</div>
           </div>
           <span class="live-tag"><i></i>armed</span>
         </div>
@@ -410,7 +410,7 @@
             <span class="t-box">60</span><span class="t-sep">to</span><span class="t-box">100</span>
           </div>
           <div class="t-row">
-            <div class="t-name"><i id="thr-dot-spo2"></i>SpO₂</div>
+            <div class="t-name"><i id="thr-dot-spo2"></i>SpOâ‚‚</div>
             <span class="t-box">95</span><span class="t-sep">to</span><span class="t-box">100</span>
           </div>
           <div class="t-row">
@@ -432,13 +432,13 @@
   </section>
 
   <footer class="page-foot">
-    <span><i></i>Demo environment · simulated feed</span>
+    <span><i></i>Demo environment Â· simulated feed</span>
     <span><i></i>Patient data is fictional</span>
     <span><i></i>PulseTrack v1.0</span>
   </footer>
 </div>
 
-<script src="sim.js"></script>
+<script src="sim.js?v=6"></script>
 <script>
 (function () {
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -582,8 +582,8 @@
     const then = data[Math.max(0, data.length - 11)];
     const diff = now - then;
     const abs = key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff));
-    if (Math.abs(diff) < (key === 'temp' ? 0.15 : 1.5)) return 'steady · 10s';
-    return (diff > 0 ? '▲ ' : '▼ ') + abs + ' · 10s';
+    if (Math.abs(diff) < (key === 'temp' ? 0.15 : 1.5)) return 'steady Â· 10s';
+    return (diff > 0 ? 'â–² ' : 'â–¼ ') + abs + ' Â· 10s';
   }
 
   function updateVital(key, s) {
@@ -599,7 +599,7 @@
     $('#' + key + 'Range').textContent =
       st.level === 'normal'
         ? 'Normal ' + st.normal + ' ' + st.unit
-        : st.label + ' · ' + (val > st.max ? 'above' : 'below') + ' ' + st.normal + ' ' + st.unit;
+        : st.label + ' Â· ' + (val > st.max ? 'above' : 'below') + ' ' + st.normal + ' ' + st.unit;
     drawSpark($('#' + key + 'Spark'), s.history[key], color);
     $('#' + key + 'Delta').textContent = deltaText(key, s.history[key]);
     const thrDot = $('#thr-dot-' + key);
@@ -616,9 +616,9 @@
     banner.className = 'alert-banner' + (s.overall.level === 'warning' ? ' warning' : '');
     $('#alertIcon').textContent = s.overall.level === 'critical' ? '!' : '!';
     $('#alertTitle').textContent = s.overall.level === 'critical'
-      ? 'Critical — reading far out of range, check patient now'
-      : 'Warning — one or more readings outside the normal range';
-    $('#alertNote').textContent = s.overall.note + ' · alarm debounce 3s';
+      ? 'Critical â€” reading far out of range, check patient now'
+      : 'Warning â€” one or more readings outside the normal range';
+    $('#alertNote').textContent = s.overall.note + ' Â· alarm debounce 3s';
     $('#alertTime').textContent = VitalsSim.formatTime(s.now);
   }
 

@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10 · Retro CRT Monitor</title>
+<title>10 Â· Retro CRT Monitor</title>
 <style>
   :root {
     --black: #040804;
@@ -264,9 +264,9 @@
 <body>
 <div class="bezel">
   <div class="bezel-top">
-    <span class="bezel-brand">◉ PHILIPS / CRT-80</span>
+    <span class="bezel-brand">â—‰ PHILIPS / CRT-80</span>
     <span>PATIENT VITAL SIGNS TERMINAL</span>
-    <span class="right"><i class="led"></i> POWER ON <span>REV 2.1 · 1987</span></span>
+    <span class="right"><i class="led"></i> POWER ON <span>REV 2.1 Â· 1987</span></span>
   </div>
 
   <div class="screen">
@@ -276,7 +276,7 @@
           <span class="term-logo">+</span>
           <div>
             <div class="term-title glow">VITAL SIGNS TERMINAL</div>
-            <div class="term-sub">Bedside monitoring unit · Ward 3 · ICU-03</div>
+            <div class="term-sub">Bedside monitoring unit Â· Ward 3 Â· ICU-03</div>
           </div>
         </div>
         <div class="head-sys">
@@ -297,19 +297,19 @@
         <span class="cell"><em>NAME</em><span class="name">JANE DOE</span></span>
         <span class="cell"><em>ID</em>PT-0042</span>
         <span class="cell"><em>AGE</em>58 / F</span>
-        <span class="cell"><em>ROOM</em>ICU-03 · BED 3</span>
+        <span class="cell"><em>ROOM</em>ICU-03 Â· BED 3</span>
         <span class="cell"><em>ATTENDING</em>DR. A. MEHTA</span>
-        <span class="right">POST-OP D2 · ADMITTED 12-09-2026</span>
+        <span class="right">POST-OP D2 Â· ADMITTED 12-09-2026</span>
       </div>
 
       <div class="alert-line" id="alertLine">
         <span class="tag" id="alertTag">[ OK ]</span>
-        <span class="text" id="alertText">ALL VITALS NOMINAL · no action required</span>
+        <span class="text" id="alertText">ALL VITALS NOMINAL Â· no action required</span>
         <span class="time" id="alertTime">last read --:--:--</span>
       </div>
 
       <div class="controls">
-        <span class="label">&gt; demo feed · <b>select simulated sensor state</b></span>
+        <span class="label">&gt; demo feed Â· <b>select simulated sensor state</b></span>
         <div class="demo" role="group" aria-label="Demo scenario">
           <span class="dlabel">[MODE]</span>
           <button data-mode="normal">Normal</button>
@@ -320,12 +320,12 @@
 
       <div class="monitor-grid">
         <section class="box wave-box">
-          <div class="box-head"><b>ECG II</b><span>LEAD II · 25 mm/s · 10 mm/mV</span><span class="right">FILTER 0.5–40 Hz</span></div>
+          <div class="box-head"><b>ECG II</b><span>LEAD II Â· 25 mm/s Â· 10 mm/mV</span><span class="right">FILTER 0.5â€“40 Hz</span></div>
           <div class="wave-area">
             <canvas id="ecg"></canvas>
             <div class="wave-overlay">
               <span>HR SOURCE <b>ECG</b></span>
-              <span>GAIN <b>10</b> · SPEED <b>25</b></span>
+              <span>GAIN <b>10</b> Â· SPEED <b>25</b></span>
             </div>
           </div>
           <div class="wave-foot">
@@ -338,35 +338,35 @@
         <aside class="box readouts">
           <div class="readout" data-vital="hr">
             <div class="ro-head"><span class="ro-label">Heart rate</span><span class="ro-status" id="hrStatus">[NORMAL]</span></div>
-            <div class="ro-main"><span class="ro-num" id="hrVal">---</span><span class="ro-unit">BPM</span><span class="ro-heart">♥</span></div>
-            <div class="ro-bar"><span>[<span class="bar" id="hrBar">████████████░░░░░░</span>]</span><span class="limits">060–100</span></div>
+            <div class="ro-main"><span class="ro-num" id="hrVal">---</span><span class="ro-unit">BPM</span><span class="ro-heart">â™¥</span></div>
+            <div class="ro-bar"><span>[<span class="bar" id="hrBar">â–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–‘â–‘â–‘â–‘â–‘â–‘</span>]</span><span class="limits">060â€“100</span></div>
           </div>
           <div class="readout" data-vital="spo2">
             <div class="ro-head"><span class="ro-label">Blood oxygen</span><span class="ro-status" id="spo2Status">[NORMAL]</span></div>
-            <div class="ro-main"><span class="ro-num" id="spo2Val">---</span><span class="ro-unit">% SpO₂</span><span class="ro-heart" style="animation-delay:.3s">♥</span></div>
-            <div class="ro-bar"><span>[<span class="bar" id="spo2Bar">███████████████░░░</span>]</span><span class="limits">095–100</span></div>
+            <div class="ro-main"><span class="ro-num" id="spo2Val">---</span><span class="ro-unit">% SpOâ‚‚</span><span class="ro-heart" style="animation-delay:.3s">â™¥</span></div>
+            <div class="ro-bar"><span>[<span class="bar" id="spo2Bar">â–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–‘â–‘â–‘</span>]</span><span class="limits">095â€“100</span></div>
           </div>
           <div class="readout" data-vital="temp">
             <div class="ro-head"><span class="ro-label">Temperature</span><span class="ro-status" id="tempStatus">[NORMAL]</span></div>
-            <div class="ro-main"><span class="ro-num" id="tempVal">--.-</span><span class="ro-unit">°F</span><span class="ro-heart" style="animation-delay:.6s">♥</span></div>
-            <div class="ro-bar"><span>[<span class="bar" id="tempBar">███████░░░░░░░░░░░░</span>]</span><span class="limits">97.0–99.0</span></div>
+            <div class="ro-main"><span class="ro-num" id="tempVal">--.-</span><span class="ro-unit">Â°F</span><span class="ro-heart" style="animation-delay:.6s">â™¥</span></div>
+            <div class="ro-bar"><span>[<span class="bar" id="tempBar">â–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘</span>]</span><span class="limits">97.0â€“99.0</span></div>
           </div>
         </aside>
 
         <section class="box events-box">
           <div class="box-head"><b>EVENT LOG</b><span>tail -f /var/log/vitals</span><span class="right">AUTO-SAVE: ON</span></div>
           <ul class="log-list" id="eventList"></ul>
-          <div class="log-foot"><span><span class="blink"></span>streaming · <span id="logStamp">--:--:--</span></span><span>3.0s debounce</span></div>
+          <div class="log-foot"><span><span class="blink"></span>streaming Â· <span id="logStamp">--:--:--</span></span><span>3.0s debounce</span></div>
         </section>
 
         <section class="box limits-box">
           <div class="box-head"><b>ALARM LIMITS</b><span class="right">ARMED</span></div>
           <div class="limits">
-            <div class="limit-row"><span class="k">HR</span><span class="dots">································</span><span class="v">060 — 100 BPM</span></div>
-            <div class="limit-row"><span class="k">SPO₂</span><span class="dots">································</span><span class="v">095 — 100 %</span></div>
-            <div class="limit-row"><span class="k">TEMP</span><span class="dots">································</span><span class="v">97.0 — 99.0 °F</span></div>
-            <div class="limit-row"><span class="k">DEVICE</span><span class="dots">································</span><span class="v">ESP32-A7</span></div>
-            <div class="limit-row"><span class="k">BATTERY</span><span class="dots">································</span><span class="v" id="battery">094%</span></div>
+            <div class="limit-row"><span class="k">HR</span><span class="dots">Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·</span><span class="v">060 â€” 100 BPM</span></div>
+            <div class="limit-row"><span class="k">SPOâ‚‚</span><span class="dots">Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·</span><span class="v">095 â€” 100 %</span></div>
+            <div class="limit-row"><span class="k">TEMP</span><span class="dots">Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·</span><span class="v">97.0 â€” 99.0 Â°F</span></div>
+            <div class="limit-row"><span class="k">DEVICE</span><span class="dots">Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·</span><span class="v">ESP32-A7</span></div>
+            <div class="limit-row"><span class="k">BATTERY</span><span class="dots">Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·</span><span class="v" id="battery">094%</span></div>
           </div>
           <div class="limit-foot"><span>SIGNAL <b>4/5</b></span><span>LAST PKT <b>NOW</b></span><span class="right">CAL <b>OK</b></span></div>
         </section>
@@ -374,7 +374,7 @@
 
       <div class="term-foot">
         <span class="prompt">&gt;</span>
-        <span>feed <b>SIMULATED</b> · replace sim.js with serial sensor input</span>
+        <span>feed <b>SIMULATED</b> Â· replace sim.js with serial sensor input</span>
         <span class="cursor"></span>
         <div class="right">
           <span><i></i>PATIENT FICTIONAL</span>
@@ -386,12 +386,12 @@
 
   <div class="bezel-bottom">
     <span class="vents"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-    <span>CRT-80 · serial A7 · 60 Hz</span>
+    <span>CRT-80 Â· serial A7 Â· 60 Hz</span>
     <span class="right"><span>CONTRAST</span><span class="knob"></span><span>BRIGHT</span><span class="knob"></span></span>
   </div>
 </div>
 
-<script src="sim.js"></script>
+<script src="sim.js?v=6"></script>
 <script>
 (function () {
   'use strict';
@@ -496,7 +496,7 @@
     const r = ranges[key];
     const pct = Math.max(0, Math.min(1, (value - r[0]) / (r[1] - r[0])));
     const filled = Math.round(pct * 18);
-    return '█'.repeat(filled) + '░'.repeat(18 - filled);
+    return 'â–ˆ'.repeat(filled) + 'â–‘'.repeat(18 - filled);
   }
 
   function updateVital(key, s) {
@@ -519,13 +519,13 @@
     line.className = 'alert-line' + (s.overall.level === 'normal' ? '' : ' ' + s.overall.level);
     if (s.overall.level === 'normal') {
       $('#alertTag').textContent = '[ OK ]';
-      $('#alertText').textContent = 'ALL VITALS NOMINAL · no action required';
+      $('#alertText').textContent = 'ALL VITALS NOMINAL Â· no action required';
     } else if (s.overall.level === 'warning') {
       $('#alertTag').textContent = '[ !! ]';
-      $('#alertText').textContent = 'WARNING · readings outside normal limits · monitor closely';
+      $('#alertText').textContent = 'WARNING Â· readings outside normal limits Â· monitor closely';
     } else {
       $('#alertTag').textContent = '[!!!]';
-      $('#alertText').textContent = '*** CRITICAL · CHECK PATIENT NOW · ALARM ACTIVE ***';
+      $('#alertText').textContent = '*** CRITICAL Â· CHECK PATIENT NOW Â· ALARM ACTIVE ***';
     }
     $('#alertTime').textContent = 'last read ' + VitalsSim.formatTime(s.now);
     $('#rhythm').textContent = s.overall.level === 'critical' ? 'TACHYCARDIA' : 'SINUS';
@@ -546,7 +546,7 @@
   function render(s) {
     latest = s;
     $('#clock').textContent = VitalsSim.formatTime(s.now);
-    $('#date').textContent = VitalsSim.formatDate(s.now) + ' · LOCAL';
+    $('#date').textContent = VitalsSim.formatDate(s.now) + ' Â· LOCAL';
     $('#battery').textContent = String(s.battery).padStart(3, '0') + '%';
     ['hr', 'spo2', 'temp'].forEach((key) => updateVital(key, s));
     updateAlert(s);

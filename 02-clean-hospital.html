@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>02 · Clean Hospital Light</title>
+<title>02 Â· Clean Hospital Light</title>
 <style>
   :root {
     --bg: #f4f7fb;
@@ -278,7 +278,7 @@
     <div>
       <div class="breadcrumb">Patients &nbsp;/&nbsp; <b>Jane Doe</b></div>
       <h1>Patient overview</h1>
-      <div class="sub">Live vitals from the bedside sensor hub · updated every second</div>
+      <div class="sub">Live vitals from the bedside sensor hub Â· updated every second</div>
     </div>
     <div class="demo" role="group" aria-label="Demo scenario">
       <span class="demo-label">Demo</span>
@@ -292,7 +292,7 @@
     <div class="avatar">JD<i></i></div>
     <div class="p-name">
       <h2>Jane Doe <small>Post-op day 2</small></h2>
-      <p>MRN PT-0042 &nbsp;·&nbsp; 58 years, female &nbsp;·&nbsp; ICU-03, Bed 3</p>
+      <p>MRN PT-0042 &nbsp;Â·&nbsp; 58 years, female &nbsp;Â·&nbsp; ICU-03, Bed 3</p>
       <div class="p-chips">
         <span class="chip">Blood type O+</span>
         <span class="chip alert">Allergy: Penicillin</span>
@@ -301,7 +301,7 @@
     </div>
     <div class="p-side">
       <div class="p-meta"><span>Attending</span><strong>Dr. A. Mehta</strong></div>
-      <div class="p-meta"><span>Device</span><strong>ESP32 · #A7</strong></div>
+      <div class="p-meta"><span>Device</span><strong>ESP32 Â· #A7</strong></div>
       <div class="patient-status" id="patientStatus"><span class="dot"></span><span id="patientStatusText">Stable</span></div>
     </div>
   </section>
@@ -323,7 +323,7 @@
         <div class="vital-icon">
           <svg viewBox="0 0 24 24" fill="none"><path d="M20.8 5.7a5.2 5.2 0 00-7.4 0L12 7.1l-1.4-1.4a5.2 5.2 0 10-7.4 7.4L12 21.6l8.8-8.5a5.2 5.2 0 000-7.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         </div>
-        <div class="vital-title"><h3>Heart rate</h3><span>Normal 60–100 bpm</span></div>
+        <div class="vital-title"><h3>Heart rate</h3><span>Normal 60â€“100 bpm</span></div>
         <span class="vital-status" id="hrStatus">Normal</span>
       </div>
       <div class="number-row"><span class="value" id="hrVal">--</span><span class="unit">bpm</span></div>
@@ -336,10 +336,10 @@
         <div class="vital-icon teal">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6.6 6 11a6 6 0 11-12 0c0-4.4 6-11 6-11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15.5a3.2 3.2 0 003 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </div>
-        <div class="vital-title"><h3>Blood oxygen</h3><span>Normal 95–100 %</span></div>
+        <div class="vital-title"><h3>Blood oxygen</h3><span>Normal 95â€“100 %</span></div>
         <span class="vital-status" id="spo2Status">Normal</span>
       </div>
-      <div class="number-row"><span class="value" id="spo2Val">--</span><span class="unit">% SpO₂</span></div>
+      <div class="number-row"><span class="value" id="spo2Val">--</span><span class="unit">% SpOâ‚‚</span></div>
       <canvas class="spark" id="spo2Spark"></canvas>
       <div class="vital-foot"><span class="delta" id="spo2Delta">steady</span><span class="sensor"><i></i>Sensor connected</span></div>
     </article>
@@ -349,10 +349,10 @@
         <div class="vital-icon orange">
           <svg viewBox="0 0 24 24" fill="none"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </div>
-        <div class="vital-title"><h3>Body temperature</h3><span>Normal 97–99 °F</span></div>
+        <div class="vital-title"><h3>Body temperature</h3><span>Normal 97â€“99 Â°F</span></div>
         <span class="vital-status" id="tempStatus">Normal</span>
       </div>
-      <div class="number-row"><span class="value" id="tempVal">--</span><span class="unit">°F</span></div>
+      <div class="number-row"><span class="value" id="tempVal">--</span><span class="unit">Â°F</span></div>
       <canvas class="spark" id="tempSpark"></canvas>
       <div class="vital-foot"><span class="delta" id="tempDelta">steady</span><span class="sensor"><i></i>Sensor connected</span></div>
     </article>
@@ -363,11 +363,11 @@
       <div class="card-head">
         <div>
           <div class="card-title" id="chartTitle">Heart rate history</div>
-          <div class="card-sub">Last 48 seconds · sampled at 1 Hz</div>
+          <div class="card-sub">Last 48 seconds Â· sampled at 1 Hz</div>
         </div>
         <div class="chart-tabs" role="group" aria-label="Chart metric">
           <button class="chart-tab active" data-chart="hr">Heart rate</button>
-          <button class="chart-tab" data-chart="spo2">SpO₂</button>
+          <button class="chart-tab" data-chart="spo2">SpOâ‚‚</button>
           <button class="chart-tab" data-chart="temp">Temp</button>
         </div>
       </div>
@@ -387,9 +387,9 @@
           <span class="live-tag" style="font-size:8px;color:#7e9184">Alarm on</span>
         </div>
         <div class="threshold-list">
-          <div class="threshold-row"><span class="t-dot" id="dot-hr"></span><span class="t-label">Heart rate</span><span class="t-range">60–100</span><span class="t-unit">bpm</span></div>
-          <div class="threshold-row"><span class="t-dot" id="dot-spo2"></span><span class="t-label">SpO₂</span><span class="t-range">95–100</span><span class="t-unit">%</span></div>
-          <div class="threshold-row"><span class="t-dot" id="dot-temp"></span><span class="t-label">Temperature</span><span class="t-range">97–99</span><span class="t-unit">°F</span></div>
+          <div class="threshold-row"><span class="t-dot" id="dot-hr"></span><span class="t-label">Heart rate</span><span class="t-range">60â€“100</span><span class="t-unit">bpm</span></div>
+          <div class="threshold-row"><span class="t-dot" id="dot-spo2"></span><span class="t-label">SpOâ‚‚</span><span class="t-range">95â€“100</span><span class="t-unit">%</span></div>
+          <div class="threshold-row"><span class="t-dot" id="dot-temp"></span><span class="t-label">Temperature</span><span class="t-range">97â€“99</span><span class="t-unit">Â°F</span></div>
         </div>
         <div class="threshold-foot">Alarms trigger after 3 seconds outside range to avoid false alarms from sensor noise.</div>
       </article>
@@ -405,12 +405,12 @@
   </section>
 
   <footer class="page-foot">
-    <span>PulseCare · Patient Health Monitoring System</span>
-    <span>Demo data · not for clinical use</span>
+    <span>PulseCare Â· Patient Health Monitoring System</span>
+    <span>Demo data Â· not for clinical use</span>
   </footer>
 </main>
 
-<script src="sim.js"></script>
+<script src="sim.js?v=6"></script>
 <script>
 (function () {
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -419,7 +419,7 @@
   const chartMeta = {
     hr: { title: 'Heart rate history', unit: 'bpm', min: 40, max: 160, band: [60, 100], color: '#2563eb' },
     spo2: { title: 'Blood oxygen history', unit: '%', min: 84, max: 100, band: [95, 100], color: '#0e8796' },
-    temp: { title: 'Temperature history', unit: '°F', min: 94, max: 106, band: [97, 99], color: '#d9790b' }
+    temp: { title: 'Temperature history', unit: 'Â°F', min: 94, max: 106, band: [97, 99], color: '#d9790b' }
   };
   let chartKey = 'hr';
   let latest = null;
@@ -545,9 +545,9 @@
   function deltaText(key, data) {
     const diff = data[data.length - 1] - data[Math.max(0, data.length - 11)];
     const threshold = key === 'temp' ? 0.15 : key === 'spo2' ? 0.6 : 1.5;
-    if (Math.abs(diff) < threshold) return 'steady · last 10s';
+    if (Math.abs(diff) < threshold) return 'steady Â· last 10s';
     const abs = key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff));
-    return (diff > 0 ? '↑ ' : '↓ ') + abs + ' · last 10s';
+    return (diff > 0 ? 'â†‘ ' : 'â†“ ') + abs + ' Â· last 10s';
   }
 
   function updateVital(key, s) {
@@ -580,7 +580,7 @@
       $('#stripNote').textContent = 'One or more readings are outside the normal range.';
     } else {
       icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01M10.3 3.7L2.5 18a2 2 0 001.8 3h15.4a2 2 0 001.8-3L13.7 3.7a2 2 0 00-3.4 0z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      $('#stripTitle').textContent = 'Critical reading — check patient now';
+      $('#stripTitle').textContent = 'Critical reading â€” check patient now';
       $('#stripNote').textContent = 'Vitals are far outside the safe range. Alarm is active.';
     }
     $('#stripTime').textContent = 'updated ' + VitalsSim.formatTime(s.now);
@@ -607,7 +607,7 @@
     $('#statAvg').innerHTML = fmt(avg) + unit;
     $('#statMin').innerHTML = fmt(Math.min.apply(null, data)) + unit;
     $('#statMax').innerHTML = fmt(Math.max.apply(null, data)) + unit;
-    $('#statWindow').innerHTML = meta.band[0] + '–' + meta.band[1] + ' ' + unit;
+    $('#statWindow').innerHTML = meta.band[0] + 'â€“' + meta.band[1] + ' ' + unit;
     $('#chartTitle').textContent = meta.title;
   }
 

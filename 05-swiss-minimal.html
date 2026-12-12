@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>05 · Swiss Minimal</title>
+<title>05 Â· Swiss Minimal</title>
 <style>
   :root {
     --paper: #f2efe9;
@@ -169,7 +169,7 @@
 <div class="page">
   <header class="topline">
     <span class="brand"><span class="brand-mark">+</span>MONITOR / 05</span>
-    <span class="mid">Patient vitals · continuous observation</span>
+    <span class="mid">Patient vitals Â· continuous observation</span>
     <div class="top-right">
       <span class="datum" id="topDate">TODAY</span>
       <span class="clock" id="clock">--:--:--</span>
@@ -184,15 +184,15 @@
 
   <section class="identity">
     <div class="identity-main">
-      <div class="kicker">Patient record · ICU-03 · Bed 3</div>
+      <div class="kicker">Patient record Â· ICU-03 Â· Bed 3</div>
       <h1>Jane Doe</h1>
-      <div class="condition">Post-operative monitoring · day 2 &nbsp;—&nbsp; admitted Dec 09, 2026</div>
+      <div class="condition">Post-operative monitoring Â· day 2 &nbsp;â€”&nbsp; admitted Dec 09, 2026</div>
     </div>
     <div class="identity-meta">
       <div class="meta-cell"><label>Patient ID</label><b>PT-0042</b></div>
       <div class="meta-cell"><label>Age / Sex</label><b>58 / F</b></div>
       <div class="meta-cell"><label>Attending</label><b>Dr. A. Mehta</b></div>
-      <div class="meta-cell"><label>Device</label><b>ESP32 · A7</b></div>
+      <div class="meta-cell"><label>Device</label><b>ESP32 Â· A7</b></div>
     </div>
   </section>
 
@@ -213,7 +213,7 @@
       </div>
       <div class="vital-reading"><span class="num" id="hrVal">--</span><span class="unit">bpm</span></div>
       <canvas class="vital-spark" id="hrSpark"></canvas>
-      <div class="vital-foot"><span>normal <b>60–100</b></span><span id="hrDelta">steady</span></div>
+      <div class="vital-foot"><span>normal <b>60â€“100</b></span><span id="hrDelta">steady</span></div>
     </article>
 
     <article class="vital" data-vital="spo2">
@@ -222,9 +222,9 @@
         <span class="vital-name">Blood oxygen</span>
         <span class="vital-state" id="spo2State">Normal</span>
       </div>
-      <div class="vital-reading"><span class="num" id="spo2Val">--</span><span class="unit">% SpO₂</span></div>
+      <div class="vital-reading"><span class="num" id="spo2Val">--</span><span class="unit">% SpOâ‚‚</span></div>
       <canvas class="vital-spark" id="spo2Spark"></canvas>
-      <div class="vital-foot"><span>normal <b>95–100</b></span><span id="spo2Delta">steady</span></div>
+      <div class="vital-foot"><span>normal <b>95â€“100</b></span><span id="spo2Delta">steady</span></div>
     </article>
 
     <article class="vital" data-vital="temp">
@@ -233,9 +233,9 @@
         <span class="vital-name">Body temperature</span>
         <span class="vital-state" id="tempState">Normal</span>
       </div>
-      <div class="vital-reading"><span class="num" id="tempVal">--</span><span class="unit">°F</span></div>
+      <div class="vital-reading"><span class="num" id="tempVal">--</span><span class="unit">Â°F</span></div>
       <canvas class="vital-spark" id="tempSpark"></canvas>
-      <div class="vital-foot"><span>normal <b>97–99</b></span><span id="tempDelta">steady</span></div>
+      <div class="vital-foot"><span>normal <b>97â€“99</b></span><span id="tempDelta">steady</span></div>
     </article>
   </section>
 
@@ -249,21 +249,21 @@
       <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
       <div class="chart-legend">
         <span><i class="line"></i>heart rate</span>
-        <span><i class="band"></i>normal 60–100</span>
-        <span class="last" id="chartBounds">min -- · max --</span>
+        <span><i class="band"></i>normal 60â€“100</span>
+        <span class="last" id="chartBounds">min -- Â· max --</span>
       </div>
 
       <div class="thresholds">
         <div class="block-head">
           <span class="block-title">Alarm thresholds</span>
-          <span class="block-sub">warning band · critical triggers further out</span>
+          <span class="block-sub">warning band Â· critical triggers further out</span>
         </div>
         <table class="thresh-table">
           <thead><tr><th>Parameter</th><th>Low</th><th>High</th><th style="text-align:right">Now</th></tr></thead>
           <tbody>
             <tr><td>Heart rate</td><td>60 bpm</td><td>100 bpm</td><td class="flag" id="flag-hr">normal</td></tr>
             <tr><td>Blood oxygen</td><td>95 %</td><td>100 %</td><td class="flag" id="flag-spo2">normal</td></tr>
-            <tr><td>Body temperature</td><td>97 °F</td><td>99 °F</td><td class="flag" id="flag-temp">normal</td></tr>
+            <tr><td>Body temperature</td><td>97 Â°F</td><td>99 Â°F</td><td class="flag" id="flag-temp">normal</td></tr>
           </tbody>
         </table>
         <div class="thresh-note">Alarms sound only after a reading remains abnormal for 3 seconds, avoiding false alarms from one-off sensor noise.</div>
@@ -273,11 +273,11 @@
     <aside class="log">
       <div class="block-head">
         <span class="block-title">Event log</span>
-        <span class="right">live · 1 Hz</span>
+        <span class="right">live Â· 1 Hz</span>
       </div>
       <ul class="log-list" id="logList"></ul>
       <div class="device-box">
-        <span>ESP32 · <b>94%</b></span>
+        <span>ESP32 Â· <b>94%</b></span>
         <span>signal <b>4/5</b></span>
         <span>battery <b id="battery">94%</b></span>
         <span>sync <b>1s</b></span>
@@ -286,12 +286,12 @@
   </section>
 
   <footer class="foot">
-    <span>Patient health monitoring · dashboard study 05</span>
-    <span>simulated data · fictional patient · not for clinical use</span>
+    <span>Patient health monitoring Â· dashboard study 05</span>
+    <span>simulated data Â· fictional patient Â· not for clinical use</span>
   </footer>
 </div>
 
-<script src="sim.js"></script>
+<script src="sim.js?v=6"></script>
 <script>
 (function () {
   const $ = (sel) => document.querySelector(sel);
@@ -376,7 +376,7 @@
 
     ctx.fillStyle = '#a5a099';
     ctx.textAlign = 'left';
-    ctx.fillText('−48s', x0, h - 3);
+    ctx.fillText('âˆ’48s', x0, h - 3);
     ctx.textAlign = 'right';
     ctx.fillText('now', x1, h - 3);
   }
@@ -386,7 +386,7 @@
     const threshold = key === 'temp' ? .15 : key === 'spo2' ? .6 : 1.4;
     if (Math.abs(diff) < threshold) return 'steady';
     const abs = key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff));
-    return (diff > 0 ? '↑ ' : '↓ ') + abs;
+    return (diff > 0 ? 'â†‘ ' : 'â†“ ') + abs;
   }
 
   function updateVital(key, s) {
@@ -412,7 +412,7 @@
       ? 'All monitored vitals are within the normal range.'
       : s.overall.level === 'warning'
       ? 'One or more readings are outside the normal band. Monitor closely.'
-      : 'Reading far out of range — check patient now.';
+      : 'Reading far out of range â€” check patient now.';
     $('#statusTime').textContent = VitalsSim.formatTime(s.now);
   }
 
@@ -437,7 +437,7 @@
     const data = s.history.hr;
     const avg = Math.round(data.reduce((a, b) => a + b, 0) / data.length);
     $('#chartStat').textContent = 'avg ' + avg + ' bpm';
-    $('#chartBounds').textContent = 'min ' + Math.round(Math.min.apply(null, data)) + ' · max ' + Math.round(Math.max.apply(null, data));
+    $('#chartBounds').textContent = 'min ' + Math.round(Math.min.apply(null, data)) + ' Â· max ' + Math.round(Math.max.apply(null, data));
   }
 
   window.addEventListener('resize', () => { if (latest) drawChart(latest); });
