@@ -677,6 +677,13 @@
     const m = meta[chartKey];
     const canvas = $('#trendChart');
     const { ctx, w, h } = fit(canvas);
+    if (s.external && s.contact === false) {
+      ctx.fillStyle = '#918b9c';
+      ctx.font = '11px Roboto, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Place your finger on the pulse sensor to start the trend', w / 2, h / 2);
+      return;
+    }
     if (s.idle) {
       ctx.fillStyle = '#918b9c';
       ctx.font = '11px Roboto, "Segoe UI", sans-serif';
@@ -764,22 +771,34 @@
 
   function updateVital(key, s) {
     const st = s.status[key];
+    const noContact = s.external && s.contact === false;
     const card = document.querySelector('[data-vital="' + key + '"]');
     card.classList.toggle('warning', st.level === 'warning');
     card.classList.toggle('critical', st.level === 'critical');
-    $('#' + key + 'Val').textContent = s.idle ? (key === 'temp' ? '0.0' : '0') : key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key]);
-    $('#' + key + 'Status').textContent = s.idle ? (s.idleReason === 'no-sensor' ? 'No sensor' : 'No data') : st.level === 'normal' ? 'Within range' : st.level === 'warning' ? 'Outside band' : st.level === 'idle' ? 'No data' : 'Critical reading';
-    $('#' + key + 'Delta').textContent = s.idle ? 'â€”' : deltaText(key, s.history[key]);
-    drawSpark($('#' + key + 'Spark'), s.history[key], s.idle ? '#cac4d0' : st.level === 'critical' ? '#b3261e' : st.level === 'warning' ? '#a16b00' : base[key]);
+    $('#' + key + 'Val').textContent = s.idle || noContact ? (key === 'temp' ? '0.0' : '0') : key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key]);
+    $('#' + key + 'Status').textContent = noContact ? 'No contact' : s.idle ? (s.idleReason === 'no-sensor' ? 'No sensor' : 'No data') : st.level === 'normal' ? 'Within range' : st.level === 'warning' ? 'Outside band' : st.level === 'idle' ? 'No data' : 'Critical reading';
+    $('#' + key + 'Delta').textContent = s.idle || noContact ? 'â€”' : deltaText(key, s.history[key]);
+    drawSpark($('#' + key + 'Spark'), s.history[key], s.idle || noContact ? '#cac4d0' : st.level === 'critical' ? '#b3261e' : st.level === 'warning' ? '#a16b00' : base[key]);
 
     const row = $('#row-' + key);
     row.className = 'sc-row' + (st.level === 'normal' || st.level === 'idle' ? '' : ' ' + st.level);
     const suffix = key === 'hr' ? ' bpm' : key === 'spo2' ? ' %' : ' Â°F';
-    $('#rowVal-' + key).textContent = (s.idle ? (key === 'temp' ? '0.0' : '0') : key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key])) + suffix;
+    $('#rowVal-' + key).textContent = (s.idle || noContact ? (key === 'temp' ? '0.0' : '0') : key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key])) + suffix;
   }
 
   function updateStatus(s) {
     const card = $('#statusCard');
+    if (s.external && s.contact === false) {
+      card.className = 'card status-card warning';
+      $('#statusTitle').textContent = 'Waiting for finger';
+      $('#statusNote').textContent = 'The sensor is connected. Place your finger on the pulse sensor â€” live readings will start automatically.';
+      $('#statusIcon').innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-3.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1.5a6 6 0 01-5.2-3l-2.6-4.5a1.6 1.6 0 012.8-1.6L8 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const idleChip = $('#overallChip');
+      idleChip.className = 'status-chip warning';
+      idleChip.innerHTML = '<i></i>No contact';
+      $('#alertBanner').hidden = true;
+      return;
+    }
     if (s.idle) {
       const noSensor = s.idleReason === 'no-sensor';
       card.className = 'card status-card';
@@ -1119,10 +1138,11 @@
     $('#clock').textContent = VitalsSim.formatTime(s.now).replace(/\s?[AP]M$/i, '');
     $('#dateChip').textContent = VitalsSim.formatDate(s.now);
     $('#battery').textContent = s.idle ? 'â€”' : s.battery;
+    const noContact = s.external && s.contact === false;
     const liveChip = $('#liveChip');
     if (liveChip) {
-      liveChip.classList.toggle('off', !!s.idle);
-      liveChip.innerHTML = !s.idle ? '<i></i>' + (s.external ? 'Live sensor' : 'Live Â· 1 Hz') : (s.idleReason === 'no-sensor' ? '<i></i>Sensor off' : '<i></i>No patient');
+      liveChip.classList.toggle('off', !!s.idle && !noContact);
+      liveChip.innerHTML = noContact ? '<i></i>No contact' : !s.idle ? '<i></i>' + (s.external ? 'Live sensor' : 'Live Â· 1 Hz') : (s.idleReason === 'no-sensor' ? '<i></i>Sensor off' : '<i></i>No patient');
     }
     const sensorToggle = $('#sensorToggle');
     if (sensorToggle) {
@@ -1133,7 +1153,9 @@
     const deleteActive = $('#deleteActivePatient');
     if (deleteActive) deleteActive.hidden = !s.patient;
     const telemetryNote = $('#telemetryNote');
-    if (telemetryNote) telemetryNote.textContent = s.idle
+    if (telemetryNote) telemetryNote.textContent = noContact
+      ? 'Sensor connected Â· waiting for finger contact'
+      : s.idle
       ? (s.idleReason === 'no-sensor' ? 'Sensor not connected Â· telemetry idle' : 'No patient Â· telemetry idle')
       : 'Telemetry connected Â· debounce 3s';
     updateActivePatient(s.patient, s.sensor);

@@ -32,6 +32,8 @@
   let sensor = false;
   let external = false;
   let lastExternalAt = 0;
+  let contact = null;
+  let lastContact = null;
   try { sensor = localStorage.getItem('pulsecare-sensor-connected') === '1'; } catch (err) { sensor = false; }
 
   const values = { hr: 0, spo2: 0, temp: 0 };
@@ -137,6 +139,13 @@
 
   function snapshot() {
     const status = idle ? idleStatus() : computeStatus();
+    if (external && contact === false) {
+      status.overall = {
+        level: 'idle',
+        label: 'No contact',
+        note: 'Sensor connected. Place your finger on the pulse sensor to start live readings.'
+      };
+    }
     return {
       patient: currentPatient ? { ...currentPatient } : null,
       thresholds: THRESHOLDS,
@@ -145,6 +154,7 @@
       idleReason: idle ? (!currentPatient ? 'no-patient' : 'no-sensor') : null,
       sensor,
       external,
+      contact,
       now: new Date(),
       battery: Math.round(battery),
       connected: !idle,
@@ -166,6 +176,8 @@
       if (Date.now() - lastExternalAt > 15000) {
         external = false;
         sensor = false;
+        contact = null;
+        lastContact = null;
         persistSensor();
         idle = true;
         mode = 'normal';
@@ -306,6 +318,8 @@
     if (!sensor) return;
     sensor = false;
     external = false;
+    contact = null;
+    lastContact = null;
     lastExternalAt = 0;
     persistSensor();
     idle = true;
@@ -332,23 +346,58 @@
       const n = Number(source[key]);
       return Number.isFinite(n) ? n : null;
     };
-    const hr = readNumber('hr');
-    const spo2 = readNumber('spo2');
-    const temp = readNumber('temp');
-    if (hr === null && spo2 === null && temp === null) return;
+    let finger = null;
+    if (source.finger !== undefined && source.finger !== null) {
+      if (typeof source.finger === 'boolean') finger = source.finger;
+      else {
+        const flag = String(source.finger).toLowerCase();
+        finger = !(flag === 'false' || flag === '0' || flag === 'no' || flag === 'off' || flag === '');
+      }
+    }
+    const hrRaw = readNumber('hr');
+    const spo2Raw = readNumber('spo2');
+    const tempRaw = readNumber('temp');
+    const hr = hrRaw !== null && hrRaw > 0 && hrRaw <= 300 ? hrRaw : null;
+    const spo2 = spo2Raw !== null && spo2Raw > 0 && spo2Raw <= 100 ? spo2Raw : null;
+    const temp = tempRaw !== null && tempRaw >= 90 && tempRaw <= 115 ? tempRaw : null;
+    const hasVitals = hr !== null || spo2 !== null || temp !== null;
+    if (finger === null && !hasVitals) return;
+    if (finger === null) finger = hasVitals;
 
     const first = !external;
     external = true;
     sensor = true;
     persistSensor();
     lastExternalAt = Date.now();
-    idle = false;
-    if (hr !== null) values.hr = clamp(hr, bounds.hr[0], bounds.hr[1]);
-    if (spo2 !== null) values.spo2 = clamp(spo2, bounds.spo2[0], bounds.spo2[1]);
-    if (temp !== null) values.temp = clamp(temp, bounds.temp[0], bounds.temp[1]);
     const readingBattery = readNumber('battery');
     if (readingBattery !== null) battery = Math.max(0, Math.min(100, readingBattery <= 1 ? readingBattery * 100 : readingBattery));
     else if (first) battery = 100;
+
+    if (!finger || !hasVitals) {
+      contact = false;
+      idle = false;
+      values.hr = 0;
+      values.spo2 = 0;
+      values.temp = 0;
+      Object.keys(history).forEach((key) => {
+        if (first) history[key] = new Array(MAX_POINTS).fill(0);
+        history[key].push(0);
+        if (history[key].length > MAX_POINTS) history[key].shift();
+      });
+      if (first) events.length = 0;
+      if (first || lastContact !== false) {
+        addEvent('Sensor connected Â· place your finger on the pulse sensor', 'info');
+      }
+      lastContact = false;
+      emit();
+      return;
+    }
+
+    contact = true;
+    idle = false;
+    if (hr !== null) values.hr = clamp(hr, 38, 180);
+    if (spo2 !== null) values.spo2 = clamp(spo2, 80, 100);
+    if (temp !== null) values.temp = clamp(temp, 94, 106);
     Object.keys(history).forEach((key) => {
       if (first) history[key] = new Array(MAX_POINTS).fill(values[key]);
       history[key].push(values[key]);
@@ -356,8 +405,11 @@
     });
     if (first) {
       events.length = 0;
-      addEvent('Sensor connected Â· receiving live readings', 'success');
+      addEvent('Sensor connected Â· live readings started', 'success');
+    } else if (lastContact !== true) {
+      addEvent('Finger detected Â· receiving live vitals', 'success');
     }
+    lastContact = true;
     emit();
   }
 

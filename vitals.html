@@ -508,6 +508,12 @@
 
   function updateBanner(s) {
     const chip = $('#overallChip');
+    if (s.external && s.contact === false) {
+      chip.className = 'status-chip warning';
+      chip.innerHTML = '<i></i>No contact';
+      $('#alertBanner').hidden = true;
+      return;
+    }
     if (s.idle) {
       chip.className = 'status-chip idle';
       chip.innerHTML = '<i></i>' + (s.idleReason === 'no-sensor' ? 'No sensor' : 'No patient');
