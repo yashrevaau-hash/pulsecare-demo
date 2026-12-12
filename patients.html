@@ -1,0 +1,445 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patients Â· PulseCare</title>
+<link rel="stylesheet" href="m3-app.css">
+<style>
+  .table-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 0 18px 12px; border-bottom: 1px solid var(--surface-3); }
+  .table-tools .right { margin-left: auto; font-size: 8px; color: var(--faint); }
+  .patient-cell { display: flex; align-items: center; gap: 9px; min-width: 150px; }
+  .p-avatar {
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 8px; font-weight: 700; flex: none; color: var(--on-primary-container);
+    background: var(--primary-container);
+  }
+  .p-avatar.c2 { background: var(--blue-container); color: var(--blue); }
+  .p-avatar.c3 { background: var(--amber-container); color: var(--amber); }
+  .p-avatar.c4 { background: var(--green-container); color: var(--green); }
+  .patient-name { font-size: 9.5px; font-weight: 650; color: var(--ink); white-space: nowrap; }
+  .patient-meta { font-size: 7px; color: var(--faint); margin-top: 1px; }
+  .location { font-size: 9px; color: var(--muted); white-space: nowrap; }
+  .condition { font-size: 8.5px; color: var(--muted); max-width: 150px; }
+  .vitals-cell { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .vitals-cell .metric { font-size: 8.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .vitals-cell .metric b { color: var(--ink); font-weight: 650; }
+  .vitals-cell .metric small { font-size: 6.5px; color: var(--faint); margin-left: 1px; }
+  .vitals-cell .sep { width: 1px; height: 10px; background: var(--surface-3); }
+  .vitals-cell .metric.warn b { color: var(--amber); }
+  .vitals-cell .metric.bad b { color: var(--red); }
+  .tbl-status { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 10px; font-size: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+  .tbl-status i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+  .tbl-status.stable { background: var(--green-container); color: var(--green); }
+  .tbl-status.attention { background: var(--amber-container); color: var(--amber); }
+  .tbl-status.critical { background: var(--red-container); color: var(--red); }
+  .tbl-status.new { background: var(--primary-container); color: var(--on-primary-container); }
+  .vitals-cell .pending { font-size: 8.5px; color: var(--faint); }
+  .phone-registrations { margin-top: 14px; }
+  .phone-reg-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 5px 18px 16px; }
+  .phone-reg { border: 1px solid var(--surface-3); border-radius: 12px; padding: 12px; background: #fffdfe; }
+  .phone-reg-head { display: flex; align-items: center; gap: 8px; }
+  .phone-reg-avatar { width: 31px; height: 31px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-container); color: var(--on-primary-container); font-size: 8px; font-weight: 800; flex: none; }
+  .phone-reg-name { font-size: 10.5px; font-weight: 650; color: var(--ink); }
+  .phone-reg-id { font-size: 7.5px; color: var(--faint); margin-top: 1px; }
+  .phone-reg-time { margin-left: auto; font-size: 7px; color: var(--faint); white-space: nowrap; }
+  .phone-reg-details { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; margin-top: 9px; }
+  .phone-reg-details span { font-size: 8px; color: var(--faint); line-height: 1.35; overflow-wrap: anywhere; }
+  .phone-reg-details b { color: var(--muted); font-weight: 600; }
+  .phone-reg-foot { display: flex; align-items: center; gap: 6px; margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--surface-3); font-size: 7px; color: var(--faint); }
+  .phone-reg-foot .chip { height: 19px; font-size: 7px; padding: 0 6px; }
+  @media (max-width: 760px) { .phone-reg-list { grid-template-columns: 1fr; } }
+  .updated { font-size: 8px; color: var(--faint); white-space: nowrap; }
+  .row-delete {
+    width: 24px; height: 24px; padding: 0; display: grid; place-items: center;
+    border: 1px solid var(--surface-3); border-radius: 6px; background: transparent;
+    color: var(--red); cursor: pointer;
+  }
+  .row-delete svg { width: 12px; height: 12px; }
+  .row-delete:hover { background: var(--red-container); border-color: transparent; }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px;
+    background: rgba(28,27,31,.42); backdrop-filter: blur(2px);
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal-card {
+    width: min(420px, 100%); background: var(--surface); border: 1px solid var(--surface-3);
+    border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.25);
+  }
+  .modal-icon {
+    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--red-container); color: var(--red); font-weight: 800; font-size: 18px; margin-bottom: 12px;
+  }
+  .modal-card h3 { margin: 0 0 6px; font-size: 17px; color: var(--ink); }
+  .modal-card p { margin: 0 0 18px; font-size: 10.5px; line-height: 1.55; color: var(--muted); }
+  .modal-card p b { color: var(--ink); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .modal-actions .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+  .modal-actions .btn.danger:hover { filter: brightness(.94); }
+  .table-foot { display: flex; align-items: center; gap: 8px; padding: 9px 18px 12px; font-size: 8px; color: var(--faint); border-top: 1px solid var(--surface-3); }
+  .table-foot .right { margin-left: auto; }
+  @media (max-width: 760px) {
+    .table-tools .right { display: none; }
+    .condition { display: none; }
+  }
+</style>
+<link rel="stylesheet" href="readability.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a class="rail-logo" href="07-material-3.html" aria-label="PulseCare home"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></a>
+    <nav class="rail-nav">
+      <a class="rail-item" href="07-material-3.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1v-9.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>Overview</a>
+      <a class="rail-item" href="vitals.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 19V9m5 10V5m5 14v-7m5 7V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Vitals</a>
+      <a class="rail-item" href="alerts.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v4.5m0 2.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Alerts</a>
+      <a class="rail-item active" href="patients.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20a7 7 0 0114 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Patients</a>
+      <a class="rail-item" href="reports.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Reports</a>
+      <a class="rail-item" href="settings.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1.03 1.56V21h-4v-.08A1.7 1.7 0 009 19.36a1.7 1.7 0 00-1.87.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 004.64 15a1.7 1.7 0 00-1.56-1.03H3v-4h.08A1.7 1.7 0 004.64 9a1.7 1.7 0 00-.34-1.87l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 009 4.64 1.7 1.7 0 0010.03 3H14v.08A1.7 1.7 0 0015 4.64a1.7 1.7 0 001.87-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0019.36 9c.18.48.6.86 1.56 1.03H21v4h-.08a1.7 1.7 0 00-1.52 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>Settings</a>
+    </nav>
+    <div class="rail-bottom"><span class="rail-dot"></span><a class="rail-avatar" href="settings.html">AM</a></div>
+  </aside>
+
+  <div class="main">
+    <header class="app-bar">
+      <button class="icon-btn menu-btn" aria-label="Navigation"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <div class="app-bar-title"><b>Patients</b><span>ICU &amp; wards</span></div>
+      <div class="top-search">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input id="patientSearch" placeholder="Search patients, MRN or room" aria-label="Search patients">
+      </div>
+      <div class="bar-right">
+        <span class="top-date" id="today">Today</span>
+        <button class="icon-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 1112 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 18a2 2 0 004 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="badge"></span></button>
+        <a class="app-avatar" href="settings.html">AM</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Care directory</div>
+          <h1>Patients</h1>
+          <p>Every patient currently connected to the monitoring network</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost" id="exportPatients">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5v12m0 0l-4-4m4 4l4-4M4.5 18.5v1a1 1 0 001 1h13a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export list
+          </button>
+          <a class="btn primary" href="register-qr.html">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="6" height="6" stroke="currentColor" stroke-width="1.7"/><rect x="14.5" y="3.5" width="6" height="6" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="14.5" width="6" height="6" stroke="currentColor" stroke-width="1.7"/><path d="M14.5 14.5h2.5v2.5h-2.5zM19 19h1.5M14.5 20.5H17M20.5 14.5V17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Register via phone
+          </a>
+        </div>
+      </div>
+
+      <section class="stat-grid">
+        <article class="stat-card info">
+          <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19a5.5 5.5 0 0111 0M16 5.4a3 3 0 010 5.2M17.5 19a5.5 5.5 0 00-2.2-4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="stat-label">Total monitored</span></div>
+          <div class="stat-value" id="totalCount">0</div><div class="stat-note">Across ICU and wards</div>
+        </article>
+        <article class="stat-card good">
+          <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="stat-label">Stable</span></div>
+          <div class="stat-value" id="stableCount">0</div><div class="stat-note">Vitals within range</div>
+        </article>
+        <article class="stat-card warning">
+          <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01M10.3 3.7L2.5 18a2 2 0 001.8 3h15.4a2 2 0 001.8-3L13.7 3.7a2 2 0 00-3.4 0z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="stat-label">Needs attention</span></div>
+          <div class="stat-value" id="attentionCount">0</div><div class="stat-note">Review at next round</div>
+        </article>
+        <article class="stat-card critical">
+          <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="stat-label">Critical</span></div>
+          <div class="stat-value" id="criticalCount">0</div><div class="stat-note">Immediate review required</div>
+        </article>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><div class="card-title">Patient directory</div><div class="card-sub">Latest observations from each bedside hub</div></div>
+          <span class="card-sub" id="resultCount" style="margin-left:auto">0 patients</span>
+        </div>
+        <div class="table-tools" role="group" aria-label="Filter patients">
+          <button class="chip chip-button active" data-filter="all">All</button>
+          <button class="chip chip-button" data-filter="stable">Stable</button>
+          <button class="chip chip-button" data-filter="attention">Needs attention</button>
+          <button class="chip chip-button" data-filter="critical">Critical</button>
+          <button class="chip chip-button" data-filter="new">New registrations</button>
+          <span class="right">Use search and status filters to narrow the list</span>
+        </div>
+        <div class="table-scroll" style="margin-top:2px">
+          <table class="data-table" style="min-width:920px">
+            <thead><tr><th>Patient</th><th>Location</th><th>Condition</th><th>Latest vitals</th><th>Status</th><th>Attending</th><th>Updated</th><th>Actions</th></tr></thead>
+            <tbody id="patientRows"></tbody>
+          </table>
+        </div>
+        <div class="table-foot"><span id="tableSummary">Showing 0 of 0 patients</span><span class="right">Last refreshed just now Â· sensor network online</span></div>
+      </section>
+
+      <section class="card phone-registrations" id="phoneRegistrations" hidden>
+        <div class="card-head">
+          <div><div class="card-title">Recent phone registrations</div><div class="card-sub">Details submitted from the QR form</div></div>
+          <div class="right"><span class="card-sub" id="regCount">0 registered</span><a class="link-btn" href="register-qr.html" style="margin-left:6px">Register another</a></div>
+        </div>
+        <div class="phone-reg-list" id="phoneRegList"></div>
+      </section>
+
+      <footer class="foot"><span><b>PulseCare</b> Â· patient directory</span><span>Live registrations from the phone form</span></footer>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="deleteModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <div class="modal-icon">!</div>
+    <h3 id="deleteTitle">Delete patient permanently?</h3>
+    <p>This removes <b id="deleteName">this patient</b> from the registry and the server database. It cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn ghost" type="button" id="cancelDelete">Cancel</button>
+      <button class="btn danger" type="button" id="confirmDelete">Delete permanently</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  const $ = (sel) => document.querySelector(sel);
+  const staticPatients = [];
+  let serverPatients = [];
+  let previousServerCount = null;
+  let filter = 'all';
+  let search = '';
+  let toastTimer = null;
+
+  function toast(text) {
+    const el = $('#toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function initialsOf(name) {
+    return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '?';
+  }
+
+  function relativeTime(dateString) {
+    const diff = Math.max(0, Math.round((Date.now() - new Date(dateString).getTime()) / 1000));
+    if (diff < 15) return 'Just now';
+    if (diff < 60) return diff + 's ago';
+    if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+    return new Date(dateString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function serverRows() {
+    return serverPatients.map((p) => ({
+      name: p.name,
+      initials: initialsOf(p.name),
+      mrn: p.patientId,
+      age: p.age,
+      sex: p.gender || 'â€”',
+      room: 'Unassigned',
+      ward: 'Phone registration',
+      condition: 'New registration Â· awaiting sensor',
+      hr: null,
+      spo2: null,
+      temp: null,
+      status: 'new',
+      attending: 'Unassigned',
+      updated: relativeTime(p.registeredAt),
+      color: 'c2',
+      pending: true,
+      server: true,
+      phone: p.phone,
+      bloodGroup: p.bloodGroup,
+      gender: p.gender,
+      email: p.email,
+      registeredAt: p.registeredAt
+    }));
+  }
+
+  function allPatients() {
+    return serverRows().concat(staticPatients);
+  }
+
+  function statusLabel(status) {
+    return status === 'stable' ? 'Stable' : status === 'attention' ? 'Attention' : status === 'new' ? 'Registered' : 'Critical';
+  }
+
+  function renderRegistrations() {
+    const card = $('#phoneRegistrations');
+    const list = serverRows();
+    if (!list.length) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    $('#regCount').textContent = list.length + ' registered';
+    $('#phoneRegList').innerHTML = list.slice(0, 4).map((p) => (
+      '<article class="phone-reg">' +
+        '<div class="phone-reg-head"><span class="phone-reg-avatar">' + esc(p.initials) + '</span>' +
+          '<div><div class="phone-reg-name">' + esc(p.name) + '</div><div class="phone-reg-id">' + esc(p.mrn) + ' Â· ' + esc(p.age) + ' yrs</div></div>' +
+          '<span class="phone-reg-time">' + esc(p.updated) + '</span>' +
+        '</div>' +
+        '<div class="phone-reg-details">' +
+          '<span>Gender <b>' + esc(p.gender || 'â€”') + '</b></span>' +
+          '<span>Blood group <b>' + esc(p.bloodGroup || 'â€”') + '</b></span>' +
+          '<span>Phone <b>' + esc(p.phone || 'â€”') + '</b></span>' +
+          '<span>Email <b>' + esc(p.email || 'â€”') + '</b></span>' +
+        '</div>' +
+        '<div class="phone-reg-foot"><span class="chip tonal">Awaiting sensor</span><span style="margin-left:auto">Registered ' + new Date(p.registeredAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span></div>' +
+      '</article>'
+    )).join('');
+  }
+
+  function render() {
+    const all = allPatients();
+    const filtered = all.filter((p) => {
+      const matchesFilter = filter === 'all' || p.status === filter;
+      const haystack = (p.name + ' ' + p.mrn + ' ' + p.room + ' ' + p.condition + ' ' + p.attending + ' ' + (p.phone || '') + ' ' + (p.email || '') + ' ' + (p.bloodGroup || '')).toLowerCase();
+      return matchesFilter && haystack.indexOf(search) !== -1;
+    });
+    $('#patientRows').innerHTML = filtered.length ? filtered.map((p) => (
+      '<tr>' +
+        '<td><div class="patient-cell"><span class="p-avatar ' + esc(p.color) + '">' + esc(p.initials) + '</span><div><div class="patient-name">' + esc(p.name) + '</div><div class="patient-meta">' + esc(p.mrn) + ' Â· ' + esc(p.age) + ' Â· ' + esc(p.sex) + '</div></div></div></td>' +
+        '<td><div class="location">' + esc(p.room) + '</div><div class="patient-meta">' + esc(p.ward) + '</div></td>' +
+        '<td><div class="condition">' + esc(p.condition) + '</div></td>' +
+        '<td><div class="vitals-cell">' + (p.pending
+          ? '<span class="pending">Awaiting sensor</span>'
+          : '<span class="metric' + (p.hr > 100 || p.hr < 60 ? ' warn' : '') + '"><b>' + Math.round(p.hr) + '</b><small>bpm</small></span><span class="sep"></span><span class="metric' + (p.spo2 < 95 ? ' warn' : '') + '"><b>' + Math.round(p.spo2) + '</b><small>%</small></span><span class="sep"></span><span class="metric' + (p.temp > 99 ? ' warn' : '') + '"><b>' + p.temp.toFixed(1) + '</b><small>Â°F</small></span>') + '</div></td>' +
+        '<td><span class="tbl-status ' + esc(p.status) + '"><i></i>' + statusLabel(p.status) + '</span></td>' +
+        '<td style="font-size:8.5px;color:var(--muted)">' + esc(p.attending) + '</td>' +
+        '<td><span class="updated">' + esc(p.updated) + '</span></td>' +
+        '<td>' + (p.server
+          ? '<button class="row-delete" type="button" data-delete-id="' + esc(p.mrn) + '" data-delete-name="' + esc(p.name) + '" title="Delete patient permanently" aria-label="Delete ' + esc(p.name) + ' permanently"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-8 0l.8 12a1 1 0 001 .93h6.4a1 1 0 001-.93L17 7M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+          : '') + '</td>' +
+      '</tr>'
+    )).join('') : '<tr><td colspan="8"><div class="empty-state">' + (all.length ? 'No patients match your search.' : 'No patients registered yet. Scan the QR code or use â€œRegister via phoneâ€ to add the first patient.') + '</div></td></tr>';
+    $('#tableSummary').textContent = 'Showing ' + filtered.length + ' of ' + all.length + ' patients';
+    $('#resultCount').textContent = filtered.length + ' patient' + (filtered.length === 1 ? '' : 's');
+    $('#totalCount').textContent = all.length;
+    $('#stableCount').textContent = all.filter((p) => p.status === 'stable').length;
+    $('#attentionCount').textContent = all.filter((p) => p.status === 'attention').length;
+    $('#criticalCount').textContent = all.filter((p) => p.status === 'critical').length;
+    renderRegistrations();
+  }
+
+  async function loadServerPatients() {
+    try {
+      const res = await fetch('https://s20zb4zf-3000.inc1.devtunnels.ms/api/patients', { cache: 'no-store' });
+      if (!res.ok) throw new Error('offline');
+      const data = await res.json();
+      serverPatients = Array.isArray(data.patients) ? data.patients : [];
+      if (previousServerCount !== null && serverPatients.length > previousServerCount) {
+        toast('New patient registered from phone');
+      }
+      previousServerCount = serverPatients.length;
+      render();
+    } catch (err) {
+      // Static directory remains usable when opened without the server.
+    }
+  }
+
+  document.querySelectorAll('[data-filter]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      filter = chip.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach((c) => c.classList.toggle('active', c === chip));
+      render();
+    });
+  });
+  $('#patientSearch').addEventListener('input', (e) => {
+    search = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  $('#today').textContent = new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+
+  $('#exportPatients').addEventListener('click', () => {
+    const rows = [['name', 'mrn', 'age', 'sex', 'room', 'condition', 'phone', 'blood_group', 'gender', 'email', 'heart_rate', 'spo2', 'temperature_f', 'status', 'attending', 'updated']];
+    allPatients().forEach((p) => rows.push([
+      p.name, p.mrn, p.age, p.sex, p.room, p.condition,
+      p.phone || '', p.bloodGroup || '', p.gender || p.sex || '', p.email || '',
+      p.hr == null ? '' : p.hr,
+      p.spo2 == null ? '' : p.spo2,
+      p.temp == null ? '' : p.temp.toFixed(1),
+      statusLabel(p.status), p.attending, p.updated
+    ]));
+    const csv = rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'patient-directory.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    toast('Patient list downloaded');
+  });
+
+  let deleteTarget = null;
+
+  function openDelete(id, name) {
+    deleteTarget = { id: id, name: name };
+    $('#deleteName').textContent = name + ' (' + id + ')';
+    $('#deleteModal').hidden = false;
+    $('#confirmDelete').focus();
+  }
+
+  function closeDelete() {
+    $('#deleteModal').hidden = true;
+    deleteTarget = null;
+  }
+
+  $('#patientRows').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-delete-id]');
+    if (!btn) return;
+    openDelete(btn.dataset.deleteId, btn.dataset.deleteName);
+  });
+
+  $('#cancelDelete').addEventListener('click', closeDelete);
+  $('#deleteModal').addEventListener('click', (e) => {
+    if (e.target === $('#deleteModal')) closeDelete();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('#deleteModal').hidden) closeDelete();
+  });
+
+  $('#confirmDelete').addEventListener('click', async () => {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
+    const btn = $('#confirmDelete');
+    btn.disabled = true;
+    btn.textContent = 'Deletingâ€¦';
+    try {
+      const res = await fetch('https://s20zb4zf-3000.inc1.devtunnels.ms/api/patients/' + encodeURIComponent(target.id), { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Could not delete the patient.');
+      closeDelete();
+      toast(target.name + ' deleted permanently');
+      await loadServerPatients();
+    } catch (err) {
+      toast(err.message || 'Could not delete the patient.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Delete permanently';
+    }
+  });
+
+  render();
+  loadServerPatients();
+  setInterval(loadServerPatients, 5000);
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    try {
+      const stream = new EventSource('https://s20zb4zf-3000.inc1.devtunnels.ms/api/events');
+      stream.addEventListener('patient', () => loadServerPatients());
+    } catch (err) { /* polling remains active */ }
+  }
+})();
+</script>
+</body>
+</html>

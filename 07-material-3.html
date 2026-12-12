@@ -1,0 +1,1188 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 Â· Material 3</title>
+<style>
+  :root {
+    --bg: #f7f2fa;
+    --surface: #fffbfe;
+    --surface-2: #f3edf7;
+    --surface-3: #ece6f0;
+    --ink: #1d1b20;
+    --muted: #625b71;
+    --faint: #918b9c;
+    --outline: #79747e;
+    --outline-variant: #d8d0dd;
+    --primary: #6750a4;
+    --on-primary: #ffffff;
+    --primary-container: #eaddff;
+    --on-primary-container: #21005d;
+    --secondary-container: #e8def8;
+    --teal: #006a60;
+    --teal-container: #c8f5ef;
+    --peach: #8b5000;
+    --peach-container: #ffe0c2;
+    --green: #146c43;
+    --green-container: #d3f2e1;
+    --amber: #7a5900;
+    --amber-container: #fbeeca;
+    --red: #b3261e;
+    --red-container: #f9dedc;
+    --font: Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(600px 400px at 100% 0%, rgba(103,80,164,.045), transparent 65%),
+      radial-gradient(500px 300px at 0% 100%, rgba(0,106,96,.035), transparent 65%);
+  }
+  .shell { display: flex; min-height: 100vh; position: relative; }
+
+  .rail {
+    width: 88px; flex: none; position: sticky; top: 0; height: 100vh;
+    background: var(--surface); border-right: 1px solid var(--surface-3);
+    display: flex; flex-direction: column; align-items: center; padding: 14px 8px 16px; z-index: 20;
+  }
+  .rail-logo {
+    width: 43px; height: 43px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(145deg, #7f67be, #5b4397); color: #fff;
+    box-shadow: 0 4px 12px rgba(103,80,164,.28); margin-bottom: 20px;
+  }
+  .rail-logo svg { width: 21px; height: 21px; }
+  .rail-nav { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+  .rail-item {
+    width: 74px; padding: 6px 4px 5px; text-decoration: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 9px; font-weight: 500; border-radius: 14px;
+    transition: color .15s;
+  }
+  .rail-item .indicator {
+    width: 50px; height: 29px; border-radius: 16px; display: grid; place-items: center;
+    transition: background .18s;
+  }
+  .rail-item svg { width: 18px; height: 18px; }
+  .rail-item:hover .indicator { background: var(--surface-2); }
+  .rail-item:hover { color: var(--ink); }
+  .rail-item.active { color: var(--on-primary-container); font-weight: 700; }
+  .rail-item.active .indicator { background: var(--secondary-container); }
+  .rail-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .rail-avatar {
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--primary-container); color: var(--on-primary-container);
+    font-size: 10px; font-weight: 700;
+  }
+  .rail-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--faint); }
+
+  .main { flex: 1; min-width: 0; }
+  .app-bar {
+    height: 64px; display: flex; align-items: center; gap: 18px; padding: 0 26px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--surface-3);
+    position: sticky; top: 0; z-index: 15;
+  }
+  .app-bar-title { display: flex; align-items: baseline; gap: 9px; }
+  .app-bar-title b { font-size: 17px; letter-spacing: -.015em; font-weight: 650; }
+  .app-bar-title span { font-size: 10px; color: var(--faint); border-left: 1px solid var(--outline-variant); padding-left: 9px; }
+  .search {
+    display: flex; align-items: center; gap: 7px; width: 213px; height: 37px;
+    background: var(--surface-2); border-radius: 19px; padding: 0 12px; margin-left: 8px;
+    color: var(--faint); font-size: 10px;
+  }
+  .search svg { width: 14px; height: 14px; flex: none; }
+  .bar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .demo { display: inline-flex; align-items: center; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; background: transparent; }
+  .demo-label { font-size: 7.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); padding: 0 7px; border-right: 1px solid var(--outline-variant); }
+  .demo button {
+    border: 0; border-left: 1px solid var(--outline-variant); background: transparent;
+    font-family: inherit; font-size: 9px; font-weight: 500; color: var(--muted);
+    padding: 7px 9px; cursor: pointer; transition: background .15s, color .15s;
+  }
+  .demo button:first-of-type { border-left: 0; }
+  .demo button:hover { background: rgba(103,80,164,.06); }
+  .demo button.active { background: var(--secondary-container); color: var(--on-primary-container); font-weight: 650; }
+  .clock { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+  .icon-btn {
+    width: 35px; height: 35px; border: 0; border-radius: 50%; background: transparent;
+    display: grid; place-items: center; color: var(--muted); cursor: pointer; position: relative;
+  }
+  .icon-btn:hover { background: var(--surface-2); }
+  .icon-btn svg { width: 17px; height: 17px; }
+  .icon-btn .badge { position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--red); border: 1.5px solid var(--surface); }
+  .buzzer-btn {
+    display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px;
+    border: 1px solid var(--outline-variant); border-radius: 17px; background: transparent;
+    font-family: inherit; font-size: 9px; font-weight: 650; color: var(--muted); cursor: pointer;
+    white-space: nowrap; transition: all .18s;
+  }
+  .buzzer-btn:hover { background: var(--surface-2); }
+  .buzzer-btn svg { width: 14px; height: 14px; flex: none; }
+  .buzzer-btn.on { background: var(--green-container); border-color: transparent; color: var(--green); }
+  .buzzer-btn.on.warning { background: var(--amber-container); color: var(--amber); }
+  .buzzer-btn.on.critical { background: var(--red-container); color: var(--red); animation: buzzerPulse 1s infinite; }
+  .buzzer-btn.attention { border-color: var(--red); color: var(--red); }
+  .buzzer-btn.disabled { opacity: .5; cursor: default; }
+  @keyframes buzzerPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(179,38,30,0); } 50% { box-shadow: 0 0 0 4px rgba(179,38,30,.1); } }
+  .app-avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-container); color: var(--on-primary-container); font-size: 9.5px; font-weight: 700; }
+
+  .content { padding: 24px 28px 62px; max-width: 1380px; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .page-head h1 { font-size: 25px; margin: 0; letter-spacing: -.03em; font-weight: 650; }
+  .page-head p { font-size: 11px; color: var(--muted); margin: 5px 0 0; }
+  .head-right { display: flex; align-items: center; gap: 10px; }
+  .live-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; border-radius: 8px; padding: 0 10px; background: var(--green-container); color: var(--green); font-size: 9px; font-weight: 650; }
+  .live-chip i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .live-chip.off { background: var(--surface-3); color: var(--faint); }
+  .sensor-toggle {
+    display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px;
+    border: 1px solid var(--outline-variant); border-radius: 8px; background: var(--surface);
+    color: var(--muted); font-family: inherit; font-size: 9px; font-weight: 650; cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .sensor-toggle svg { width: 13px; height: 13px; }
+  .sensor-toggle:hover { border-color: var(--outline); }
+  .sensor-toggle.on { background: var(--green-container); color: var(--green); border-color: transparent; }
+  .sensor-toggle.on:hover { border-color: var(--green); }
+  .date-chip { height: 30px; border: 1px solid var(--outline-variant); border-radius: 8px; padding: 0 10px; display: inline-flex; align-items: center; font-size: 9px; color: var(--muted); }
+
+  .m3-alert {
+    display: flex; align-items: center; gap: 11px; padding: 12px 15px; border-radius: 12px;
+    background: var(--amber-container); color: var(--amber); margin-bottom: 15px;
+    font-size: 11px; line-height: 1.45; border: 1px solid rgba(122,89,0,.14);
+  }
+  .m3-alert[hidden] { display: none; }
+  .m3-alert.critical { background: var(--red-container); color: var(--red); border-color: rgba(179,38,30,.16); }
+  .m3-alert .ic { width: 27px; height: 27px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.55); font-weight: 800; font-size: 13px; }
+  .m3-alert b { font-weight: 700; }
+  .m3-alert .action { margin-left: auto; border: 0; background: transparent; color: inherit; font-family: inherit; font-size: 9.5px; font-weight: 700; letter-spacing: .02em; cursor: pointer; padding: 5px 7px; border-radius: 6px; white-space: nowrap; }
+  .m3-alert .action:hover { background: rgba(255,255,255,.45); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 332px; gap: 18px; align-items: start; }
+  .left-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .right-col { display: flex; flex-direction: column; gap: 16px; }
+
+  .card { background: var(--surface); border: 1px solid var(--surface-3); border-radius: 16px; overflow: hidden; }
+  .patient-card { display: flex; align-items: center; gap: 15px; padding: 15px 18px; }
+  .p-avatar {
+    width: 50px; height: 50px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    background: linear-gradient(145deg, #d9c8f7, #cfbdf2); color: var(--on-primary-container);
+    font-size: 14px; font-weight: 700; border: 1px solid rgba(103,80,164,.12);
+  }
+  .p-info h2 { font-size: 18px; margin: 0 0 3px; font-weight: 650; letter-spacing: -.02em; }
+  .p-info .sub { font-size: 10px; color: var(--muted); }
+  .p-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .chip { height: 23px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 7px; font-size: 8.5px; color: var(--muted); border: 1px solid var(--outline-variant); background: transparent; white-space: nowrap; }
+  .chip.tonal { background: var(--surface-2); border-color: transparent; }
+  .chip.allergy { background: var(--red-container); color: var(--red); border-color: transparent; }
+  .p-side { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 29px; padding: 0 11px;
+    border-radius: 8px; background: var(--green-container); color: var(--green);
+    font-size: 9px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .status-chip i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .status-chip.idle { background: var(--surface-3); color: var(--faint); }
+  .status-chip.warning { background: var(--amber-container); color: var(--amber); }
+  .status-chip.critical { background: var(--red-container); color: var(--red); }
+  .sync-note { font-size: 8px; color: var(--faint); white-space: nowrap; }
+
+  .vitals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .vital {
+    --accent: var(--primary); --container: var(--primary-container);
+    background: var(--surface); border: 1px solid var(--surface-3); border-radius: 16px;
+    padding: 14px 15px 10px; min-height: 190px;
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .vital.teal { --accent: var(--teal); --container: var(--teal-container); }
+  .vital.peach { --accent: var(--peach); --container: var(--peach-container); }
+  .vital.warning { border-color: #e8cf94; box-shadow: 0 0 0 1px rgba(122,89,0,.06); }
+  .vital.critical { border-color: #e8b4af; box-shadow: 0 0 0 1px rgba(179,38,30,.07); }
+  .v-head { display: flex; align-items: center; gap: 8px; }
+  .v-icon { width: 31px; height: 31px; border-radius: 9px; background: var(--container); color: var(--accent); display: grid; place-items: center; flex: none; }
+  .v-icon svg { width: 15px; height: 15px; }
+  .v-label { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .v-more { margin-left: auto; border: 0; background: transparent; color: var(--faint); font-size: 15px; letter-spacing: 1px; cursor: pointer; line-height: 1; padding: 3px; }
+  .v-value { display: flex; align-items: baseline; gap: 5px; margin-top: 9px; }
+  .v-value .num { font-size: 40px; line-height: 1; font-weight: 500; letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .vital.warning .v-value .num { color: var(--amber); }
+  .vital.critical .v-value .num { color: var(--red); }
+  .v-value .unit { font-size: 9px; color: var(--faint); font-weight: 500; }
+  .v-status { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 8.5px; color: var(--green); }
+  .v-status i { width: 5px; height: 5px; background: currentColor; border-radius: 50%; }
+  .vital.warning .v-status { color: var(--amber); }
+  .vital.critical .v-status { color: var(--red); }
+  .v-spark { display: block; width: 100%; height: 38px; margin-top: 4px; }
+  .v-foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--surface-3); margin-top: 4px; padding-top: 7px; font-size: 7.8px; color: var(--faint); }
+  .v-foot b { color: var(--muted); font-weight: 500; }
+
+  .chart-card { padding-bottom: 0; }
+  .card-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px 0; }
+  .card-title { font-size: 13px; font-weight: 650; letter-spacing: -.01em; }
+  .card-sub { font-size: 9px; color: var(--faint); margin-top: 3px; }
+  .segmented { margin-left: auto; display: inline-flex; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; flex: none; }
+  .segmented button {
+    border: 0; border-left: 1px solid var(--outline-variant); background: transparent;
+    font-family: inherit; font-size: 8.5px; font-weight: 550; color: var(--muted);
+    padding: 6px 9px; cursor: pointer; transition: background .15s;
+  }
+  .segmented button:first-child { border-left: 0; }
+  .segmented button:hover { background: rgba(103,80,164,.05); }
+  .segmented button.active { background: var(--secondary-container); color: var(--on-primary-container); font-weight: 700; }
+  .chart-wrap { padding: 4px 8px 0 2px; }
+  #trendChart { display: block; width: 100%; height: 205px; }
+  .chart-stats { display: flex; border-top: 1px solid var(--surface-3); margin-top: 1px; }
+  .chart-stats div { flex: 1; padding: 9px 18px 11px; border-left: 1px solid var(--surface-3); }
+  .chart-stats div:first-child { border-left: 0; }
+  .chart-stats span { display: block; font-size: 7.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+  .chart-stats b { font-size: 11px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chart-stats b small { font-size: 8px; color: var(--faint); font-weight: 400; margin-left: 2px; }
+
+  .status-card {
+    background: var(--primary-container); border: 1px solid rgba(103,80,164,.08);
+    padding: 17px 17px 15px; transition: background .3s;
+  }
+  .status-card.warning { background: var(--amber-container); }
+  .status-card.critical { background: var(--red-container); }
+  .sc-top { display: flex; align-items: flex-start; gap: 9px; }
+  .sc-ic { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.5); color: var(--on-primary-container); display: grid; place-items: center; flex: none; }
+  .sc-ic svg { width: 16px; height: 16px; }
+  .status-card.warning .sc-ic { color: var(--amber); }
+  .status-card.critical .sc-ic { color: var(--red); }
+  .sc-eyebrow { font-size: 8px; text-transform: uppercase; letter-spacing: .1em; color: rgba(33,0,93,.55); font-weight: 700; }
+  .status-card.warning .sc-eyebrow, .status-card.critical .sc-eyebrow { color: inherit; opacity: .6; }
+  .sc-title { font-size: 18px; font-weight: 700; letter-spacing: -.025em; color: var(--on-primary-container); margin: 2px 0 0; }
+  .status-card.warning .sc-title { color: var(--amber); }
+  .status-card.critical .sc-title { color: var(--red); }
+  .sc-note { font-size: 9.5px; line-height: 1.55; color: rgba(33,0,93,.62); margin: 8px 0 12px; }
+  .status-card.warning .sc-note { color: #7a5900; }
+  .status-card.critical .sc-note { color: #8c1d18; }
+  .sc-rows { display: flex; flex-direction: column; gap: 5px; }
+  .sc-row { display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,.45); border-radius: 8px; padding: 6px 9px; font-size: 9px; color: rgba(33,0,93,.8); }
+  .status-card.warning .sc-row { color: #6b4e00; background: rgba(255,255,255,.4); }
+  .status-card.critical .sc-row { color: #8c1d18; background: rgba(255,255,255,.45); }
+  .sc-row i { width: 5px; height: 5px; border-radius: 50%; background: var(--green); flex: none; }
+  .sc-row.warning i { background: var(--amber); }
+  .sc-row.critical i { background: var(--red); }
+  .sc-row b { margin-left: auto; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .sc-foot { margin-top: 10px; display: flex; align-items: center; gap: 5px; font-size: 7.5px; color: rgba(33,0,93,.46); }
+  .status-card.warning .sc-foot, .status-card.critical .sc-foot { color: inherit; opacity: .55; }
+
+  .thresholds { padding-bottom: 10px; }
+  .th-list { padding: 8px 18px 0; }
+  .th-row { display: flex; align-items: center; gap: 7px; padding: 7px 0; border-bottom: 1px solid var(--surface-3); font-size: 9px; color: var(--muted); }
+  .th-row:last-child { border: 0; }
+  .th-row i { width: 5px; height: 5px; border-radius: 50%; background: var(--green); flex: none; }
+  .th-row i.warning { background: var(--amber); }
+  .th-row i.critical { background: var(--red); }
+  .th-range { margin-left: auto; border: 1px solid var(--outline-variant); border-radius: 6px; padding: 3px 6px; font-size: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .th-note { padding: 7px 18px 0; font-size: 7.8px; line-height: 1.5; color: var(--faint); }
+  .buzzer-hint { display: block; margin-top: 4px; color: var(--faint); }
+  .buzzer-hint.armed { color: var(--green); }
+  .buzzer-hint.alerting { color: var(--amber); font-weight: 650; }
+  .buzzer-hint.alerting.critical { color: var(--red); }
+  .sound-picker { margin: 9px 18px 0; border-top: 1px solid var(--surface-3); padding-top: 9px; }
+  .sound-head { display: flex; align-items: center; gap: 6px; }
+  .sound-head > span { font-size: 7.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
+  .sound-preview {
+    margin-left: auto; border: 0; background: var(--secondary-container);
+    color: var(--on-primary-container); font-family: inherit; font-size: 8px; font-weight: 700;
+    border-radius: 6px; padding: 5px 8px; cursor: pointer;
+  }
+  .sound-preview:hover { filter: brightness(.97); }
+  .sound-options { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .sound-option {
+    border: 1px solid var(--outline-variant); background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 7.5px; font-weight: 550; padding: 4px 7px;
+    border-radius: 10px; cursor: pointer;
+  }
+  .sound-option:hover { background: var(--surface-2); }
+  .sound-option.active { background: var(--primary-container); border-color: transparent; color: var(--on-primary-container); font-weight: 700; }
+  .volume-row { display: flex; align-items: center; gap: 7px; margin-top: 7px; font-size: 7.5px; color: var(--faint); }
+  .volume-row input { flex: 1; min-width: 0; accent-color: var(--primary); height: 12px; cursor: pointer; }
+  .volume-row b { color: var(--muted); font-weight: 650; min-width: 27px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .events { padding-bottom: 7px; }
+  .ev-list { list-style: none; margin: 5px 0 0; padding: 0 18px; }
+  .ev { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--surface-3); align-items: start; }
+  .ev:last-child { border: 0; }
+  .ev-icon { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-size: 9px; font-weight: 700; }
+  .ev.warning .ev-icon { background: var(--amber-container); color: var(--amber); }
+  .ev.critical .ev-icon { background: var(--red-container); color: var(--red); }
+  .ev.success .ev-icon { background: var(--green-container); color: var(--green); }
+  .ev-text { font-size: 8.8px; line-height: 1.45; color: var(--muted); }
+  .ev-text time { display: block; font-size: 7px; color: var(--faint); margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+  .ev-tag { font-size: 6.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); padding-top: 2px; }
+  .ev.warning .ev-tag { color: var(--amber); }
+  .ev.critical .ev-tag { color: var(--red); }
+  .ev.success .ev-tag { color: var(--green); }
+
+  .fab {
+    position: fixed; right: 30px; bottom: 26px; z-index: 25;
+    display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px 0 15px;
+    border: 0; border-radius: 16px; background: var(--primary-container); color: var(--on-primary-container);
+    font-family: inherit; font-size: 11px; font-weight: 650; cursor: pointer;
+    box-shadow: 0 7px 20px rgba(60, 42, 105, .2);
+  }
+  .fab span { font-size: 18px; line-height: 1; font-weight: 400; }
+  .fab:hover { filter: brightness(.985); }
+
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: 1fr; }
+    .right-col { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+    .events { grid-column: span 2; }
+    .search { display: none; }
+  }
+  @media (max-width: 900px) {
+    .rail { width: 76px; }
+    .rail-item { width: 64px; }
+    .app-bar { padding: 0 16px; }
+    .app-bar-title span { display: none; }
+    .demo-label { display: none; }
+    .clock { display: none; }
+    .buzzer-btn { padding: 0 8px; }
+    .content { padding: 18px 16px 60px; }
+    .vitals { grid-template-columns: 1fr; }
+    .right-col { grid-template-columns: 1fr; }
+    .events { grid-column: auto; }
+    .p-side { display: none; }
+    .fab { right: 16px; bottom: 16px; }
+  }
+  @media (max-width: 620px) {
+    .rail { display: none; }
+    .app-bar-title b { font-size: 15px; }
+    .demo button { padding: 7px 6px; }
+    .app-avatar { display: none; }
+    .vitals { grid-template-columns: 1fr; }
+    .segmented button { padding: 6px 7px; }
+    .page-head { flex-wrap: wrap; }
+    .m3-alert .action { display: none; }
+  }
+</style>
+<style>
+  .overview-register {
+    display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px;
+    border-radius: 8px; background: var(--primary-container); color: var(--on-primary-container);
+    font-size: 9.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  }
+  .overview-register:hover { filter: brightness(.97); }
+  .overview-register svg { width: 13px; height: 13px; }
+  .live-registrations { margin-bottom: 15px; border-color: #d9c8f7; background: linear-gradient(160deg, #fffbfe, #fbf5ff); }
+  .live-registrations[hidden] { display: none; }
+  .ps-controls { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ps-arrow { width: 26px; height: 26px; border: 1px solid var(--outline-variant); border-radius: 7px; background: transparent; cursor: pointer; color: var(--muted); font-size: 17px; line-height: 1; padding: 0; }
+  .ps-arrow:hover { background: var(--surface-2); }
+  .ps-delete { width: 26px; height: 26px; border: 1px solid var(--outline-variant); border-radius: 7px; background: transparent; color: var(--red); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .ps-delete svg { width: 13px; height: 13px; }
+  .ps-delete:hover { background: var(--red-container); border-color: transparent; }
+  .ps-delete[hidden] { display: none; }
+  #patientSelect { height: 28px; border: 1px solid var(--outline-variant); border-radius: 7px; background: var(--surface); font-family: inherit; font-size: 9px; color: var(--ink); padding: 0 7px; max-width: 210px; }
+  .ps-note { font-size: 7.5px; color: var(--faint); margin-top: 2px; }
+  .ps-tag { font-size: 7px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; border-radius: 4px; padding: 3px 5px; background: var(--primary-container); color: var(--on-primary-container); }
+  @media (max-width: 760px) { .ps-controls { width: 100%; margin-left: 0; } #patientSelect { flex: 1; max-width: none; } }
+  .live-reg-body { padding: 10px 18px 14px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .lr-main { display: flex; align-items: center; gap: 10px; min-width: 220px; }
+  .lr-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--primary-container); color: var(--on-primary-container); display: grid; place-items: center; font-size: 11px; font-weight: 800; flex: none; }
+  .lr-name b { display: block; font-size: 12px; }
+  .lr-name span { display: block; font-size: 9px; color: var(--faint); margin-top: 2px; }
+  .lr-badge { margin-left: 6px; font-size: 7px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; background: var(--green-container); color: var(--green); border-radius: 4px; padding: 3px 5px; }
+  .lr-details { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 22px; flex: 1; min-width: 260px; }
+  .lr-details span { font-size: 8.5px; color: var(--faint); overflow-wrap: anywhere; }
+  .lr-details b { color: var(--muted); font-weight: 600; }
+  .lr-link { font-size: 8.5px; color: var(--primary); text-decoration: none; font-weight: 650; white-space: nowrap; }
+  @media (max-width: 800px) { .lr-details { grid-template-columns: 1fr; } }
+</style>
+<link rel="stylesheet" href="readability.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-logo">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+    </div>
+    <nav class="rail-nav">
+      <a class="rail-item active" href="07-material-3.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1v-9.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+        Overview
+      </a>
+      <a class="rail-item" href="vitals.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 19V9m5 10V5m5 14v-7m5 7V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        Vitals
+      </a>
+      <a class="rail-item" href="alerts.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v4.5m0 2.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        Alerts
+      </a>
+      <a class="rail-item" href="patients.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20a7 7 0 0114 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        Patients
+      </a>
+      <a class="rail-item" href="reports.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        Reports
+      </a>
+      <a class="rail-item" href="settings.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1.03 1.56V21h-4v-.08A1.7 1.7 0 009 19.36a1.7 1.7 0 00-1.87.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 004.64 15a1.7 1.7 0 00-1.56-1.03H3v-4h.08A1.7 1.7 0 004.64 9a1.7 1.7 0 00-.34-1.87l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 009 4.64 1.7 1.7 0 0010.03 3H14v.08A1.7 1.7 0 0015 4.64a1.7 1.7 0 001.87-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0019.36 9c.18.48.6.86 1.56 1.03H21v4h-.08a1.7 1.7 0 00-1.52 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
+        Settings
+      </a>
+    </nav>
+    <div class="rail-bottom">
+      <span class="rail-dot"></span>
+      <span class="rail-avatar">AM</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="app-bar">
+      <div class="app-bar-title"><b>PulseCare</b><span>ICU Â· Ward 3</span></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Search patients
+      </div>
+      <div class="bar-right">
+        <div class="demo" role="group" aria-label="Demo scenario">
+          <span class="demo-label">Demo</span>
+          <button data-mode="normal">Normal</button>
+          <button data-mode="warning">Warning</button>
+          <button data-mode="critical">Critical</button>
+        </div>
+        <button class="buzzer-btn" id="buzzerBtn" type="button" aria-pressed="false" title="Enable audible alarm">
+          <span id="buzzerIcon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <span id="buzzerLabel">Buzzer off</span>
+        </button>
+        <span class="clock" id="clock">--:--</span>
+        <button class="icon-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 1112 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 18a2 2 0 004 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span class="badge"></span>
+        </button>
+        <div class="app-avatar">AM</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Patient dashboard</h1>
+          <p>Continuous vitals monitoring Â· no active patient</p>
+        </div>
+        <div class="head-right">
+          <a class="overview-register" href="register-qr.html">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="6" height="6" stroke="currentColor" stroke-width="1.7"/><rect x="14.5" y="3.5" width="6" height="6" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="14.5" width="6" height="6" stroke="currentColor" stroke-width="1.7"/><path d="M14.5 14.5h2.5v2.5h-2.5zM19 19h1.5M14.5 20.5H17M20.5 14.5V17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Register via phone
+          </a>
+          <button class="sensor-toggle" id="sensorToggle" type="button" aria-pressed="false" title="Introduce or remove the bedside sensor">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5a12 12 0 0116 0M7 12a8 8 0 0110 0M9.8 15.4a4 4 0 014.4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>
+            <span id="sensorToggleLabel">Connect sensor</span>
+          </button>
+          <span class="live-chip off" id="liveChip"><i></i>Sensor off</span>
+          <span class="date-chip" id="dateChip">Today</span>
+        </div>
+      </div>
+
+      <div class="m3-alert" id="alertBanner" hidden>
+        <span class="ic">!</span>
+        <span><b id="alertTitle">Reading outside normal band.</b> <span id="alertNote">Monitor the patient closely.</span></span>
+        <button class="action" id="alertAction">Enable buzzer</button>
+      </div>
+
+      <section class="card live-registrations patient-switcher" id="patientSwitcher">
+        <div class="card-head">
+          <div><div class="card-title">Patient monitor</div><div class="card-sub">Switch between patients to view individual vitals</div></div>
+          <div class="ps-controls">
+            <button class="ps-arrow" id="prevPatient" type="button" aria-label="Previous patient">â€¹</button>
+            <select id="patientSelect" aria-label="Select patient"></select>
+            <button class="ps-arrow" id="nextPatient" type="button" aria-label="Next patient">â€º</button>
+            <button class="ps-delete" id="deleteActivePatient" type="button" title="Delete the selected patient permanently" aria-label="Delete selected patient" hidden>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-8 0l.8 12a1 1 0 001 .93h6.4a1 1 0 001-.93L17 7M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <a class="lr-link" href="patients.html">All patients â†’</a>
+          </div>
+        </div>
+        <div class="live-reg-body" id="activePatientBody"></div>
+      </section>
+
+      <div class="layout">
+        <div class="left-col">
+          <section class="card patient-card">
+            <div class="p-avatar" id="activeAvatar">JD</div>
+            <div class="p-info">
+              <h2 id="activeName">No patient yet</h2>
+              <div class="sub" id="activeSub">Register a patient via phone to start monitoring</div>
+              <div class="p-chips">
+                <span class="chip tonal" id="activeIdChip">â€”</span>
+                <span class="chip" id="activeRoomChip">Unassigned</span>
+                <span class="chip" id="activeBloodChip">â€”</span>
+                <span class="chip tonal" id="activeAllergyChip">No active patient</span>
+              </div>
+            </div>
+            <div class="p-side">
+              <span class="status-chip" id="overallChip"><i></i>Stable</span>
+              <span class="sync-note">Dr. A. Mehta Â· synced <span id="battery">94</span>% battery</span>
+            </div>
+          </section>
+
+          <section class="vitals">
+            <article class="vital" data-vital="hr">
+              <div class="v-head">
+                <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20.8 5.7a5.2 5.2 0 00-7.4 0L12 7.1l-1.4-1.4a5.2 5.2 0 10-7.4 7.4L12 21.6l8.8-8.5a5.2 5.2 0 000-7.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+                <span class="v-label">Heart rate</span>
+                <button class="v-more" aria-label="Heart rate options">â€¢â€¢â€¢</button>
+              </div>
+              <div class="v-value"><span class="num" id="hrVal">--</span><span class="unit">bpm</span></div>
+              <div class="v-status"><i></i><span id="hrStatus">Within range</span></div>
+              <canvas class="v-spark" id="hrSpark"></canvas>
+              <div class="v-foot"><span>Target <b>60â€“100 bpm</b></span><span id="hrDelta">steady</span></div>
+            </article>
+
+            <article class="vital teal" data-vital="spo2">
+              <div class="v-head">
+                <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6.6 6 11a6 6 0 11-12 0c0-4.4 6-11 6-11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15.5a3.2 3.2 0 003 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+                <span class="v-label">Blood oxygen</span>
+                <button class="v-more" aria-label="Blood oxygen options">â€¢â€¢â€¢</button>
+              </div>
+              <div class="v-value"><span class="num" id="spo2Val">--</span><span class="unit">% SpOâ‚‚</span></div>
+              <div class="v-status"><i></i><span id="spo2Status">Within range</span></div>
+              <canvas class="v-spark" id="spo2Spark"></canvas>
+              <div class="v-foot"><span>Target <b>95â€“100 %</b></span><span id="spo2Delta">steady</span></div>
+            </article>
+
+            <article class="vital peach" data-vital="temp">
+              <div class="v-head">
+                <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                <span class="v-label">Temperature</span>
+                <button class="v-more" aria-label="Temperature options">â€¢â€¢â€¢</button>
+              </div>
+              <div class="v-value"><span class="num" id="tempVal">--</span><span class="unit">Â°F</span></div>
+              <div class="v-status"><i></i><span id="tempStatus">Within range</span></div>
+              <canvas class="v-spark" id="tempSpark"></canvas>
+              <div class="v-foot"><span>Target <b>97â€“99 Â°F</b></span><span id="tempDelta">steady</span></div>
+            </article>
+          </section>
+
+          <section class="card chart-card">
+            <div class="card-head">
+              <div><div class="card-title" id="chartTitle">Heart rate trend</div><div class="card-sub">Last 48 seconds Â· every reading saved</div></div>
+              <div class="segmented" role="group" aria-label="Chart metric">
+                <button data-chart="hr" class="active">HR</button>
+                <button data-chart="spo2">SpOâ‚‚</button>
+                <button data-chart="temp">Temp</button>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+            <div class="chart-stats">
+              <div><span>Average</span><b id="statAvg">--<small></small></b></div>
+              <div><span>Minimum</span><b id="statMin">--<small></small></b></div>
+              <div><span>Maximum</span><b id="statMax">--<small></small></b></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="right-col">
+          <section class="card status-card" id="statusCard">
+            <div class="sc-top">
+              <span class="sc-ic" id="statusIcon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div>
+                <div class="sc-eyebrow">Current status</div>
+                <div class="sc-title" id="statusTitle">Stable</div>
+              </div>
+            </div>
+            <div class="sc-note" id="statusNote">All monitored vitals are within the expected range. No action needed.</div>
+            <div class="sc-rows">
+              <div class="sc-row" id="row-hr"><i></i><span>Heart rate</span><b id="rowVal-hr">--</b></div>
+              <div class="sc-row" id="row-spo2"><i></i><span>Blood oxygen</span><b id="rowVal-spo2">--</b></div>
+              <div class="sc-row" id="row-temp"><i></i><span>Temperature</span><b id="rowVal-temp">--</b></div>
+            </div>
+            <div class="sc-foot"><span>â—Â</span> <span id="telemetryNote">Sensor off Â· debounce 3s</span></div>
+          </section>
+
+          <section class="card events">
+            <div class="card-head">
+              <div class="card-title">Recent activity</div>
+              <span class="card-sub" style="margin:0">Live</span>
+            </div>
+            <ul class="ev-list" id="eventList"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<button class="fab" aria-label="Add a clinical note"><span>ï¼‹</span>Add note</button>
+
+<script src="sim.js"></script>
+<script src="active-patient.js"></script>
+<script>
+(function () {
+  const $ = (sel) => document.querySelector(sel);
+  const base = { hr: '#6750a4', spo2: '#006a60', temp: '#8b5000' };
+  const meta = {
+    hr: { title: 'Heart rate trend', unit: 'bpm', min: 40, max: 160, band: [60, 100], color: '#6750a4' },
+    spo2: { title: 'Blood oxygen trend', unit: '%', min: 84, max: 100, band: [95, 100], color: '#006a60' },
+    temp: { title: 'Temperature trend', unit: 'Â°F', min: 94, max: 106, band: [97, 99], color: '#8b5000' }
+  };
+  let chartKey = 'hr';
+  let latest = null;
+
+  function fit(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawSpark(canvas, data, color) {
+    const { ctx, w, h } = fit(canvas);
+    const pad = 2;
+    const min = Math.min.apply(null, data);
+    const max = Math.max.apply(null, data);
+    const span = Math.max(max - min, .8);
+    const pts = data.map((v, i) => [
+      pad + (i / (data.length - 1)) * (w - pad * 2),
+      h - pad - ((v - min) / span) * (h - pad * 2)
+    ]);
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, color + '25');
+    grad.addColorStop(1, color + '00');
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], h);
+    pts.forEach((p) => ctx.lineTo(p[0], p[1]));
+    ctx.lineTo(pts[pts.length - 1][0], h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.7;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  function drawChart(s) {
+    const m = meta[chartKey];
+    const canvas = $('#trendChart');
+    const { ctx, w, h } = fit(canvas);
+    if (s.idle) {
+      ctx.fillStyle = '#918b9c';
+      ctx.font = '11px Roboto, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.idleReason === 'no-sensor' ? 'No sensor â€” connect a sensor to start monitoring' : 'No data â€” register a patient to start monitoring', w / 2, h / 2);
+      return;
+    }
+    const data = s.history[chartKey];
+    const padL = 30, padR = 10, padT = 10, padB = 18;
+    const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+    const X = (i) => x0 + (i / (data.length - 1)) * (x1 - x0);
+    const Y = (v) => y0 + (1 - (v - m.min) / (m.max - m.min)) * (y1 - y0);
+    const st = s.status[chartKey];
+    const lineColor = st.level === 'critical' ? '#b3261e' : st.level === 'warning' ? '#a16b00' : m.color;
+
+    ctx.font = '10px Roboto, "Segoe UI", sans-serif';
+    ctx.textAlign = 'right';
+    const steps = 3;
+    for (let i = 0; i <= steps; i++) {
+      const val = m.min + ((m.max - m.min) / steps) * i;
+      ctx.fillStyle = '#918b9c';
+      ctx.fillText(String(Math.round(val)), x0 - 7, Y(val) + 3);
+      ctx.strokeStyle = 'rgba(121,116,126,.12)';
+      ctx.beginPath(); ctx.moveTo(x0, Y(val)); ctx.lineTo(x1, Y(val)); ctx.stroke();
+    }
+
+    ctx.fillStyle = 'rgba(103,80,164,.045)';
+    ctx.fillRect(x0, Y(m.band[1]), x1 - x0, Y(m.band[0]) - Y(m.band[1]));
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(103,80,164,.22)';
+    [m.band[0], m.band[1]].forEach((v) => {
+      ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    const pts = data.map((v, i) => [X(i), Y(v)]);
+    const grad = ctx.createLinearGradient(0, y0, 0, y1);
+    grad.addColorStop(0, lineColor + '22');
+    grad.addColorStop(1, lineColor + '00');
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], y1);
+    pts.forEach((p) => ctx.lineTo(p[0], p[1]));
+    ctx.lineTo(pts[pts.length - 1][0], y1);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    const last = pts[pts.length - 1];
+    ctx.beginPath(); ctx.arc(last[0], last[1], 5, 0, Math.PI * 2); ctx.fillStyle = lineColor + '22'; ctx.fill();
+    ctx.beginPath(); ctx.arc(last[0], last[1], 2.5, 0, Math.PI * 2); ctx.fillStyle = lineColor; ctx.fill();
+
+    ctx.fillStyle = '#918b9c';
+    ctx.textAlign = 'left';
+    ctx.fillText('48s ago', x0, h - 4);
+    ctx.textAlign = 'right';
+    ctx.fillText('now', x1, h - 4);
+  }
+
+  function updateChartStats(s) {
+    const m = meta[chartKey];
+    const data = s.history[chartKey];
+    const avg = data.reduce((a, b) => a + b, 0) / data.length;
+    const fmt = (v) => chartKey === 'temp' ? v.toFixed(1) : Math.round(v);
+    const u = '<small>' + m.unit + '</small>';
+    $('#statAvg').innerHTML = fmt(avg) + u;
+    $('#statMin').innerHTML = fmt(Math.min.apply(null, data)) + u;
+    $('#statMax').innerHTML = fmt(Math.max.apply(null, data)) + u;
+    $('#chartTitle').textContent = m.title;
+  }
+
+  function deltaText(key, data) {
+    const diff = data[data.length - 1] - data[Math.max(0, data.length - 11)];
+    const threshold = key === 'temp' ? .15 : key === 'spo2' ? .6 : 1.4;
+    if (Math.abs(diff) < threshold) return 'steady';
+    return (diff > 0 ? 'â†‘ ' : 'â†“ ') + (key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff)));
+  }
+
+  function updateVital(key, s) {
+    const st = s.status[key];
+    const card = document.querySelector('[data-vital="' + key + '"]');
+    card.classList.toggle('warning', st.level === 'warning');
+    card.classList.toggle('critical', st.level === 'critical');
+    $('#' + key + 'Val').textContent = s.idle ? (key === 'temp' ? '0.0' : '0') : key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key]);
+    $('#' + key + 'Status').textContent = s.idle ? (s.idleReason === 'no-sensor' ? 'No sensor' : 'No data') : st.level === 'normal' ? 'Within range' : st.level === 'warning' ? 'Outside band' : st.level === 'idle' ? 'No data' : 'Critical reading';
+    $('#' + key + 'Delta').textContent = s.idle ? 'â€”' : deltaText(key, s.history[key]);
+    drawSpark($('#' + key + 'Spark'), s.history[key], s.idle ? '#cac4d0' : st.level === 'critical' ? '#b3261e' : st.level === 'warning' ? '#a16b00' : base[key]);
+
+    const row = $('#row-' + key);
+    row.className = 'sc-row' + (st.level === 'normal' || st.level === 'idle' ? '' : ' ' + st.level);
+    const suffix = key === 'hr' ? ' bpm' : key === 'spo2' ? ' %' : ' Â°F';
+    $('#rowVal-' + key).textContent = (s.idle ? (key === 'temp' ? '0.0' : '0') : key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key])) + suffix;
+  }
+
+  function updateStatus(s) {
+    const card = $('#statusCard');
+    if (s.idle) {
+      const noSensor = s.idleReason === 'no-sensor';
+      card.className = 'card status-card';
+      $('#statusTitle').textContent = noSensor ? 'Sensor not connected' : 'No patient';
+      $('#statusNote').textContent = noSensor
+        ? 'Patient selected. Introduce a sensor to start live monitoring â€” vitals stay at zero until then.'
+        : 'Register a patient via the phone form to start live monitoring.';
+      $('#statusIcon').innerHTML = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/><path d="M5 20a7 7 0 0114 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+      const idleChip = $('#overallChip');
+      idleChip.className = 'status-chip idle';
+      idleChip.innerHTML = '<i></i>' + (noSensor ? 'No sensor' : 'No patient');
+      $('#alertBanner').hidden = true;
+      return;
+    }
+    card.className = 'card status-card' + (s.overall.level === 'normal' ? '' : ' ' + s.overall.level);
+    $('#statusTitle').textContent = s.overall.level === 'normal' ? 'Stable' : s.overall.level === 'warning' ? 'Attention' : 'Critical';
+    $('#statusNote').textContent = s.overall.level === 'normal'
+      ? 'All monitored vitals are within the expected range. No action needed.'
+      : s.overall.level === 'warning'
+      ? 'One or more vitals are outside the normal band. Alarm arms after 3 seconds.'
+      : 'Readings far out of range. Verify sensors and attend to the patient now.';
+    $('#statusIcon').innerHTML = s.overall.level === 'normal'
+      ? '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01M10.3 3.7L2.5 18a2 2 0 001.8 3h15.4a2 2 0 001.8-3L13.7 3.7a2 2 0 00-3.4 0z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const chip = $('#overallChip');
+    chip.className = 'status-chip' + (s.overall.level === 'normal' ? '' : ' ' + s.overall.level);
+    chip.innerHTML = '<i></i>' + s.overall.label;
+
+    const alert = $('#alertBanner');
+    if (s.overall.level === 'normal') { alert.hidden = true; return; }
+    alert.hidden = false;
+    alert.className = 'm3-alert' + (s.overall.level === 'critical' ? ' critical' : '');
+    $('#alertTitle').textContent = s.overall.level === 'critical' ? 'Critical reading â€” check patient now.' : 'Reading outside the normal band.';
+    $('#alertNote').textContent = s.overall.level === 'critical' ? 'Alarm active. Verify sensor contact and attend to ' + s.patient.name + '.' : 'Monitoring closely; warning will escalate if sustained.';
+  }
+
+  function updateEvents(s) {
+    if (!s.events.length) {
+      $('#eventList').innerHTML = '<li class="ev"><span class="ev-text" style="color:#918b9c">No activity yet. Register a patient to start.</span></li>';
+      return;
+    }
+    $('#eventList').innerHTML = s.events.slice(0, 4).map((e) => (
+      '<li class="ev ' + e.kind + '">' +
+        '<span class="ev-icon">' + (e.kind === 'critical' || e.kind === 'warning' ? '!' : e.kind === 'success' ? 'âœ“' : 'Â·') + '</span>' +
+        '<span class="ev-text"><time>' + VitalsSim.formatTime(e.at) + '</time>' + e.text + '</span>' +
+        '<span class="ev-tag">' + (e.kind === 'info' ? 'log' : e.kind) + '</span>' +
+      '</li>'
+    )).join('');
+  }
+
+  /* Audible alarm â€” warning = single beep, critical = selectable patterns (default dry ticks). */
+  const buzzer = (() => {
+    const btn = $('#buzzerBtn');
+    const label = $('#buzzerLabel');
+    const icon = $('#buzzerIcon');
+    const hint = $('#buzzerHint');
+    const alertAction = $('#alertAction');
+    const testBtn = $('#testCritical');
+    const volumeInput = $('#alarmVolume');
+    const volumeVal = $('#volumeVal');
+    const soundButtons = Array.from(document.querySelectorAll('[data-sound]'));
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const soundNames = { tick: 'tick tick tick tick', beep: 'rapid beep', siren: 'siren', chime: 'chime' };
+    const icons = {
+      on: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.5 9.2a4 4 0 010 5.6M18 6.5a7.5 7.5 0 010 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+      off: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
+    };
+    let audio = null;
+    let enabled = false;
+    let previewing = false;
+    let level = 'normal';
+    let criticalSound = 'tick';
+    let timer = null;
+    let previewTimer = null;
+    let tickBuffer = null;
+    let master = volumeInput ? Math.max(0.125, Number(volumeInput.value) / 80) : 1;
+
+    function updateUI() {
+      btn.classList.toggle('on', enabled);
+      btn.classList.toggle('warning', enabled && level === 'warning');
+      btn.classList.toggle('critical', enabled && level === 'critical');
+      btn.classList.toggle('attention', !enabled && level !== 'normal');
+      btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      btn.title = enabled ? 'Mute audible alarm' : 'Enable audible alarm';
+      label.textContent = enabled ? 'Buzzer on' : 'Buzzer off';
+      icon.innerHTML = enabled ? icons.on : icons.off;
+      if (hint) {
+        if (!enabled) {
+          hint.textContent = level === 'normal'
+            ? 'Buzzer muted â€” enable sound in the top bar.'
+            : 'Buzzer muted â€” enable sound to hear this alarm.';
+          hint.className = 'buzzer-hint';
+        } else if (level === 'normal') {
+          hint.textContent = 'Buzzer armed Â· warning beep every 2.4s Â· critical ' + soundNames[criticalSound] + '.';
+          hint.className = 'buzzer-hint armed';
+        } else if (level === 'warning') {
+          hint.textContent = 'Warning buzzer sounding Â· one beep every 2.4s.';
+          hint.className = 'buzzer-hint alerting';
+        } else {
+          hint.textContent = 'Critical buzzer sounding Â· ' + soundNames[criticalSound] + '.';
+          hint.className = 'buzzer-hint alerting critical';
+        }
+      }
+      soundButtons.forEach((soundBtn) => soundBtn.classList.toggle('active', soundBtn.dataset.sound === criticalSound));
+      if (testBtn) testBtn.title = 'Preview ' + soundNames[criticalSound];
+      if (alertAction) {
+        alertAction.textContent = enabled ? 'Buzzer on' : 'Enable buzzer';
+        alertAction.disabled = enabled;
+        alertAction.style.opacity = enabled ? '.55' : '';
+        alertAction.style.cursor = enabled ? 'default' : 'pointer';
+      }
+    }
+
+    function tone(freq, start, duration, volume, type) {
+      if (!audio || (!enabled && !previewing)) return;
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+      const t0 = audio.currentTime + (start || 0);
+      const gainLevel = Math.max(0.0002, volume * master);
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = type || 'square';
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(gainLevel, t0 + 0.008);
+      gain.gain.setValueAtTime(gainLevel, t0 + Math.max(0.02, duration - 0.015));
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(gain);
+      gain.connect(audio.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.02);
+    }
+
+    function warningBeep() {
+      tone(880, 0, 0.16, 0.065, 'square');
+    }
+
+    function getTickBuffer() {
+      if (!audio) return null;
+      if (!tickBuffer) {
+        const length = Math.max(32, Math.floor(audio.sampleRate * 0.028));
+        tickBuffer = audio.createBuffer(1, length, audio.sampleRate);
+        const data = tickBuffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          const t = i / length;
+          const env = Math.pow(1 - t, 5);
+          const noise = (Math.random() * 2 - 1) * 0.8;
+          const ping = Math.sin(2 * Math.PI * 2600 * i / audio.sampleRate) * 0.45;
+          data[i] = (noise + ping) * env;
+        }
+      }
+      return tickBuffer;
+    }
+
+    function tickSound(start) {
+      if (!audio || (!enabled && !previewing)) return;
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+      const src = audio.createBufferSource();
+      const filter = audio.createBiquadFilter();
+      const gain = audio.createGain();
+      src.buffer = getTickBuffer();
+      filter.type = 'highpass';
+      filter.frequency.value = 700;
+      gain.gain.value = Math.max(0.0002, 0.105 * master);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audio.destination);
+      src.start(audio.currentTime + (start || 0));
+    }
+
+    const criticalPatterns = {
+      tick() {
+        tickSound(0);
+        tickSound(0.10);
+        tickSound(0.20);
+        tickSound(0.30);
+      },
+      beep() {
+        tone(880, 0.00, 0.10, 0.060, 'square');
+        tone(880, 0.14, 0.10, 0.060, 'square');
+        tone(880, 0.28, 0.10, 0.060, 'square');
+      },
+      siren() {
+        tone(988, 0.00, 0.15, 0.055, 'triangle');
+        tone(740, 0.17, 0.15, 0.055, 'triangle');
+        tone(988, 0.34, 0.15, 0.055, 'triangle');
+        tone(740, 0.51, 0.15, 0.055, 'triangle');
+      },
+      chime() {
+        tone(1046, 0.00, 0.14, 0.050, 'sine');
+        tone(784, 0.16, 0.18, 0.050, 'sine');
+        tone(523, 0.36, 0.28, 0.050, 'sine');
+      }
+    };
+
+    function playCritical() {
+      (criticalPatterns[criticalSound] || criticalPatterns.tick)();
+    }
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    function start() {
+      stop();
+      if (!enabled || level === 'normal') return;
+      if (level === 'warning') {
+        warningBeep();
+        timer = setInterval(warningBeep, 2400);
+        return;
+      }
+      playCritical();
+      const gap = criticalSound === 'tick' ? 1100 : criticalSound === 'chime' ? 2000 : 1500;
+      timer = setInterval(playCritical, gap);
+    }
+
+    function chime() {
+      tone(660, 0, 0.1, 0.045, 'sine');
+      tone(880, 0.13, 0.1, 0.045, 'sine');
+    }
+
+    function ensureAudio() {
+      if (!AudioCtx) return false;
+      if (!audio) {
+        try { audio = new AudioCtx(); } catch (err) { return false; }
+      }
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+      return true;
+    }
+
+    function enable() {
+      if (!ensureAudio()) {
+        label.textContent = 'Audio n/a';
+        btn.disabled = true;
+        btn.classList.add('disabled');
+        return;
+      }
+      enabled = true;
+      updateUI();
+      if (level === 'normal') chime();
+      start();
+    }
+
+    function disable() {
+      enabled = false;
+      stop();
+      updateUI();
+    }
+
+    function previewCritical() {
+      if (!ensureAudio()) return;
+      if (previewTimer) clearTimeout(previewTimer);
+      stop();
+      previewing = true;
+      playCritical();
+      if (testBtn) {
+        testBtn.textContent = 'â–¶ Playing';
+        setTimeout(() => { testBtn.textContent = 'â–¶ Test'; }, 900);
+      }
+      previewTimer = setTimeout(() => {
+        previewing = false;
+        if (enabled) start();
+      }, 1300);
+    }
+
+    btn.addEventListener('click', () => { if (enabled) disable(); else enable(); });
+    if (alertAction) alertAction.addEventListener('click', () => { if (!enabled) enable(); });
+    if (testBtn) testBtn.addEventListener('click', previewCritical);
+    soundButtons.forEach((soundBtn) => {
+      soundBtn.addEventListener('click', () => {
+        criticalSound = soundBtn.dataset.sound || 'tick';
+        updateUI();
+        if (enabled && level === 'critical') start();
+      });
+    });
+    if (volumeInput) {
+      volumeInput.addEventListener('input', () => {
+        master = Math.max(0.125, Number(volumeInput.value) / 80);
+        if (volumeVal) volumeVal.textContent = volumeInput.value + '%';
+      });
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else if (enabled) start();
+    });
+
+    updateUI();
+    return {
+      setLevel(next) {
+        if (next === 'idle') next = 'normal';
+        if (level === next) return;
+        level = next;
+        updateUI();
+        if (enabled) start();
+      }
+    };
+  })();
+
+  function updateActivePatient(patient, sensor) {
+    if (!patient) {
+      $('#activeAvatar').textContent = 'â€”';
+      $('#activeName').textContent = 'No patient yet';
+      $('#activeSub').textContent = 'Register a patient via phone to start monitoring';
+      $('#activeIdChip').textContent = 'â€”';
+      $('#activeRoomChip').textContent = 'Unassigned';
+      $('#activeBloodChip').textContent = 'â€”';
+      const emptyChip = $('#activeAllergyChip');
+      emptyChip.textContent = 'No active patient';
+      emptyChip.className = 'chip tonal';
+      const emptySubtitle = document.querySelector('.page-head p');
+      if (emptySubtitle) emptySubtitle.textContent = 'Continuous vitals monitoring Â· no active patient';
+      return;
+    }
+    const initials = String(patient.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+    $('#activeAvatar').textContent = initials || '?';
+    $('#activeName').textContent = patient.name || 'Patient';
+    $('#activeSub').textContent = (patient.age || 'â€”') + ' years, ' + (patient.sex || 'â€”') + ' Â· ' + (sensor ? (patient.condition || 'New registration') : 'sensor not connected');
+    $('#activeIdChip').textContent = patient.id || 'â€”';
+    $('#activeRoomChip').textContent = patient.room || 'Unassigned';
+    $('#activeBloodChip').textContent = patient.blood || 'â€”';
+    const allergyChip = $('#activeAllergyChip');
+    if (patient.allergies && patient.allergies !== 'â€”') {
+      allergyChip.textContent = 'Allergy: ' + patient.allergies;
+      allergyChip.className = 'chip allergy';
+    } else if (sensor) {
+      allergyChip.textContent = 'Simulated demo feed';
+      allergyChip.className = 'chip tonal';
+    } else {
+      allergyChip.textContent = 'Sensor not connected';
+      allergyChip.className = 'chip tonal';
+    }
+    const subtitle = document.querySelector('.page-head p');
+    if (subtitle) subtitle.textContent = 'Continuous vitals monitoring Â· ' + patient.name + ' Â· ' + (sensor ? (patient.room || 'Unassigned') : 'no sensor');
+  }
+
+  function render(s) {
+    latest = s;
+    $('#clock').textContent = VitalsSim.formatTime(s.now).replace(/\s?[AP]M$/i, '');
+    $('#dateChip').textContent = VitalsSim.formatDate(s.now);
+    $('#battery').textContent = s.idle ? 'â€”' : s.battery;
+    const liveChip = $('#liveChip');
+    if (liveChip) {
+      liveChip.classList.toggle('off', !!s.idle);
+      liveChip.innerHTML = !s.idle ? '<i></i>' + (s.external ? 'Live sensor' : 'Live Â· 1 Hz') : (s.idleReason === 'no-sensor' ? '<i></i>Sensor off' : '<i></i>No patient');
+    }
+    const sensorToggle = $('#sensorToggle');
+    if (sensorToggle) {
+      sensorToggle.classList.toggle('on', !!s.sensor);
+      sensorToggle.setAttribute('aria-pressed', s.sensor ? 'true' : 'false');
+      $('#sensorToggleLabel').textContent = s.sensor ? 'Disconnect sensor' : 'Connect sensor';
+    }
+    const deleteActive = $('#deleteActivePatient');
+    if (deleteActive) deleteActive.hidden = !s.patient;
+    const telemetryNote = $('#telemetryNote');
+    if (telemetryNote) telemetryNote.textContent = s.idle
+      ? (s.idleReason === 'no-sensor' ? 'Sensor not connected Â· telemetry idle' : 'No patient Â· telemetry idle')
+      : 'Telemetry connected Â· debounce 3s';
+    updateActivePatient(s.patient, s.sensor);
+    ['hr', 'spo2', 'temp'].forEach((key) => updateVital(key, s));
+    updateStatus(s);
+    buzzer.setLevel(s.overall.level);
+    updateEvents(s);
+    drawChart(s);
+    updateChartStats(s);
+  }
+
+  document.querySelectorAll('.segmented button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      chartKey = btn.dataset.chart;
+      document.querySelectorAll('.segmented button').forEach((b) => b.classList.toggle('active', b === btn));
+      if (latest) { drawChart(latest); updateChartStats(latest); }
+    });
+  });
+  window.addEventListener('resize', () => { if (latest) drawChart(latest); });
+
+  const sensorToggleBtn = $('#sensorToggle');
+  if (sensorToggleBtn) {
+    sensorToggleBtn.addEventListener('click', () => {
+      if (VitalsSim.sensor) VitalsSim.disconnectSensor();
+      else VitalsSim.connectSensor();
+    });
+  }
+
+  const deleteBtn = $('#deleteActivePatient');
+  if (deleteBtn) {
+    deleteBtn.addEventListener('click', async () => {
+      const p = VitalsSim.patient;
+      if (!p) return;
+      if (!confirm('Delete ' + p.name + ' (' + p.id + ') permanently?\n\nThis cannot be undone.')) return;
+      deleteBtn.disabled = true;
+      try {
+        const res = await fetch('https://s20zb4zf-3000.inc1.devtunnels.ms/api/patients/' + encodeURIComponent(p.id), { method: 'DELETE' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || 'Delete failed');
+      } catch (err) {
+        alert('Could not delete the patient. ' + (err.message || 'Please try again.'));
+      } finally {
+        deleteBtn.disabled = false;
+      }
+    });
+  }
+
+  VitalsSim.subscribe(render);
+})();
+</script>
+</body>
+</html>

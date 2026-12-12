@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · PulseCare</title>
+<link rel="stylesheet" href="m3-app.css">
+<style>
+  .settings-layout { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(300px, .82fr); gap: 14px; align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .profile-head { display: flex; align-items: center; gap: 13px; padding: 16px 18px 4px; }
+  .profile-avatar {
+    width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(145deg, #d9c8f7, #cfbdf2); color: var(--on-primary-container);
+    font-size: 14px; font-weight: 700; flex: none;
+  }
+  .profile-head h3 { font-size: 15px; margin: 0 0 2px; font-weight: 650; letter-spacing: -.015em; }
+  .profile-head p { font-size: 9px; color: var(--faint); margin: 0; }
+  .profile-form { padding: 12px 18px 16px; }
+  .threshold-form { padding: 8px 18px 2px; }
+  .threshold-line { display: grid; grid-template-columns: 1fr 68px 68px 34px; gap: 7px; align-items: end; padding: 9px 0; border-bottom: 1px solid var(--surface-3); }
+  .threshold-line:last-child { border: 0; }
+  .threshold-name { font-size: 9.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; padding-bottom: 10px; }
+  .threshold-name i { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+  .threshold-line .field label { font-size: 6.5px; }
+  .threshold-line .field input { height: 30px; font-size: 9px; }
+  .threshold-unit { font-size: 7.5px; color: var(--faint); padding-bottom: 10px; }
+  .card-note { font-size: 7.8px; line-height: 1.5; color: var(--faint); padding: 0 18px 13px; }
+  .sound-row { padding: 4px 18px 0; }
+  .sound-row .field { margin-bottom: 10px; }
+  .volume-line { display: flex; align-items: center; gap: 9px; font-size: 8px; color: var(--faint); }
+  .volume-line input { flex: 1; accent-color: var(--primary); }
+  .volume-line b { min-width: 30px; text-align: right; color: var(--muted); font-weight: 650; font-size: 8px; }
+  .sound-actions { display: flex; align-items: center; gap: 8px; padding: 10px 18px 14px; }
+  .sound-actions .hint { font-size: 7.5px; color: var(--faint); line-height: 1.4; }
+  .toggle-list { padding: 2px 18px 8px; }
+  .toggle-copy b { display: block; font-size: 9.5px; font-weight: 600; color: var(--ink); }
+  .toggle-copy span { display: block; font-size: 8px; color: var(--faint); margin-top: 2px; }
+  .setting-row .switch { margin-left: auto; }
+  .device-form { padding: 2px 18px 14px; }
+  .device-form .field { margin-top: 8px; }
+  .save-note { font-size: 8px; color: var(--faint); margin-top: 3px; }
+  @media (max-width: 1080px) {
+    .settings-layout { grid-template-columns: 1fr; }
+    .settings-layout > .stack:last-child { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  }
+  @media (max-width: 760px) {
+    .settings-layout > .stack:last-child { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .threshold-line { grid-template-columns: 1fr 60px 60px 28px; }
+  }
+</style>
+<link rel="stylesheet" href="readability.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a class="rail-logo" href="07-material-3.html" aria-label="PulseCare home"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></a>
+    <nav class="rail-nav">
+      <a class="rail-item" href="07-material-3.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1v-9.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>Overview</a>
+      <a class="rail-item" href="vitals.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 19V9m5 10V5m5 14v-7m5 7V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Vitals</a>
+      <a class="rail-item" href="alerts.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v4.5m0 2.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Alerts</a>
+      <a class="rail-item" href="patients.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20a7 7 0 0114 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Patients</a>
+      <a class="rail-item" href="reports.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Reports</a>
+      <a class="rail-item active" href="settings.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1.03 1.56V21h-4v-.08A1.7 1.7 0 009 19.36a1.7 1.7 0 00-1.87.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 004.64 15a1.7 1.7 0 00-1.56-1.03H3v-4h.08A1.7 1.7 0 004.64 9a1.7 1.7 0 00-.34-1.87l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 009 4.64 1.7 1.7 0 0010.03 3H14v.08A1.7 1.7 0 0015 4.64a1.7 1.7 0 001.87-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0019.36 9c.18.48.6.86 1.56 1.03H21v4h-.08a1.7 1.7 0 00-1.52 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>Settings</a>
+    </nav>
+    <div class="rail-bottom"><span class="rail-dot"></span><a class="rail-avatar" href="settings.html">AM</a></div>
+  </aside>
+
+  <div class="main">
+    <header class="app-bar">
+      <button class="icon-btn menu-btn" aria-label="Navigation"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <div class="app-bar-title"><b>Settings</b><span>Preferences</span></div>
+      <div class="bar-right">
+        <span class="top-date" id="today">Today</span>
+        <button class="icon-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 1112 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 18a2 2 0 004 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="badge"></span></button>
+        <a class="app-avatar" href="settings.html">AM</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Workspace preferences</div>
+          <h1>Settings</h1>
+          <p>Manage your profile, alarm limits and device preferences</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn primary" id="saveSettings">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Save changes
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-layout">
+        <div class="stack">
+          <section class="card">
+            <div class="profile-head">
+              <div class="profile-avatar">AM</div>
+              <div><h3>Dr. Aarya Mehta</h3><p>Attending physician · Intensive Care Unit</p></div>
+            </div>
+            <div class="profile-form">
+              <div class="form-grid">
+                <div class="field wide"><label for="fullName">Full name</label><input id="fullName" value="Dr. Aarya Mehta"></div>
+                <div class="field"><label for="email">Email</label><input id="email" type="email" value="a.mehta@stmarys.health"></div>
+                <div class="field"><label for="phone">Phone</label><input id="phone" value="+91 98200 44120"></div>
+                <div class="field"><label for="role">Role</label><input id="role" value="Attending physician"></div>
+                <div class="field"><label for="unit">Primary unit</label><input id="unit" value="ICU · Ward 3"></div>
+              </div>
+              <div class="save-note">Visible to the care team in this workspace.</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div><div class="card-title">Alarm thresholds</div><div class="card-sub">Normal limits used by the monitoring profile</div></div>
+              <span class="card-sub" style="margin-left:auto;color:var(--amber)">Review with care team</span>
+            </div>
+            <div class="threshold-form">
+              <div class="threshold-line">
+                <span class="threshold-name"><i></i>Heart rate</span>
+                <div class="field"><label>Min</label><input id="hrMin" type="number" value="60"></div>
+                <div class="field"><label>Max</label><input id="hrMax" type="number" value="100"></div>
+                <span class="threshold-unit">bpm</span>
+              </div>
+              <div class="threshold-line">
+                <span class="threshold-name"><i style="background:var(--blue)"></i>Blood oxygen</span>
+                <div class="field"><label>Min</label><input id="spo2Min" type="number" value="95"></div>
+                <div class="field"><label>Max</label><input id="spo2Max" type="number" value="100"></div>
+                <span class="threshold-unit">%</span>
+              </div>
+              <div class="threshold-line">
+                <span class="threshold-name"><i style="background:var(--amber)"></i>Temperature</span>
+                <div class="field"><label>Min</label><input id="tempMin" type="number" step="0.1" value="97"></div>
+                <div class="field"><label>Max</label><input id="tempMax" type="number" step="0.1" value="99"></div>
+                <span class="threshold-unit">°F</span>
+              </div>
+            </div>
+            <div class="card-note">Alarms require 3 seconds of sustained readings outside these limits. Critical limits are set one step further out by the monitoring policy.</div>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="card">
+            <div class="card-head"><div><div class="card-title">Alarm sound</div><div class="card-sub">Critical alert pattern</div></div></div>
+            <div class="sound-row">
+              <div class="field"><label for="alarmSound">Critical pattern</label>
+                <select id="alarmSound">
+                  <option value="tick">Tick tick — dry clock ticks</option>
+                  <option value="beep">Rapid beep</option>
+                  <option value="siren">Two-tone siren</option>
+                  <option value="chime">Soft chime</option>
+                </select>
+              </div>
+              <div class="volume-line"><span>Volume</span><input id="alarmVolume" type="range" min="10" max="100" value="80"><b id="volumeValue">80%</b></div>
+            </div>
+            <div class="sound-actions">
+              <button class="btn tonal" id="testSound">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.5 9.2a4 4 0 010 5.6M18 6.5a7.5 7.5 0 010 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                Test sound
+              </button>
+              <span class="hint">Preview only · live alarms use the selected pattern.</span>
+            </div>
+            <div class="divider"></div>
+            <div class="toggle-list">
+              <div class="setting-row"><div class="toggle-copy"><b>Audible alarms</b><span>Play warning and critical sounds on this device</span></div><label class="switch"><input id="audibleAlarms" type="checkbox" checked><span></span></label></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><div><div class="card-title">Notifications</div><div class="card-sub">Where alerts should be sent</div></div></div>
+            <div class="toggle-list">
+              <div class="setting-row"><div class="toggle-copy"><b>Critical alerts by SMS</b><span>Immediate message to your phone</span></div><label class="switch"><input id="notifySms" type="checkbox" checked><span></span></label></div>
+              <div class="setting-row"><div class="toggle-copy"><b>Warning alerts by email</b><span>Summary sent within 5 minutes</span></div><label class="switch"><input id="notifyEmail" type="checkbox" checked><span></span></label></div>
+              <div class="setting-row"><div class="toggle-copy"><b>Daily summary</b><span>End-of-shift report at 7:00 PM</span></div><label class="switch"><input id="notifyDaily" type="checkbox"><span></span></label></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><div><div class="card-title">Device &amp; data</div><div class="card-sub">Sensor hub preferences</div></div></div>
+            <div class="device-form">
+              <div class="field"><label for="sampleRate">Sampling rate</label>
+                <select id="sampleRate"><option value="1" selected>1 Hz — recommended</option><option value="2">2 Hz — detailed</option><option value="5">5 Hz — high detail</option></select>
+              </div>
+              <div class="toggle-list" style="padding:0">
+                <div class="setting-row"><div class="toggle-copy"><b>Auto-save readings</b><span>Keep vitals for reports and review</span></div><label class="switch"><input id="autoSave" type="checkbox" checked><span></span></label></div>
+                <div class="setting-row"><div class="toggle-copy"><b>Sensor disconnect alert</b><span>Notify when a hub stops reporting</span></div><label class="switch"><input id="sensorAlerts" type="checkbox" checked><span></span></label></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer class="foot"><span><b>PulseCare</b> · preferences</span><span>Saved locally in this demo · not for clinical use</span></footer>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  const $ = (sel) => document.querySelector(sel);
+  const STORAGE_KEY = 'pulsecare-settings';
+  let audio = null;
+  let tickBuffer = null;
+  let toastTimer = null;
+
+  function toast(text) {
+    const el = $('#toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+  }
+
+  function loadSettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!saved) return;
+      ['fullName', 'email', 'phone', 'role', 'unit', 'hrMin', 'hrMax', 'spo2Min', 'spo2Max', 'tempMin', 'tempMax', 'alarmSound', 'sampleRate'].forEach((id) => {
+        const el = $('#' + id);
+        if (el && saved[id] !== undefined) el.value = saved[id];
+      });
+      ['alarmVolume'].forEach((id) => {
+        const el = $('#' + id);
+        if (el && saved[id] !== undefined) { el.value = saved[id]; $('#volumeValue').textContent = saved[id] + '%'; }
+      });
+      ['audibleAlarms', 'notifySms', 'notifyEmail', 'notifyDaily', 'autoSave', 'sensorAlerts'].forEach((id) => {
+        const el = $('#' + id);
+        if (el && saved[id] !== undefined) el.checked = !!saved[id];
+      });
+    } catch (err) { /* localStorage may be unavailable in a demo */ }
+  }
+
+  function saveSettings() {
+    const data = {};
+    ['fullName', 'email', 'phone', 'role', 'unit', 'hrMin', 'hrMax', 'spo2Min', 'spo2Max', 'tempMin', 'tempMax', 'alarmSound', 'alarmVolume', 'sampleRate'].forEach((id) => {
+      const el = $('#' + id);
+      if (el) data[id] = el.value;
+    });
+    ['audibleAlarms', 'notifySms', 'notifyEmail', 'notifyDaily', 'autoSave', 'sensorAlerts'].forEach((id) => {
+      const el = $('#' + id);
+      if (el) data[id] = el.checked;
+    });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (err) { /* no-op */ }
+    toast('Settings saved');
+  }
+
+  function ensureAudio() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+    if (!audio) audio = new Ctx();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+    return true;
+  }
+
+  function tone(freq, start, duration, volume, type) {
+    if (!audio) return;
+    const t0 = audio.currentTime + (start || 0);
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(volume, t0 + 0.008);
+    gain.gain.setValueAtTime(volume, t0 + Math.max(0.02, duration - 0.015));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain); gain.connect(audio.destination);
+    osc.start(t0); osc.stop(t0 + duration + 0.02);
+  }
+
+  function tickSound(start, volume) {
+    if (!audio) return;
+    if (!tickBuffer) {
+      const length = Math.max(32, Math.floor(audio.sampleRate * 0.028));
+      tickBuffer = audio.createBuffer(1, length, audio.sampleRate);
+      const data = tickBuffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        const t = i / length;
+        const env = Math.pow(1 - t, 5);
+        const noise = (Math.random() * 2 - 1) * 0.8;
+        const ping = Math.sin(2 * Math.PI * 2600 * i / audio.sampleRate) * 0.45;
+        data[i] = (noise + ping) * env;
+      }
+    }
+    const src = audio.createBufferSource();
+    const filter = audio.createBiquadFilter();
+    const gain = audio.createGain();
+    src.buffer = tickBuffer;
+    filter.type = 'highpass';
+    filter.frequency.value = 700;
+    gain.gain.value = volume;
+    src.connect(filter); filter.connect(gain); gain.connect(audio.destination);
+    src.start(audio.currentTime + (start || 0));
+  }
+
+  function playCritical(pattern, volume) {
+    if (!ensureAudio()) return;
+    const v = Math.max(0.0002, volume);
+    if (pattern === 'tick') {
+      tickSound(0, v * 1.2); tickSound(.10, v * 1.2); tickSound(.20, v * 1.2); tickSound(.30, v * 1.2);
+    } else if (pattern === 'beep') {
+      tone(880, 0, .10, v, 'square'); tone(880, .14, .10, v, 'square'); tone(880, .28, .10, v, 'square');
+    } else if (pattern === 'siren') {
+      tone(988, 0, .15, v, 'triangle'); tone(740, .17, .15, v, 'triangle'); tone(988, .34, .15, v, 'triangle'); tone(740, .51, .15, v, 'triangle');
+    } else {
+      tone(1046, 0, .14, v, 'sine'); tone(784, .16, .18, v, 'sine'); tone(523, .36, .28, v, 'sine');
+    }
+  }
+
+  $('#testSound').addEventListener('click', () => {
+    const volume = (Number($('#alarmVolume').value) / 80) * 0.075;
+    playCritical($('#alarmSound').value, volume);
+  });
+  $('#alarmVolume').addEventListener('input', (e) => {
+    $('#volumeValue').textContent = e.target.value + '%';
+  });
+  $('#saveSettings').addEventListener('click', saveSettings);
+  $('#today').textContent = new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  loadSettings();
+})();
+</script>
+</body>
+</html>

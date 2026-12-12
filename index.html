@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patient Monitor — 10 Design Directions</title>
+<style>
+  :root {
+    --bg: #0a0e13;
+    --panel: #111821;
+    --line: rgba(255,255,255,.09);
+    --text: #e9f0f5;
+    --muted: #8b9aa8;
+    --accent: #5eead4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(45, 212, 191, .12), transparent 60%),
+      radial-gradient(900px 500px at 90% 0%, rgba(96, 165, 250, .10), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,.09) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: .16;
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+  }
+  .shell { position: relative; max-width: 1280px; margin: 0 auto; padding: 54px 28px 80px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700;
+  }
+  .kicker::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 14px var(--accent);
+  }
+  h1 {
+    font-size: clamp(34px, 4.4vw, 58px);
+    line-height: 1.03; letter-spacing: -.035em;
+    margin: 16px 0 14px; max-width: 900px; font-weight: 750;
+  }
+  h1 span {
+    background: linear-gradient(90deg, #5eead4, #7dd3fc 55%, #c4b5fd);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede {
+    color: var(--muted); font-size: 15.5px; line-height: 1.65; max-width: 720px; margin: 0;
+  }
+  .hint-row {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px;
+  }
+  .hint {
+    border: 1px solid var(--line); background: rgba(255,255,255,.03);
+    border-radius: 999px; padding: 8px 13px; font-size: 12px; color: #c5d2dc;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .hint b { color: #fff; font-weight: 600; }
+  .hint .key {
+    font-size: 10px; font-weight: 700; letter-spacing: .05em;
+    border: 1px solid rgba(94,234,212,.4); color: var(--accent);
+    border-radius: 5px; padding: 2px 6px; background: rgba(94,234,212,.08);
+  }
+  .rule {
+    height: 1px; background: linear-gradient(90deg, var(--line), transparent);
+    margin: 40px 0 30px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px;
+  }
+  .card {
+    position: relative;
+    background: linear-gradient(180deg, rgba(20,29,39,.92), rgba(13,19,26,.95));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    box-shadow: 0 20px 50px rgba(0,0,0,.25);
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(94,234,212,.35);
+    box-shadow: 0 28px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(94,234,212,.08);
+  }
+  .card-head {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 17px 19px 15px;
+  }
+  .num {
+    flex: none; width: 38px; height: 38px; border-radius: 10px;
+    display: grid; place-items: center;
+    font-variant-numeric: tabular-nums; font-weight: 750; font-size: 13px;
+    color: var(--accent); background: rgba(94,234,212,.09);
+    border: 1px solid rgba(94,234,212,.22);
+  }
+  .card-title h2 {
+    font-size: 16.5px; margin: 1px 0 4px; letter-spacing: -.015em; font-weight: 650;
+  }
+  .card-title p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .tags { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .tag {
+    font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase;
+    padding: 4px 7px; border-radius: 5px; color: #9fb0be;
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
+    font-weight: 600; white-space: nowrap;
+  }
+  .preview {
+    position: relative; aspect-ratio: 16 / 10;
+    border-top: 1px solid rgba(255,255,255,.07);
+    overflow: hidden; background: #0b1016;
+  }
+  .preview iframe {
+    position: absolute; top: 0; left: 0;
+    width: 1440px; height: 900px; border: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+    background: #0b1016;
+  }
+  .preview .veil {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 70%, rgba(7,11,15,.35));
+    transition: background .25s ease;
+  }
+  .preview .open {
+    position: absolute; right: 14px; bottom: 14px;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(9,14,19,.82); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.16);
+    color: #fff; text-decoration: none;
+    font-size: 12px; font-weight: 600;
+    padding: 9px 13px; border-radius: 9px;
+    opacity: 0; transform: translateY(4px);
+    transition: opacity .22s ease, transform .22s ease, background .22s ease;
+  }
+  .card:hover .open { opacity: 1; transform: translateY(0); }
+  .preview .open:hover { background: rgba(45, 212, 191, .2); border-color: rgba(94,234,212,.5); }
+  .card-head, .preview .open { z-index: 2; }
+  .card-link {
+    position: absolute; inset: 0; z-index: 1;
+  }
+  .card-foot {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 18px 13px;
+    border-top: 1px solid rgba(255,255,255,.06);
+    font-size: 11.5px; color: #7e8e9c;
+  }
+  .card-foot .swatches { display: inline-flex; gap: 4px; margin-left: auto; }
+  .swatches i { width: 11px; height: 11px; border-radius: 3px; display: block; }
+  .note {
+    margin-top: 34px; display: flex; gap: 12px; align-items: flex-start;
+    padding: 15px 17px; border: 1px dashed rgba(255,255,255,.12);
+    border-radius: 12px; color: #93a5b3; font-size: 12.5px; line-height: 1.6;
+    background: rgba(255,255,255,.02);
+  }
+  .note b { color: #dbe6ee; }
+  .note .dot {
+    flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 6px;
+    background: var(--accent); box-shadow: 0 0 10px rgba(94,234,212,.8);
+  }
+  footer.page {
+    margin-top: 36px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    color: #61717e; font-size: 11.5px; letter-spacing: .02em;
+  }
+  @media (max-width: 900px) {
+    .shell { padding: 36px 18px 60px; }
+    .grid { grid-template-columns: 1fr; gap: 20px; }
+    .tags { display: none; }
+    .open { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="kicker">Patient Health Monitoring · IoT</div>
+  <h1>Ten directions for your <span>vitals dashboard.</span></h1>
+  <p class="lede">
+    Every concept below is a working page with the same live simulated sensor feed — heart rate,
+    SpO₂, temperature, alerts and an event log. Click any card to open it full-screen.
+  </p>
+
+  <div class="hint-row">
+    <span class="hint"><span class="key">1</span> Open a concept</span>
+    <span class="hint"><span class="key">2</span> Try <b>Normal / Warning / Critical</b> inside</span>
+    <span class="hint"><span class="key">3</span> Tell me the number you like</span>
+  </div>
+
+  <div class="rule"></div>
+
+  <div class="grid">
+    <article class="card">
+      <div class="card-head">
+        <div class="num">01</div>
+        <div class="card-title">
+          <h2>Dark Clinical Console</h2>
+          <p>Charcoal bento grid · emerald accents · ECG-style detail</p>
+        </div>
+        <div class="tags"><span class="tag">Dark</span><span class="tag">Clinical</span></div>
+      </div>
+      <div class="preview">
+        <iframe src="01-dark-clinical.html" title="Dark Clinical Console preview" loading="lazy"></iframe>
+        <div class="veil"></div>
+        <a class="open" href="01-dark-clinical.html">Open full page ↗</a>
+        <a class="card-link" href="01-dark-clinical.html" aria-label="Open Dark Clinical Console"></a>
+      </div>
+      <div class="card-foot">Refined version of your original reference
+        <span class="swatches"><i style="background:#0b1116"></i><i style="background:#34d399"></i><i style="background:#38bdf8"></i></span>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div class="num">02</div>
+        <div class="card-title">
+          <h2>Clean Hospital Light</h2>
+          <p>Bright, friendly hospital UI · soft cards · trusted blue</p>
+        </div>
+        <div class="tags"><span class="tag">Light</span><span class="tag">Hospital</span></div>
+      </div>
+      <div class="preview">
+        <iframe src="02-clean-hospital.html" title="Clean Hospital Light preview" loading="lazy"></iframe>
+        <div class="veil"></div>
+        <a class="open" href="02-clean-hospital.html">Open full page ↗</a>
+        <a class="card-link" href="02-clean-hospital.html" aria-label="Open Clean Hospital Light"></a>
+      </div>
+      <div class="card-foot">Best for day-to-day clinical staff
+        <span class="swatches"><i style="background:#f5f8fc"></i><i style="background:#2563eb"></i><i style="background:#16a34a"></i></span>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div class="num">03</div>
+        <div class="card-title">
+          <h2>ICU Bedside Monitor</h2>
+          <p>Neon ECG waveform · large readings · alarm-first</p>
+        </div>
+        <div class="tags"><span class="tag">Dark</span><span class="tag">Monitor</span></div>
+      </div>
+      <div class="preview">
+        <iframe src="03-icu-monitor.html" title="ICU Bedside Monitor preview" loading="lazy"></iframe>
+        <div class="veil"></div>
+        <a class="open" href="03-icu-monitor.html">Open full page ↗</a>
+        <a class="card-link" href="03-icu-monitor.html" aria-label="Open ICU Bedside Monitor"></a>
+      </div>
+      <div class="card-foot">Animated waveform, readable across the room
+        <span class="swatches"><i style="background:#050807"></i><i style="background:#00ff9d"></i><i style="background:#ff5d5d"></i></span>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div class="num">04</div>
+        <div class="card-title">
+          <h2>Soft Wellness</h2>
+          <p>Pastel rings · friendly language · patient-facing</p>
+        </div>
+        <div class="tags"><span class="tag">Light</span><span class="tag">Wellness</span></div>
+      </div>
+      <div class="preview">
+        <iframe src="04-soft-wellness.html" title="Soft Wellness preview" loading="lazy"></iframe>
+        <div class="veil"></div>
+        <a class="open" href="04-soft-wellness.html">Open full page ↗</a>
+        <a class="card-link" href="04-soft-wellness.html" aria-label="Open Soft Wellness"></a>
+      </div>
+      <div class="card-foot">Calmer experience for patients &amp; families
+        <span class="swatches"><i style="background:#eef8f3"></i><i style="background:#8bd8bd"></i><i style="background:#c9b8f0"></i></span>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div class="num">05</div>
+        <div class="card-title">
+          <h2>Swiss Minimal</h2>
+          <p>Typography-first grid · paper tones · red only for alarms</p>
+        </div>
+        <div class="tags"><span class="tag">Minimal</span><span class="tag">Editorial</span></div>
+      </div>
+      <div class="preview">
+        <iframe src="05-swiss-minimal.html" title="Swiss Minimal preview" loading="lazy"></iframe>
+        <div class="veil"></div>
+        <a class="open" href="05-swiss-minimal.html">Open full page ↗</a>
+        <a class="card-link" href="05-swiss-minimal.html" aria-label="Open Swiss Minimal"></a>
+      </div>
+      <div class="card-foot">Quiet, precise and very easy to scan
+        <span class="swatches"><i style="background:#f2efe9"></i><i style="background:#141414"></i><i style="background:#d4312b"></i></span>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div class="num">06</div>
+        <div class="card-title">
+          <h2>Aurora Glass</h2>
+          <p>Frosted panels · gradient glow · modern product feel</p>
+        </div>
+        <div class="tags"><span class="tag">Glass</span><span class="tag">Dark</span></div>
+      </div>
+      <div class="preview">
+        <iframe src="06-aurora-glass.html" title="Aurora Glass preview" loading="lazy"></iframe>
+        <div class="veil"></div>
+        <a class="open" href="06-aurora-glass.html">Open full page ↗</a>
+        <a class="card-link" href="06-aurora-glass.html" aria-label="Open Aurora Glass"></a>
+      </div>
+      <div class="card-foot">Best for a demo-day showcase
+        <span class="swatches"><i style="background:#0b0b1e"></i><i style="background:#a78bfa"></i><i style="background:#22d3ee"></i></span>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div class="num">07</div>
+        <div class="card-title">
+          <h2>Material 3</h2>
+          <p>Full clinical app · vitals, alerts, patients, reports &amp; settings</p>
+        </div>
+        <div class="tags"><span class="tag">Material</span><span class="tag">Full app</span></div>
+      </div>
+      <div class="preview">
+        <iframe src="07-material-3.html" title="Material 3 preview" loading="lazy"></iframe>
+        <div class="veil"></div>
+        <a class="open" href="07-material-3.html">Open full page ↗</a>
+        <a class="card-link" href="07-material-3.html" aria-label="Open Material 3"></a>
+      </div>
+      <div class="card-foot">Multi-page app · starts at Overview with the audible alarm
+        <span class="swatches"><i style="background:#f7f2fa"></i><i style="background:#6750a4"></i><i style="background:#006a60"></i></span>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div class="num">08</div>
+        <div class="card-title">
+          <h2>Wall Display</h2>
+          <p>Giant glanceable numbers · high contrast · colorblind-safe</p>
+        </div>
+        <div class="tags"><span class="tag">High contrast</span><span class="tag">Display</span></div>
+      </div>
+      <div class="preview">
+        <iframe src="08-wall-display.html" title="Wall Display preview" loading="lazy"></iframe>
+        <div class="veil"></div>
+        <a class="open" href="08-wall-display.html">Open full page ↗</a>
+        <a class="card-link" href="08-wall-display.html" aria-label="Open Wall Display"></a>
+      </div>
+      <div class="card-foot">Designed for a screen on the ward wall
+        <span class="swatches"><i style="background:#061a2b"></i><i style="background:#4ade80"></i><i style="background:#facc15"></i></span>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div class="num">09</div>
+        <div class="card-title">
+          <h2>EHR Workspace</h2>
+          <p>Sidebar navigation · readings table · records-focused</p>
+        </div>
+        <div class="tags"><span class="tag">Enterprise</span><span class="tag">Clinical</span></div>
+      </div>
+      <div class="preview">
+        <iframe src="09-ehr-workspace.html" title="EHR Workspace preview" loading="lazy"></iframe>
+        <div class="veil"></div>
+        <a class="open" href="09-ehr-workspace.html">Open full page ↗</a>
+        <a class="card-link" href="09-ehr-workspace.html" aria-label="Open EHR Workspace"></a>
+      </div>
+      <div class="card-foot">Feels like a real hospital information system
+        <span class="swatches"><i style="background:#1e1b4b"></i><i style="background:#4f46e5"></i><i style="background:#0ea5e9"></i></span>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div class="num">10</div>
+        <div class="card-title">
+          <h2>Retro CRT Monitor</h2>
+          <p>Phosphor green · scanlines · old-school bedside terminal</p>
+        </div>
+        <div class="tags"><span class="tag">Retro</span><span class="tag">Novelty</span></div>
+      </div>
+      <div class="preview">
+        <iframe src="10-retro-crt.html" title="Retro CRT Monitor preview" loading="lazy"></iframe>
+        <div class="veil"></div>
+        <a class="open" href="10-retro-crt.html">Open full page ↗</a>
+        <a class="card-link" href="10-retro-crt.html" aria-label="Open Retro CRT Monitor"></a>
+      </div>
+      <div class="card-foot">The memorable one for project presentations
+        <span class="swatches"><i style="background:#040d06"></i><i style="background:#39ff88"></i><i style="background:#ffb000"></i></span>
+      </div>
+    </article>
+  </div>
+
+  <div class="note">
+    <span class="dot"></span>
+    <div><b>Same data everywhere.</b> All ten pages run the shared <code>sim.js</code> feed and include a
+      small <b>Normal / Warning / Critical</b> switch so you can compare how each design handles alarms.
+      Once you pick a favourite, it can be wired to your real Arduino / ESP32 sensor stream.</div>
+  </div>
+
+  <footer class="page">
+    <span>Patient Health Monitoring System · dashboard concepts</span>
+    <span>10 layouts · live simulated data · vanilla HTML/CSS/JS</span>
+  </footer>
+</div>
+
+<script>
+  function sizePreviews() {
+    document.querySelectorAll('.preview').forEach(function (preview) {
+      var frame = preview.querySelector('iframe');
+      if (!frame) return;
+      var scale = preview.clientWidth / 1440;
+      frame.style.transform = 'scale(' + scale + ')';
+    });
+  }
+  window.addEventListener('resize', sizePreviews);
+  window.addEventListener('load', sizePreviews);
+  sizePreviews();
+  document.querySelectorAll('.preview').forEach(function (p) {
+    var link = p.querySelector('.card-link');
+    if (link) link.style.display = 'block';
+  });
+</script>
+</body>
+</html>

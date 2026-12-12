@@ -1,0 +1,130 @@
+/* Larger, easier-to-read type for the whole app. Loaded after each page's own CSS. */
+
+/* shared shell */
+.rail-item { font-size: 11px; }
+.app-bar-title b { font-size: 20px; }
+.app-bar-title span { font-size: 12px; }
+.crumbs { font-size: 12px; }
+.top-search { font-size: 12px; }
+.top-search input { font-size: 12px; }
+.search { font-size: 12px; }
+.demo-label { font-size: 9px; }
+.demo button { font-size: 11px; }
+.clock { font-size: 12.5px; }
+.top-date { font-size: 11px; }
+.app-avatar { font-size: 11.5px; }
+.eyebrow { font-size: 10px; }
+.page-head h1 { font-size: 30px; }
+.page-head p { font-size: 13.5px; }
+.btn { font-size: 11.5px; }
+.link-btn { font-size: 10.5px; }
+.status-chip { font-size: 10.5px; }
+.chip { font-size: 10.5px; }
+.chip-button { font-size: 10.5px; }
+.card-title { font-size: 16px; }
+.card-sub { font-size: 11.5px; }
+.stat-label { font-size: 11px; }
+.stat-note { font-size: 10px; }
+.stat-value { font-size: 32px; }
+.stat-value small { font-size: 11px; }
+.data-table th { font-size: 9px; }
+.data-table td { font-size: 12px; }
+.data-table .num b { font-size: 12px; }
+.data-table .num small { font-size: 9px; }
+.field label { font-size: 10px; }
+.field input, .field select { font-size: 12px; }
+.setting-row .copy b { font-size: 12px; }
+.setting-row .copy span { font-size: 10.5px; }
+.foot { font-size: 10px; }
+.toast { font-size: 12px; }
+
+/* overview */
+.p-info .sub { font-size: 12px; }
+.sync-note { font-size: 10px; }
+.v-label { font-size: 12.5px; }
+.v-unit { font-size: 10px; }
+.v-value .num { font-size: 48px; }
+.v-status { font-size: 10.5px; }
+.v-foot { font-size: 10px; }
+.segmented button { font-size: 10.5px; }
+.chart-stats span { font-size: 9.5px; }
+.chart-stats b { font-size: 13px; }
+.sc-eyebrow { font-size: 10px; }
+.sc-title { font-size: 22px; }
+.sc-note { font-size: 12px; }
+.sc-row { font-size: 11px; }
+.sc-foot { font-size: 9.5px; }
+.th-row { font-size: 11px; }
+.th-range { font-size: 10px; }
+.th-note { font-size: 10px; }
+.ev-text { font-size: 11px; }
+.ev-text time { font-size: 9px; }
+.ev-tag { font-size: 8.5px; }
+.buzzer-btn { font-size: 11px; }
+.sound-head > span { font-size: 9.5px; }
+.sound-preview { font-size: 10px; }
+.sound-option { font-size: 9.5px; }
+.volume-row { font-size: 9.5px; }
+.volume-row b { font-size: 9.5px; }
+.fab { font-size: 13px; }
+
+/* vitals page */
+.v-value b { font-size: 52px; }
+.v-state { font-size: 9.5px; }
+.v-range { margin-top: 7px; }
+.sensor-value > span { font-size: 10px; }
+.sensor-item span { font-size: 8.5px; }
+.sensor-item b { font-size: 11px; }
+.event-row { font-size: 10.5px; }
+.event-row time { font-size: 9.5px; }
+
+/* alerts page */
+.alert-title { font-size: 13px; }
+.alert-detail { font-size: 11px; }
+.alert-meta { font-size: 9.5px; }
+.live-tag { font-size: 8px; }
+.status-pill { font-size: 9px; }
+.ack-btn { font-size: 9.5px; }
+.policy-row { font-size: 11px; }
+.policy-row b { font-size: 10.5px; }
+.policy-note { font-size: 9.8px; }
+.team-copy b { font-size: 11px; }
+.team-copy span { font-size: 9.5px; }
+.shift-note { font-size: 9.5px; }
+
+/* patients page */
+.patient-name { font-size: 11.5px; }
+.patient-meta { font-size: 9px; }
+.location { font-size: 11px; }
+.condition { font-size: 10.5px; }
+.vitals-cell .metric { font-size: 10.5px; }
+.vitals-cell .metric small { font-size: 8.5px; }
+.tbl-status { font-size: 9px; }
+.updated { font-size: 10px; }
+.table-foot { font-size: 10px; }
+
+/* reports page */
+.report-name { font-size: 11.5px; }
+.report-meta { font-size: 9.5px; }
+.dl-btn { font-size: 9.5px; }
+.ready-pill { font-size: 9px; }
+.bar-col span { font-size: 8.5px; }
+.chart-sum { font-size: 9.5px; }
+.coverage-row { font-size: 11px; }
+.coverage-row b { font-size: 10.5px; }
+.generate-hint { font-size: 10px; }
+
+/* settings page */
+.profile-head h3 { font-size: 17.5px; }
+.profile-head p { font-size: 11px; }
+.card-note { font-size: 9.8px; }
+.threshold-name { font-size: 11.5px; }
+.threshold-line .field label { font-size: 8.5px; }
+.threshold-line .field input { font-size: 11px; }
+.threshold-unit { font-size: 9.5px; }
+.volume-line { font-size: 10px; }
+.volume-line b { font-size: 10px; }
+.sound-actions .hint { font-size: 9.5px; }
+.toggle-copy b { font-size: 11.5px; }
+.toggle-copy span { font-size: 10px; }
+.save-note { font-size: 10px; }

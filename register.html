@@ -1,0 +1,329 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6750a4">
+<title>Register patient Â· PulseCare</title>
+<link rel="stylesheet" href="m3-app.css">
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(500px 350px at 100% -10%, rgba(103,80,164,.16), transparent 65%),
+      radial-gradient(450px 300px at -10% 100%, rgba(0,106,116,.1), transparent 65%),
+      #f7f2fa;
+    padding: 0 0 env(safe-area-inset-bottom);
+  }
+  .phone-shell { max-width: 540px; margin: 0 auto; padding: 20px 16px 40px; }
+  .mobile-brand { display: flex; align-items: center; gap: 10px; padding: 4px 4px 18px; }
+  .mobile-logo {
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(145deg, #7f67be, #5b4397); box-shadow: 0 5px 14px rgba(103,80,164,.28);
+  }
+  .mobile-logo svg { width: 19px; height: 19px; }
+  .mobile-brand b { display: block; font-size: 18px; font-weight: 750; letter-spacing: -.03em; }
+  .mobile-brand span { display: block; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-top: 2px; }
+  .live-chip { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; background: var(--green-container); color: var(--green); border-radius: 999px; padding: 6px 9px; font-size: 9px; font-weight: 700; }
+  .live-chip i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .intro { padding: 0 4px 15px; }
+  .intro h1 { font-size: 28px; line-height: 1.1; letter-spacing: -.04em; margin: 0 0 7px; font-weight: 700; }
+  .intro p { font-size: 12px; line-height: 1.55; color: var(--muted); margin: 0; max-width: 410px; }
+  .form-card {
+    background: var(--surface); border: 1px solid var(--surface-3); border-radius: 24px;
+    box-shadow: 0 16px 44px rgba(39, 25, 69, .08); padding: 19px 17px 17px;
+  }
+  .form-card h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+  .form-card .hint { margin: 3px 0 15px; font-size: 10px; color: var(--faint); }
+  .mobile-form { display: flex; flex-direction: column; gap: 13px; }
+  .field label { font-size: 10px; letter-spacing: .03em; color: var(--muted); text-transform: none; font-weight: 650; }
+  .field input, .field select {
+    height: 47px; border-radius: 11px; font-size: 14px; padding: 0 13px;
+    background: #fdfbff; border-color: #ddd5e3; color: var(--ink);
+  }
+  .field input::placeholder { color: #b0a8b8; }
+  .field input:focus, .field select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(103,80,164,.12); }
+  .field input.invalid, .field select.invalid { border-color: var(--red); background: #fffafa; }
+  .field-error { display: none; font-size: 9.5px; line-height: 1.3; color: var(--red); margin-top: 3px; }
+  .field-error.show { display: block; }
+  .row2 { display: grid; grid-template-columns: .8fr 1.2fr; gap: 11px; }
+  .form-notice {
+    display: flex; align-items: flex-start; gap: 8px; padding: 10px 11px; border-radius: 10px;
+    background: var(--primary-container); color: var(--on-primary-container); font-size: 9.5px; line-height: 1.5;
+  }
+  .form-notice svg { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+  .form-error {
+    display: none; padding: 10px 12px; border-radius: 10px; background: var(--red-container);
+    color: var(--red); font-size: 10px; line-height: 1.45; margin-bottom: 10px;
+  }
+  .form-error.show { display: block; }
+  .submit-btn {
+    height: 50px; width: 100%; border: 0; border-radius: 14px; background: var(--primary);
+    color: #fff; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 8px 20px rgba(103,80,164,.25); margin-top: 2px;
+  }
+  .submit-btn:active { transform: translateY(1px); }
+  .submit-btn:disabled { opacity: .6; cursor: default; }
+  .privacy { font-size: 8.5px; line-height: 1.45; color: var(--faint); text-align: center; margin-top: 12px; }
+  .success { display: none; text-align: center; padding: 18px 8px 4px; }
+  .success.show { display: block; }
+  .success .check {
+    width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--green-container); color: var(--green); margin: 0 auto 13px;
+  }
+  .success .check svg { width: 29px; height: 29px; }
+  .success h2 { font-size: 22px; letter-spacing: -.03em; margin: 0 0 6px; }
+  .success p { font-size: 11px; line-height: 1.55; color: var(--muted); margin: 0 auto 16px; max-width: 310px; }
+  .success-card {
+    text-align: left; background: var(--surface-2); border-radius: 12px; padding: 12px 13px;
+    margin: 0 0 17px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .success-card div span { display: block; font-size: 8px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+  .success-card div b { display: block; font-size: 11px; color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
+  .success .btn { width: 100%; height: 46px; justify-content: center; font-size: 12px; }
+  .connecting { text-align: center; font-size: 9px; color: var(--faint); padding: 7px 0 0; }
+  @media (max-width: 380px) {
+    .row2 { grid-template-columns: 1fr; }
+    .intro h1 { font-size: 25px; }
+    .phone-shell { padding-left: 12px; padding-right: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="phone-shell">
+  <div class="mobile-brand">
+    <span class="mobile-logo">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+    </span>
+    <div><b>PulseCare</b><span>Patient registration</span></div>
+    <span class="live-chip"><i></i>Connected</span>
+  </div>
+
+  <div class="intro" id="intro">
+    <h1>Register a patient</h1>
+    <p>Enter the patientâ€™s details below. They will appear in the live monitoring dashboard on the doctorâ€™s screen.</p>
+  </div>
+
+  <section class="form-card" id="formCard">
+    <h2>Patient details</h2>
+    <div class="hint">All fields are required.</div>
+    <div class="form-error" id="formError" role="alert"></div>
+    <form class="mobile-form" id="registerForm" novalidate>
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" autocomplete="name" placeholder="e.g. Priya Sharma" required>
+        <div class="field-error" data-error-for="name"></div>
+      </div>
+
+      <div class="field">
+        <label for="patientId">Patient ID</label>
+        <input id="patientId" name="patientId" autocomplete="off" placeholder="PT-1001" required>
+        <div class="field-error" data-error-for="patientId"></div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="age">Age</label>
+          <input id="age" name="age" type="number" min="0" max="120" inputmode="numeric" placeholder="58" required>
+          <div class="field-error" data-error-for="age"></div>
+        </div>
+        <div class="field">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender" required>
+            <option value="">Select</option>
+            <option>Female</option>
+            <option>Male</option>
+            <option>Other</option>
+            <option>Prefer not to say</option>
+          </select>
+          <div class="field-error" data-error-for="gender"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98200 44120" required>
+        <div class="field-error" data-error-for="phone"></div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="bloodGroup">Blood group</label>
+          <select id="bloodGroup" name="bloodGroup" required>
+            <option value="">Select</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option>
+            <option>O+</option><option>O-</option>
+          </select>
+          <div class="field-error" data-error-for="bloodGroup"></div>
+        </div>
+        <div class="field">
+          <label for="email">Email ID</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required>
+          <div class="field-error" data-error-for="email"></div>
+        </div>
+      </div>
+
+      <div class="form-notice">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        <span>Details are saved to the monitoring station and shown to the care team immediately.</span>
+      </div>
+
+      <button class="submit-btn" type="submit" id="submitBtn">
+        <svg viewBox="0 0 24 24" fill="none" width="17" height="17"><path d="M5 12.5l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Register patient
+      </button>
+    </form>
+    <div class="privacy">PulseCare demo Â· The doctorâ€™s dashboard updates automatically.</div>
+    <div class="connecting" id="serverNote">Connecting to monitoring stationâ€¦</div>
+  </section>
+
+  <section class="form-card success" id="successCard">
+    <div class="check">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2>Patient registered</h2>
+    <p>The details have been sent to the monitoring dashboard. The care team can now see this patient.</p>
+    <div class="success-card">
+      <div><span>Patient</span><b id="successName">â€”</b></div>
+      <div><span>Patient ID</span><b id="successId">â€”</b></div>
+      <div><span>Phone</span><b id="successPhone">â€”</b></div>
+      <div><span>Blood group</span><b id="successBlood">â€”</b></div>
+    </div>
+    <button class="btn primary" id="registerAnother" type="button">Register another patient</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  const form = document.getElementById('registerForm');
+  const formCard = document.getElementById('formCard');
+  const successCard = document.getElementById('successCard');
+  const intro = document.getElementById('intro');
+  const submitBtn = document.getElementById('submitBtn');
+  const formError = document.getElementById('formError');
+  const serverNote = document.getElementById('serverNote');
+  const fields = ['name', 'patientId', 'age', 'phone', 'bloodGroup', 'gender', 'email'];
+
+  function setError(name, message) {
+    const input = document.getElementById(name);
+    const error = document.querySelector('[data-error-for="' + name + '"]');
+    if (input) input.classList.toggle('invalid', !!message);
+    if (error) {
+      error.textContent = message || '';
+      error.classList.toggle('show', !!message);
+    }
+  }
+
+  function clearErrors() {
+    fields.forEach((name) => setError(name, ''));
+    formError.classList.remove('show');
+    formError.textContent = '';
+  }
+
+  function showFormError(message) {
+    formError.textContent = message;
+    formError.classList.add('show');
+  }
+
+  function validateClient(data) {
+    const errors = {};
+    if (!data.name || data.name.trim().length < 2) errors.name = 'Enter the full name.';
+    if (!data.patientId || !/^[A-Za-z0-9-]{2,20}$/.test(data.patientId.trim())) errors.patientId = 'Enter a valid patient ID.';
+    if (!Number.isInteger(Number(data.age)) || Number(data.age) < 0 || Number(data.age) > 120) errors.age = 'Enter an age from 0 to 120.';
+    if (!/^\+?[0-9]{7,15}$/.test(data.phone.replace(/[\s-]/g, ''))) errors.phone = 'Enter a valid phone number.';
+    if (!data.bloodGroup) errors.bloodGroup = 'Select a blood group.';
+    if (!data.gender) errors.gender = 'Select a gender.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = 'Enter a valid email address.';
+    return errors;
+  }
+
+  function collect() {
+    const data = {};
+    fields.forEach((name) => {
+      const el = document.getElementById(name);
+      data[name] = el ? el.value.trim() : '';
+    });
+    data.phone = data.phone.replace(/[\s-]/g, '');
+    data.patientId = data.patientId.toUpperCase();
+    return data;
+  }
+
+  async function loadNextId() {
+    try {
+      const res = await fetch('https://s20zb4zf-3000.inc1.devtunnels.ms/api/next-id', { cache: 'no-store' });
+      if (!res.ok) throw new Error('status ' + res.status);
+      const data = await res.json();
+      const idInput = document.getElementById('patientId');
+      if (data.patientId) idInput.value = data.patientId;
+      serverNote.textContent = 'Connected to the monitoring station';
+    } catch (err) {
+      serverNote.textContent = 'Cannot reach the monitoring station â€” keep the demo server running';
+    }
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearErrors();
+    const data = collect();
+    const clientErrors = validateClient(data);
+    if (Object.keys(clientErrors).length) {
+      Object.keys(clientErrors).forEach((name) => setError(name, clientErrors[name]));
+      showFormError('Please check the highlighted fields.');
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Registeringâ€¦';
+    try {
+      const res = await fetch('https://s20zb4zf-3000.inc1.devtunnels.ms/api/patients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (result.errors) {
+          Object.keys(result.errors).forEach((name) => setError(name, result.errors[name]));
+        }
+        showFormError(result.message || 'Could not register the patient. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Register patient';
+        return;
+      }
+      const patient = result.patient;
+      document.getElementById('successName').textContent = patient.name;
+      document.getElementById('successId').textContent = patient.patientId;
+      document.getElementById('successPhone').textContent = patient.phone;
+      document.getElementById('successBlood').textContent = patient.bloodGroup;
+      formCard.style.display = 'none';
+      intro.style.display = 'none';
+      successCard.classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      showFormError('Could not reach the monitoring station. Ask the doctor to keep the demo server running.');
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = 'Register patient';
+    }
+  });
+
+  document.getElementById('registerAnother').addEventListener('click', () => {
+    form.reset();
+    clearErrors();
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = 'Register patient';
+    intro.style.display = '';
+    formCard.style.display = '';
+    successCard.classList.remove('show');
+    loadNextId();
+    document.getElementById('name').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  loadNextId();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 · Wall Display</title>
+<style>
+  :root {
+    --bg: #04121d;
+    --panel: #081f30;
+    --panel-2: #0a263a;
+    --line: #173d52;
+    --line-soft: rgba(90, 160, 190, .16);
+    --text: #f1f8fb;
+    --muted: #8caebb;
+    --faint: #5e8494;
+    --green: #4ade80;
+    --green-dim: #173d2a;
+    --cyan: #38d6f0;
+    --cyan-dim: #103b46;
+    --yellow: #facc15;
+    --yellow-dim: #3d3411;
+    --red: #ff6b6b;
+    --red-dim: #431b1f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(1200px 600px at 50% -20%, rgba(34, 130, 160, .1), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wall { max-width: 1480px; margin: 0 auto; padding: 20px 28px 16px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  .wall-head { display: flex; align-items: center; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+  .head-id { display: flex; align-items: center; gap: 16px; }
+  .live-badge { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(74, 222, 128, .35); background: rgba(74, 222, 128, .08); color: var(--green); border-radius: 5px; padding: 6px 9px; font-size: 9px; letter-spacing: .16em; font-weight: 700; white-space: nowrap; }
+  .live-badge i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 9px currentColor; animation: blink 2s infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+  .patient-name { font-size: 27px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+  .patient-sub { font-size: 10px; letter-spacing: .13em; color: var(--muted); margin-top: 6px; text-transform: uppercase; }
+  .head-right { margin-left: auto; display: flex; align-items: center; gap: 26px; }
+  .clock-area { text-align: right; }
+  .clock { font-size: 32px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; font-weight: 500; color: #dff4fb; }
+  .clock small { font-size: 11px; letter-spacing: .1em; color: var(--faint); margin-left: 3px; }
+  .date { font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin-top: 6px; }
+  .demo { display: flex; align-items: center; gap: 3px; border: 1px solid var(--line); border-radius: 5px; padding: 3px; }
+  .demo span { font-size: 7px; letter-spacing: .12em; color: var(--faint); padding: 0 5px; text-transform: uppercase; }
+  .demo button {
+    border: 0; background: transparent; color: #7da1b1; font-family: inherit;
+    font-size: 8px; letter-spacing: .08em; text-transform: uppercase; font-weight: 650;
+    padding: 5px 6px; border-radius: 3px; cursor: pointer; transition: all .15s;
+  }
+  .demo button:hover { color: #fff; }
+  .demo button.active { background: #1e4e64; color: #e9fbff; }
+
+  .alert-bar {
+    display: flex; align-items: center; gap: 13px; min-height: 54px;
+    border: 1px solid rgba(74,222,128,.28); background: linear-gradient(90deg, rgba(18,64,40,.55), rgba(8,31,48,.4));
+    border-radius: 8px; padding: 10px 16px; margin-top: 13px;
+    color: #b9f5ce; transition: all .25s;
+  }
+  .alert-bar .ic {
+    width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center;
+    border: 1.5px solid currentColor; font-size: 14px; font-weight: 700;
+  }
+  .alert-bar .main { font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .alert-bar .note { font-size: 10px; letter-spacing: .04em; color: var(--muted); margin-left: 6px; }
+  .alert-bar .right { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 8px; letter-spacing: .1em; color: var(--faint); white-space: nowrap; text-transform: uppercase; }
+  .alert-bar .right b { color: var(--muted); font-weight: 500; letter-spacing: .03em; }
+  .alert-bar.warning { border-color: rgba(250,204,21,.42); background: linear-gradient(90deg, rgba(75,60,10,.55), rgba(8,31,48,.4)); color: #fde68a; }
+  .alert-bar.warning .note { color: #b3a269; }
+  .alert-bar.critical { border-color: rgba(255,107,107,.6); background: linear-gradient(90deg, rgba(86,24,29,.75), rgba(26,12,18,.6)); color: #ffd4d4; animation: criticalGlow 1.2s infinite; }
+  .alert-bar.critical .note { color: #ca9292; }
+  .alert-bar.critical .right b { color: #e8b7b7; }
+  @keyframes criticalGlow { 0%,100% { box-shadow: 0 0 0 rgba(255,107,107,0); } 50% { box-shadow: 0 0 30px rgba(255,107,107,.13); } }
+
+  .vitals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .vital {
+    --accent: var(--green); --dim: var(--green-dim);
+    position: relative; overflow: hidden;
+    background: linear-gradient(160deg, #0a2334 0%, #071b29 75%);
+    border: 1.5px solid var(--line); border-radius: 10px;
+    padding: 18px 20px 15px;
+    transition: border-color .3s, background .3s;
+  }
+  .vital::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--accent); }
+  .vital::after {
+    content: ""; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px;
+    background: var(--accent); opacity: .04; border-radius: 50%; pointer-events: none;
+  }
+  .vital.cyan { --accent: var(--cyan); --dim: var(--cyan-dim); }
+  .vital.yellow { --accent: var(--yellow); --dim: var(--yellow-dim); }
+  .vital.warning { --accent: var(--yellow); --dim: var(--yellow-dim); border-color: rgba(250,204,21,.44); }
+  .vital.critical { --accent: var(--red); --dim: var(--red-dim); border-color: rgba(255,107,107,.62); background: linear-gradient(160deg, #2a1117, #0d1a24 75%); }
+  .vital.critical::before { animation: barPulse 1.2s infinite; }
+  @keyframes barPulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+  .v-head { display: flex; align-items: center; gap: 9px; }
+  .v-icon { width: 32px; height: 32px; border-radius: 7px; background: var(--dim); color: var(--accent); display: grid; place-items: center; flex: none; }
+  .v-icon svg { width: 17px; height: 17px; }
+  .v-name { font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: #c3dce6; }
+  .v-source { margin-left: auto; font-size: 8px; letter-spacing: .08em; color: var(--faint); }
+  .v-reading { display: flex; align-items: baseline; gap: 9px; margin: 13px 0 3px; }
+  .v-reading .num {
+    font-size: clamp(92px, 9.4vw, 140px); line-height: .82; font-weight: 650;
+    letter-spacing: -.065em; font-variant-numeric: tabular-nums; color: var(--accent);
+    text-shadow: 0 0 36px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .v-reading .unit { font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+  .v-status { display: flex; align-items: center; gap: 8px; margin: 10px 0 1px; }
+  .status-shape {
+    width: 22px; height: 22px; display: grid; place-items: center; flex: none;
+    border: 1.5px solid var(--accent); border-radius: 50%; color: var(--accent);
+    font-size: 11px; font-weight: 700; line-height: 1;
+  }
+  .vital[data-level="warning"] .status-shape { border-radius: 3px; }
+  .v-status .word { font-size: 13px; font-weight: 750; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; }
+  .v-status .detail { font-size: 8.5px; letter-spacing: .08em; color: var(--faint); margin-left: 2px; text-transform: uppercase; }
+  .range { margin-top: 13px; }
+  .range-track { height: 5px; border-radius: 3px; background: #123044; position: relative; overflow: visible; }
+  .range-zone { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 28%, transparent); border-radius: 3px; }
+  .range-pin { position: absolute; top: -4px; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); border: 3px solid #071b29; box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); transform: translateX(-6px); transition: left .4s; }
+  .range-labels { display: flex; justify-content: space-between; margin-top: 5px; font-size: 8px; letter-spacing: .07em; color: var(--faint); text-transform: uppercase; }
+  .range-labels b { color: var(--muted); font-weight: 500; }
+
+  .bottom { flex: none; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(330px, .8fr); gap: 14px; margin-top: 14px; height: 300px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; display: flex; flex-direction: column; }
+  .panel-head { display: flex; align-items: center; gap: 12px; padding: 12px 15px 7px; }
+  .panel-title { font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: #b3d1dd; }
+  .panel-sub { font-size: 8px; letter-spacing: .05em; color: var(--faint); }
+  .panel-head .right { margin-left: auto; font-size: 8px; letter-spacing: .08em; color: var(--faint); text-transform: uppercase; }
+  .chart-wrap { flex: none; padding: 0 10px 3px 2px; height: 205px; }
+  #trendChart { width: 100%; height: 205px; display: block; }
+  .chart-stats { display: flex; border-top: 1px solid var(--line-soft); }
+  .chart-stats div { flex: 1; padding: 7px 15px 8px; border-left: 1px solid var(--line-soft); }
+  .chart-stats div:first-child { border-left: 0; }
+  .chart-stats span { display: block; font-size: 7px; letter-spacing: .11em; color: var(--faint); text-transform: uppercase; margin-bottom: 1px; }
+  .chart-stats b { font-size: 12px; color: #c0d9e2; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .chart-stats b small { font-size: 7.5px; color: var(--faint); margin-left: 2px; font-weight: 400; }
+
+  .events .panel-head { padding-bottom: 5px; }
+  .ev-list { list-style: none; margin: 0; padding: 0 15px 8px; flex: 1; }
+  .ev { display: grid; grid-template-columns: 55px 14px 1fr; gap: 7px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+  .ev:last-child { border: 0; }
+  .ev time { font-size: 8.5px; color: var(--faint); font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .ev .shape { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #688c9c; margin-top: 1px; }
+  .ev.warning .shape { border-radius: 2px; border-color: var(--yellow); }
+  .ev.critical .shape { border-radius: 2px; border-color: var(--red); background: var(--red); }
+  .ev.success .shape { border-color: var(--green); background: var(--green); }
+  .ev .txt { font-size: 9.5px; line-height: 1.4; color: #9bbac7; }
+  .ev.warning .txt { color: #dcc171; }
+  .ev.critical .txt { color: #f4a6a6; }
+  .ev.success .txt { color: #a7ddb9; }
+  .events-foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line-soft); padding: 8px 15px; font-size: 7px; letter-spacing: .09em; color: var(--faint); text-transform: uppercase; }
+  .events-foot b { color: var(--muted); font-weight: 550; }
+
+  .wall-foot { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 13px; padding-top: 10px; color: var(--faint); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; }
+  .foot-item { display: inline-flex; align-items: center; gap: 6px; }
+  .foot-item b { color: var(--muted); font-weight: 550; }
+  .signal { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+  .signal i { width: 2.5px; background: var(--green); border-radius: 1px; }
+  .signal i:nth-child(1) { height: 3px; }
+  .signal i:nth-child(2) { height: 5px; }
+  .signal i:nth-child(3) { height: 7px; }
+  .signal i:nth-child(4) { height: 9px; }
+  .wall-foot .spacer { flex: 1; }
+
+  @media (max-width: 1080px) {
+    .patient-name { font-size: 23px; }
+    .head-right { gap: 16px; }
+    .clock { font-size: 27px; }
+    .bottom { grid-template-columns: 1fr; height: auto; }
+    .events { min-height: 170px; }
+  }
+  @media (max-width: 860px) {
+    .wall { padding: 16px; }
+    .wall-head { flex-wrap: wrap; }
+    .head-right { margin-left: 0; width: 100%; justify-content: space-between; }
+    .vitals { grid-template-columns: 1fr; }
+    .v-reading .num { font-size: 110px; }
+    .alert-bar .note, .alert-bar .right { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live-badge i, .alert-bar.critical, .vital.critical::before { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wall">
+  <header class="wall-head">
+    <div class="head-id">
+      <span class="live-badge"><i></i>LIVE</span>
+      <div>
+        <div class="patient-name">JANE DOE</div>
+        <div class="patient-sub">ICU-03 · Bed 3 · PT-0042 · 58 F · Post-op day 2</div>
+      </div>
+    </div>
+    <div class="head-right">
+      <div class="demo" role="group" aria-label="Demo scenario">
+        <span>Demo</span>
+        <button data-mode="normal">Normal</button>
+        <button data-mode="warning">Warning</button>
+        <button data-mode="critical">Critical</button>
+      </div>
+      <div class="clock-area">
+        <div class="clock" id="clock">--:--<small id="seconds">:--</small></div>
+        <div class="date" id="date">Today · Ward 3</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="alert-bar" id="alertBar" aria-live="polite">
+    <span class="ic" id="alertIcon">✓</span>
+    <span class="main" id="alertMain">ALL VITALS STABLE</span>
+    <span class="note" id="alertNote">Readings within normal limits · no action required</span>
+    <span class="right">Updated <b id="alertTime">--:--:--</b></span>
+  </div>
+
+  <main class="vitals">
+    <article class="vital" data-vital="hr">
+      <div class="v-head">
+        <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20.8 5.7a5.2 5.2 0 00-7.4 0L12 7.1l-1.4-1.4a5.2 5.2 0 10-7.4 7.4L12 21.6l8.8-8.5a5.2 5.2 0 000-7.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+        <span class="v-name">Heart rate</span>
+        <span class="v-source">ECG · BPM</span>
+      </div>
+      <div class="v-reading"><span class="num" id="hrVal">--</span><span class="unit">bpm</span></div>
+      <div class="v-status">
+        <span class="status-shape" id="hrShape">✓</span>
+        <span class="word" id="hrStatus">Stable</span>
+        <span class="detail" id="hrDetail">within range</span>
+      </div>
+      <div class="range">
+        <div class="range-track">
+          <span class="range-zone" style="left:16.6%;width:33.4%"></span>
+          <span class="range-pin" id="hrPin" style="left:30%"></span>
+        </div>
+        <div class="range-labels"><span>40</span><span><b>Normal 60–100</b></span><span>160</span></div>
+      </div>
+    </article>
+
+    <article class="vital cyan" data-vital="spo2">
+      <div class="v-head">
+        <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6.6 6 11a6 6 0 11-12 0c0-4.4 6-11 6-11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15.5a3.2 3.2 0 003 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <span class="v-name">Blood oxygen</span>
+        <span class="v-source">SpO₂ · %</span>
+      </div>
+      <div class="v-reading"><span class="num" id="spo2Val">--</span><span class="unit">%</span></div>
+      <div class="v-status">
+        <span class="status-shape" id="spo2Shape">✓</span>
+        <span class="word" id="spo2Status">Stable</span>
+        <span class="detail" id="spo2Detail">within range</span>
+      </div>
+      <div class="range">
+        <div class="range-track">
+          <span class="range-zone" style="left:68.8%;width:31.2%"></span>
+          <span class="range-pin" id="spo2Pin" style="left:88%"></span>
+        </div>
+        <div class="range-labels"><span>84</span><span><b>Normal 95–100</b></span><span>100</span></div>
+      </div>
+    </article>
+
+    <article class="vital yellow" data-vital="temp">
+      <div class="v-head">
+        <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span class="v-name">Temperature</span>
+        <span class="v-source">TEMP · °F</span>
+      </div>
+      <div class="v-reading"><span class="num" id="tempVal">--</span><span class="unit">°F</span></div>
+      <div class="v-status">
+        <span class="status-shape" id="tempShape">✓</span>
+        <span class="word" id="tempStatus">Stable</span>
+        <span class="detail" id="tempDetail">within range</span>
+      </div>
+      <div class="range">
+        <div class="range-track">
+          <span class="range-zone" style="left:25%;width:16.6%"></span>
+          <span class="range-pin" id="tempPin" style="left:38%"></span>
+        </div>
+        <div class="range-labels"><span>94</span><span><b>Normal 97–99</b></span><span>106</span></div>
+      </div>
+    </article>
+  </main>
+
+  <section class="bottom">
+    <article class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Heart rate · last 48 seconds</span>
+        <span class="panel-sub">1 sample / second</span>
+        <span class="right">device ESP32-A7</span>
+      </div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+      <div class="chart-stats">
+        <div><span>Average</span><b id="avg">--<small>bpm</small></b></div>
+        <div><span>Low</span><b id="min">--<small>bpm</small></b></div>
+        <div><span>High</span><b id="max">--<small>bpm</small></b></div>
+        <div><span>Normal band</span><b>60–100<small>bpm</small></b></div>
+      </div>
+    </article>
+
+    <aside class="panel events">
+      <div class="panel-head">
+        <span class="panel-title">Recent events</span>
+        <span class="right">live</span>
+      </div>
+      <ul class="ev-list" id="eventList"></ul>
+      <div class="events-foot"><span>Battery <b id="evBattery">94%</b></span><span>Signal <b>4/5</b></span><span>Sync <b>1s</b></span></div>
+    </aside>
+  </section>
+
+  <footer class="wall-foot">
+    <span class="foot-item">Signal <span class="signal"><i></i><i></i><i></i><i></i></span> <b>4/5</b></span>
+    <span class="foot-item">Battery <b id="battery">94%</b></span>
+    <span class="foot-item">Sensor hub <b>ESP32-A7</b></span>
+    <span class="foot-item">Last sync <b>now</b></span>
+    <span class="spacer"></span>
+    <span class="foot-item">Fictional patient · demo data</span>
+  </footer>
+</div>
+
+<script src="sim.js"></script>
+<script>
+(function () {
+  const $ = (sel) => document.querySelector(sel);
+  const display = {
+    hr: { range: [40, 160], color: '#4ade80' },
+    spo2: { range: [84, 100], color: '#38d6f0' },
+    temp: { range: [94, 106], color: '#facc15' }
+  };
+  let latest = null;
+
+  function fit(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawChart(s) {
+    const canvas = $('#trendChart');
+    const { ctx, w, h } = fit(canvas);
+    const data = s.history.hr;
+    const padL = 27, padR = 12, padT = 8, padB = 17;
+    const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+    const yMin = 40, yMax = 160;
+    const X = (i) => x0 + (i / (data.length - 1)) * (x1 - x0);
+    const Y = (v) => y0 + (1 - (v - yMin) / (yMax - yMin)) * (y1 - y0);
+    const abnormal = s.status.hr.level !== 'normal';
+    const lineColor = s.status.hr.level === 'critical' ? '#ff6b6b' : s.status.hr.level === 'warning' ? '#facc15' : '#4ade80';
+
+    ctx.font = '8px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    [50, 100, 150].forEach((val) => {
+      ctx.fillStyle = '#5e8494';
+      ctx.fillText(String(val), x0 - 7, Y(val) + 3);
+      ctx.strokeStyle = 'rgba(90,160,190,.1)';
+      ctx.beginPath(); ctx.moveTo(x0, Y(val)); ctx.lineTo(x1, Y(val)); ctx.stroke();
+    });
+
+    ctx.fillStyle = 'rgba(74,222,128,.05)';
+    ctx.fillRect(x0, Y(100), x1 - x0, Y(60) - Y(100));
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(74,222,128,.18)';
+    [60, 100].forEach((v) => {
+      ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    const pts = data.map((v, i) => [X(i), Y(v)]);
+    const grad = ctx.createLinearGradient(0, y0, 0, y1);
+    grad.addColorStop(0, lineColor + '2a');
+    grad.addColorStop(1, lineColor + '00');
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], y1);
+    pts.forEach((p) => ctx.lineTo(p[0], p[1]));
+    ctx.lineTo(pts[pts.length - 1][0], y1);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 2.3;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    const last = pts[pts.length - 1];
+    ctx.beginPath(); ctx.arc(last[0], last[1], 6, 0, Math.PI * 2); ctx.fillStyle = lineColor + '22'; ctx.fill();
+    ctx.beginPath(); ctx.arc(last[0], last[1], 2.8, 0, Math.PI * 2); ctx.fillStyle = lineColor; ctx.fill();
+
+    ctx.fillStyle = '#5e8494';
+    ctx.textAlign = 'left';
+    ctx.fillText('−48s', x0, h - 4);
+    ctx.textAlign = 'right';
+    ctx.fillText('now', x1, h - 4);
+  }
+
+  function updateVital(key, s) {
+    const st = s.status[key];
+    const card = document.querySelector('[data-vital="' + key + '"]');
+    card.classList.toggle('warning', st.level === 'warning');
+    card.classList.toggle('critical', st.level === 'critical');
+    $('#' + key + 'Val').textContent = key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key]);
+    const shape = $('#' + key + 'Shape');
+    const word = $('#' + key + 'Status');
+    const detail = $('#' + key + 'Detail');
+    shape.textContent = st.level === 'normal' ? '✓' : st.level === 'warning' ? '▲' : '!';
+    word.textContent = st.level === 'normal' ? 'Stable' : st.level === 'warning' ? 'Watch' : 'Alert';
+    detail.textContent = st.level === 'normal' ? 'within range' : s.values[key] > st.max ? 'above range' : 'below range';
+    const range = display[key].range;
+    const pct = Math.max(0, Math.min(100, ((s.values[key] - range[0]) / (range[1] - range[0])) * 100));
+    $('#' + key + 'Pin').style.left = pct + '%';
+  }
+
+  function updateAlert(s) {
+    const bar = $('#alertBar');
+    bar.className = 'alert-bar' + (s.overall.level === 'normal' ? '' : ' ' + s.overall.level);
+    $('#alertIcon').textContent = s.overall.level === 'normal' ? '✓' : s.overall.level === 'warning' ? '▲' : '!';
+    $('#alertMain').textContent = s.overall.level === 'normal' ? 'ALL VITALS STABLE' : s.overall.level === 'warning' ? 'ATTENTION · VITALS OUTSIDE RANGE' : 'CRITICAL · CHECK PATIENT NOW';
+    $('#alertNote').textContent = s.overall.level === 'normal'
+      ? 'Readings within normal limits · no action required'
+      : s.overall.level === 'warning'
+      ? 'Verify sensor placement · alarm escalates after 3 seconds'
+      : 'Reading far out of range · alarm active';
+    $('#alertTime').textContent = VitalsSim.formatTime(s.now);
+  }
+
+  function updateEvents(s) {
+    $('#eventList').innerHTML = s.events.slice(0, 4).map((e) => (
+      '<li class="ev ' + e.kind + '">' +
+        '<time>' + VitalsSim.formatTime(e.at).replace(/\s?[AP]M$/i, '') + '</time>' +
+        '<span class="shape"></span>' +
+        '<span class="txt">' + e.text + '</span>' +
+      '</li>'
+    )).join('');
+  }
+
+  function render(s) {
+    latest = s;
+    const parts = VitalsSim.formatTime(s.now).split(/\s+/);
+    const hms = parts[0].split(':');
+    $('#clock').innerHTML = hms[0] + ':' + hms[1] + '<small>:' + hms[2] + ' ' + (parts[1] || '') + '</small>';
+    $('#date').textContent = VitalsSim.formatDate(s.now) + ' · Ward 3';
+    $('#battery').textContent = s.battery + '%';
+    $('#evBattery').textContent = s.battery + '%';
+    ['hr', 'spo2', 'temp'].forEach((key) => updateVital(key, s));
+    updateAlert(s);
+    updateEvents(s);
+    drawChart(s);
+    const data = s.history.hr;
+    $('#avg').innerHTML = Math.round(data.reduce((a, b) => a + b, 0) / data.length) + '<small>bpm</small>';
+    $('#min').innerHTML = Math.round(Math.min.apply(null, data)) + '<small>bpm</small>';
+    $('#max').innerHTML = Math.round(Math.max.apply(null, data)) + '<small>bpm</small>';
+  }
+
+  window.addEventListener('resize', () => { if (latest) drawChart(latest); });
+  VitalsSim.subscribe(render);
+})();
+</script>
+</body>
+</html>

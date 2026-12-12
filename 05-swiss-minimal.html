@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Swiss Minimal</title>
+<style>
+  :root {
+    --paper: #f2efe9;
+    --ink: #141414;
+    --soft: #6e6a63;
+    --faint: #a5a099;
+    --line: #d8d3ca;
+    --red: #d4312b;
+    --font: "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: var(--font); -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1240px; margin: 0 auto; padding: 26px 34px 34px; position: relative; }
+  .page::after {
+    content: "05"; position: absolute; right: 32px; top: 126px; z-index: -1;
+    font-size: 190px; line-height: 1; font-weight: 200; letter-spacing: -.06em;
+    color: rgba(20,20,20,.032); pointer-events: none;
+  }
+
+  .topline {
+    display: flex; align-items: center; gap: 16px; padding-bottom: 11px;
+    border-bottom: 1px solid var(--ink); font-size: 8.5px; letter-spacing: .13em;
+    text-transform: uppercase;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .1em; }
+  .brand-mark { width: 17px; height: 17px; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-size: 12px; font-weight: 500; line-height: 1; }
+  .topline .mid { color: var(--soft); }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 15px; white-space: nowrap; }
+  .top-right .datum { color: var(--soft); font-variant-numeric: tabular-nums; }
+  .top-right .clock { font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+  .demo { display: flex; align-items: center; border-left: 1px solid var(--line); margin-left: 3px; padding-left: 7px; }
+  .demo-label { font-size: 7px; color: var(--faint); margin-right: 3px; }
+  .demo button {
+    border: 0; background: none; padding: 3px 6px; font-family: inherit;
+    font-size: 7px; letter-spacing: .1em; text-transform: uppercase; color: #99948c;
+    cursor: pointer; border-left: 1px solid var(--line);
+  }
+  .demo button:first-of-type { border-left: 0; }
+  .demo button:hover { color: var(--ink); }
+  .demo button.active { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+  .identity { display: flex; gap: 40px; padding: 28px 0 22px; border-bottom: 1px solid var(--line); }
+  .identity-main { flex: 1 1 46%; min-width: 0; }
+  .kicker { font-size: 8px; letter-spacing: .15em; text-transform: uppercase; color: var(--soft); margin-bottom: 9px; display: flex; align-items: center; gap: 7px; }
+  .kicker::before { content: ""; width: 15px; height: 1px; background: var(--ink); }
+  .identity h1 { font-size: clamp(42px, 5.4vw, 67px); line-height: .94; letter-spacing: -.055em; font-weight: 500; margin: 0 0 10px; }
+  .identity .condition { font-size: 11px; color: var(--soft); letter-spacing: .01em; }
+  .identity-meta {
+    flex: 1 1 54%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-content: end; gap: 0; padding-top: 22px;
+  }
+  .meta-cell { border-left: 1px solid var(--line); padding: 2px 0 3px 14px; }
+  .meta-cell:first-child { border-left: 0; padding-left: 0; }
+  .meta-cell label { display: block; font-size: 7px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin-bottom: 5px; }
+  .meta-cell b { font-size: 11.5px; font-weight: 500; letter-spacing: -.005em; color: var(--ink); }
+
+  .status-line {
+    display: flex; align-items: center; gap: 16px; min-height: 49px;
+    border-bottom: 1px solid var(--ink); padding: 10px 0;
+    transition: background .2s, color .2s;
+  }
+  .status-left { display: flex; align-items: center; gap: 13px; }
+  .status-word { font-size: 13px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .status-word::before { content: ""; width: 7px; height: 7px; background: var(--ink); }
+  .status-note { font-size: 10px; color: var(--soft); letter-spacing: .01em; }
+  .status-right { margin-left: auto; font-size: 7.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+  .status-right b { color: var(--soft); font-weight: 500; letter-spacing: .04em; }
+  .status-line.warning { border-color: var(--red); }
+  .status-line.warning .status-word { color: var(--red); }
+  .status-line.warning .status-word::before { background: var(--red); }
+  .status-line.critical { background: var(--red); color: #fff; border-color: var(--red); padding: 10px 13px; margin: 0 -13px; }
+  .status-line.critical .status-word { color: #fff; }
+  .status-line.critical .status-word::before { background: #fff; }
+  .status-line.critical .status-note { color: rgba(255,255,255,.78); }
+  .status-line.critical .status-right { color: rgba(255,255,255,.6); }
+  .status-line.critical .status-right b { color: #fff; }
+
+  .vitals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--ink); }
+  .vital { padding: 21px 0 18px; border-left: 1px solid var(--line); padding-left: 20px; }
+  .vital:first-child { border-left: 0; padding-left: 0; }
+  .vital:last-child { padding-right: 5px; }
+  .vital-top { display: flex; align-items: baseline; gap: 10px; }
+  .vital-index { font-size: 7px; color: var(--faint); letter-spacing: .1em; }
+  .vital-name { font-size: 8px; letter-spacing: .13em; text-transform: uppercase; font-weight: 700; }
+  .vital-state { margin-left: auto; font-size: 7px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .vital-state::before { content: ""; width: 4px; height: 4px; background: currentColor; }
+  .vital.warning .vital-state, .vital.critical .vital-state { color: var(--red); font-weight: 700; }
+  .vital-reading { display: flex; align-items: baseline; gap: 7px; margin: 12px 0 1px; }
+  .vital-reading .num { font-size: clamp(64px, 7.3vw, 94px); line-height: .82; letter-spacing: -.07em; font-weight: 300; font-variant-numeric: tabular-nums; }
+  .vital.warning .vital-reading .num, .vital.critical .vital-reading .num { color: var(--red); }
+  .vital-reading .unit { font-size: 9px; color: var(--soft); letter-spacing: .08em; text-transform: uppercase; }
+  .vital-spark { display: block; width: 100%; height: 37px; margin: 12px 0 1px; }
+  .vital-foot { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 7px; font-size: 7.5px; color: var(--faint); letter-spacing: .08em; text-transform: uppercase; }
+  .vital-foot b { color: var(--soft); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+  .data { display: grid; grid-template-columns: minmax(0, 1.64fr) minmax(290px, .78fr); margin-top: 22px; }
+  .data-left { padding-right: 26px; border-right: 1px solid var(--line); }
+  .block-head { display: flex; align-items: baseline; gap: 13px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
+  .block-title { font-size: 9px; letter-spacing: .13em; text-transform: uppercase; font-weight: 700; }
+  .block-sub { font-size: 7.5px; color: var(--faint); letter-spacing: .06em; }
+  .block-head .right { margin-left: auto; font-size: 7px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+  .chart-wrap { padding: 9px 0 0; }
+  #trendChart { width: 100%; height: 202px; display: block; }
+  .chart-legend { display: flex; align-items: center; gap: 17px; border-top: 1px solid var(--line); padding-top: 7px; font-size: 7px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .chart-legend .line { width: 16px; height: 1px; background: var(--ink); }
+  .chart-legend .band { width: 16px; height: 6px; border: 1px solid #c6c0b6; background: rgba(20,20,20,.03); }
+  .chart-legend .last { margin-left: auto; letter-spacing: .04em; }
+
+  .thresholds { margin-top: 20px; }
+  .thresh-table { width: 100%; border-collapse: collapse; font-size: 8.5px; }
+  .thresh-table th { text-align: left; font-size: 7px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); font-weight: 400; padding: 7px 0 6px; border-bottom: 1px solid var(--line); }
+  .thresh-table td { padding: 7px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .thresh-table tr:last-child td { border-bottom: 0; }
+  .thresh-table td:first-child { width: 36%; color: var(--soft); }
+  .thresh-table td.mid { color: var(--faint); font-size: 7.5px; }
+  .thresh-table .flag { text-align: right; font-size: 7px; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+  .thresh-table .flag.warning, .thresh-table .flag.critical { color: var(--red); font-weight: 700; }
+  .thresh-note { font-size: 8px; color: var(--faint); line-height: 1.5; padding-top: 8px; }
+
+  .log { padding-left: 24px; display: flex; flex-direction: column; }
+  .log-list { list-style: none; margin: 0; padding: 4px 0 0; flex: 1; }
+  .log-item { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 9px 0 8px; border-bottom: 1px solid var(--line); }
+  .log-item:last-child { border-bottom: 0; }
+  .log-text { font-size: 9px; line-height: 1.45; color: #45433f; }
+  .log-text time { display: block; color: var(--faint); font-size: 7px; letter-spacing: .05em; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+  .log-item.warning .log-text, .log-item.critical .log-text { color: var(--red); }
+  .log-item.warning time, .log-item.critical time { color: #c88d89; }
+  .log-tag { font-size: 6.5px; letter-spacing: .11em; text-transform: uppercase; color: var(--faint); white-space: nowrap; padding-top: 13px; }
+  .log-item.warning .log-tag, .log-item.critical .log-tag { color: var(--red); font-weight: 700; }
+  .device-box { margin-top: 14px; border-top: 1px solid var(--ink); padding-top: 9px; font-size: 7.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .device-box b { color: var(--soft); font-weight: 500; }
+
+  .foot { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 8px; font-size: 7px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+
+  @media (max-width: 960px) {
+    .identity { flex-direction: column; gap: 2px; }
+    .identity-meta { padding-top: 12px; }
+    .data { grid-template-columns: 1fr; }
+    .data-left { border-right: 0; padding-right: 0; }
+    .log { padding-left: 0; margin-top: 22px; border-top: 1px solid var(--ink); }
+  }
+  @media (max-width: 700px) {
+    .page { padding: 18px 18px 28px; }
+    .topline { flex-wrap: wrap; gap: 8px; }
+    .top-right { flex-wrap: wrap; margin-left: 0; width: 100%; gap: 10px; }
+    .identity-meta { grid-template-columns: repeat(2, 1fr); gap: 12px 0; }
+    .meta-cell:nth-child(3) { border-left: 0; padding-left: 0; }
+    .vitals { grid-template-columns: 1fr; }
+    .vital { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+    .vital:first-child { border-top: 0; }
+    .status-note { display: none; }
+    .status-line.critical .status-note { display: none; }
+    .chart-legend .last { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topline">
+    <span class="brand"><span class="brand-mark">+</span>MONITOR / 05</span>
+    <span class="mid">Patient vitals · continuous observation</span>
+    <div class="top-right">
+      <span class="datum" id="topDate">TODAY</span>
+      <span class="clock" id="clock">--:--:--</span>
+      <div class="demo" role="group" aria-label="Demo scenario">
+        <span class="demo-label">demo</span>
+        <button data-mode="normal">Norm</button>
+        <button data-mode="warning">Warn</button>
+        <button data-mode="critical">Crit</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="identity">
+    <div class="identity-main">
+      <div class="kicker">Patient record · ICU-03 · Bed 3</div>
+      <h1>Jane Doe</h1>
+      <div class="condition">Post-operative monitoring · day 2 &nbsp;—&nbsp; admitted Dec 09, 2026</div>
+    </div>
+    <div class="identity-meta">
+      <div class="meta-cell"><label>Patient ID</label><b>PT-0042</b></div>
+      <div class="meta-cell"><label>Age / Sex</label><b>58 / F</b></div>
+      <div class="meta-cell"><label>Attending</label><b>Dr. A. Mehta</b></div>
+      <div class="meta-cell"><label>Device</label><b>ESP32 · A7</b></div>
+    </div>
+  </section>
+
+  <section class="status-line" id="statusLine">
+    <div class="status-left">
+      <span class="status-word" id="statusWord">Stable</span>
+      <span class="status-note" id="statusNote">All monitored vitals are within the normal range.</span>
+    </div>
+    <div class="status-right">last reading&nbsp;&nbsp;<b id="statusTime">--:--:--</b></div>
+  </section>
+
+  <section class="vitals">
+    <article class="vital" data-vital="hr">
+      <div class="vital-top">
+        <span class="vital-index">01</span>
+        <span class="vital-name">Heart rate</span>
+        <span class="vital-state" id="hrState">Normal</span>
+      </div>
+      <div class="vital-reading"><span class="num" id="hrVal">--</span><span class="unit">bpm</span></div>
+      <canvas class="vital-spark" id="hrSpark"></canvas>
+      <div class="vital-foot"><span>normal <b>60–100</b></span><span id="hrDelta">steady</span></div>
+    </article>
+
+    <article class="vital" data-vital="spo2">
+      <div class="vital-top">
+        <span class="vital-index">02</span>
+        <span class="vital-name">Blood oxygen</span>
+        <span class="vital-state" id="spo2State">Normal</span>
+      </div>
+      <div class="vital-reading"><span class="num" id="spo2Val">--</span><span class="unit">% SpO₂</span></div>
+      <canvas class="vital-spark" id="spo2Spark"></canvas>
+      <div class="vital-foot"><span>normal <b>95–100</b></span><span id="spo2Delta">steady</span></div>
+    </article>
+
+    <article class="vital" data-vital="temp">
+      <div class="vital-top">
+        <span class="vital-index">03</span>
+        <span class="vital-name">Body temperature</span>
+        <span class="vital-state" id="tempState">Normal</span>
+      </div>
+      <div class="vital-reading"><span class="num" id="tempVal">--</span><span class="unit">°F</span></div>
+      <canvas class="vital-spark" id="tempSpark"></canvas>
+      <div class="vital-foot"><span>normal <b>97–99</b></span><span id="tempDelta">steady</span></div>
+    </article>
+  </section>
+
+  <section class="data">
+    <div class="data-left">
+      <div class="block-head">
+        <span class="block-title">Heart rate / 48 seconds</span>
+        <span class="block-sub">one sample per second</span>
+        <span class="right" id="chartStat">avg -- bpm</span>
+      </div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+      <div class="chart-legend">
+        <span><i class="line"></i>heart rate</span>
+        <span><i class="band"></i>normal 60–100</span>
+        <span class="last" id="chartBounds">min -- · max --</span>
+      </div>
+
+      <div class="thresholds">
+        <div class="block-head">
+          <span class="block-title">Alarm thresholds</span>
+          <span class="block-sub">warning band · critical triggers further out</span>
+        </div>
+        <table class="thresh-table">
+          <thead><tr><th>Parameter</th><th>Low</th><th>High</th><th style="text-align:right">Now</th></tr></thead>
+          <tbody>
+            <tr><td>Heart rate</td><td>60 bpm</td><td>100 bpm</td><td class="flag" id="flag-hr">normal</td></tr>
+            <tr><td>Blood oxygen</td><td>95 %</td><td>100 %</td><td class="flag" id="flag-spo2">normal</td></tr>
+            <tr><td>Body temperature</td><td>97 °F</td><td>99 °F</td><td class="flag" id="flag-temp">normal</td></tr>
+          </tbody>
+        </table>
+        <div class="thresh-note">Alarms sound only after a reading remains abnormal for 3 seconds, avoiding false alarms from one-off sensor noise.</div>
+      </div>
+    </div>
+
+    <aside class="log">
+      <div class="block-head">
+        <span class="block-title">Event log</span>
+        <span class="right">live · 1 Hz</span>
+      </div>
+      <ul class="log-list" id="logList"></ul>
+      <div class="device-box">
+        <span>ESP32 · <b>94%</b></span>
+        <span>signal <b>4/5</b></span>
+        <span>battery <b id="battery">94%</b></span>
+        <span>sync <b>1s</b></span>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="foot">
+    <span>Patient health monitoring · dashboard study 05</span>
+    <span>simulated data · fictional patient · not for clinical use</span>
+  </footer>
+</div>
+
+<script src="sim.js"></script>
+<script>
+(function () {
+  const $ = (sel) => document.querySelector(sel);
+  let latest = null;
+
+  function fit(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawSpark(canvas, data, abnormal) {
+    const { ctx, w, h } = fit(canvas);
+    const min = Math.min.apply(null, data);
+    const max = Math.max.apply(null, data);
+    const span = Math.max(max - min, 1);
+    const pad = 2;
+    const pts = data.map((v, i) => [
+      pad + (i / (data.length - 1)) * (w - pad * 2),
+      h - pad - ((v - min) / span) * (h - pad * 2)
+    ]);
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = abnormal ? '#d4312b' : '#141414';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    const last = pts[pts.length - 1];
+    ctx.beginPath(); ctx.arc(last[0], last[1], 2, 0, Math.PI * 2);
+    ctx.fillStyle = abnormal ? '#d4312b' : '#141414'; ctx.fill();
+  }
+
+  function drawChart(s) {
+    const canvas = $('#trendChart');
+    const { ctx, w, h } = fit(canvas);
+    const data = s.history.hr;
+    const padL = 27, padR = 9, padT = 7, padB = 16;
+    const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+    const yMin = 45, yMax = 165;
+    const X = (i) => x0 + (i / (data.length - 1)) * (x1 - x0);
+    const Y = (v) => y0 + (1 - (v - yMin) / (yMax - yMin)) * (y1 - y0);
+    const abnormal = s.status.hr.level !== 'normal';
+    const lineColor = abnormal ? '#d4312b' : '#141414';
+
+    ctx.font = '7.5px "Helvetica Neue", Arial, sans-serif';
+    ctx.fillStyle = '#a5a099';
+    ctx.textAlign = 'right';
+    [50, 100, 150].forEach((val) => {
+      ctx.fillText(String(val), x0 - 6, Y(val) + 2.5);
+      ctx.strokeStyle = '#ded9d0';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0, Y(val)); ctx.lineTo(x1, Y(val)); ctx.stroke();
+    });
+
+    ctx.fillStyle = 'rgba(20,20,20,.032)';
+    ctx.fillRect(x0, Y(100), x1 - x0, Y(60) - Y(100));
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = '#c7c1b7';
+    [60, 100].forEach((v) => {
+      ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    const pts = data.map((v, i) => [X(i), Y(v)]);
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 1.6;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    const last = pts[pts.length - 1];
+    ctx.fillStyle = lineColor;
+    ctx.beginPath(); ctx.arc(last[0], last[1], 3.2, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#a5a099';
+    ctx.textAlign = 'left';
+    ctx.fillText('−48s', x0, h - 3);
+    ctx.textAlign = 'right';
+    ctx.fillText('now', x1, h - 3);
+  }
+
+  function deltaText(key, data) {
+    const diff = data[data.length - 1] - data[Math.max(0, data.length - 11)];
+    const threshold = key === 'temp' ? .15 : key === 'spo2' ? .6 : 1.4;
+    if (Math.abs(diff) < threshold) return 'steady';
+    const abs = key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff));
+    return (diff > 0 ? '↑ ' : '↓ ') + abs;
+  }
+
+  function updateVital(key, s) {
+    const st = s.status[key];
+    const card = document.querySelector('[data-vital="' + key + '"]');
+    card.classList.toggle('warning', st.level === 'warning');
+    card.classList.toggle('critical', st.level === 'critical');
+    const val = key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key]);
+    $('#' + key + 'Val').textContent = val;
+    $('#' + key + 'State').textContent = st.level === 'normal' ? 'Normal' : st.level === 'warning' ? 'Out of band' : 'Critical';
+    $('#' + key + 'Delta').textContent = deltaText(key, s.history[key]);
+    drawSpark($('#' + key + 'Spark'), s.history[key], st.level !== 'normal');
+    const flag = $('#flag-' + key);
+    flag.textContent = st.level === 'normal' ? 'normal' : st.level === 'warning' ? 'warning' : 'critical';
+    flag.className = 'flag' + (st.level === 'normal' ? '' : ' ' + st.level);
+  }
+
+  function updateStatus(s) {
+    const line = $('#statusLine');
+    line.className = 'status-line' + (s.overall.level === 'normal' ? '' : ' ' + s.overall.level);
+    $('#statusWord').textContent = s.overall.level === 'normal' ? 'Stable' : s.overall.level === 'warning' ? 'Attention' : 'Critical';
+    $('#statusNote').textContent = s.overall.level === 'normal'
+      ? 'All monitored vitals are within the normal range.'
+      : s.overall.level === 'warning'
+      ? 'One or more readings are outside the normal band. Monitor closely.'
+      : 'Reading far out of range — check patient now.';
+    $('#statusTime').textContent = VitalsSim.formatTime(s.now);
+  }
+
+  function updateLog(s) {
+    $('#logList').innerHTML = s.events.slice(0, 5).map((e) => (
+      '<li class="log-item ' + e.kind + '">' +
+        '<span class="log-text"><time>' + VitalsSim.formatTime(e.at) + '</time>' + e.text + '</span>' +
+        '<span class="log-tag">' + (e.kind === 'info' ? 'log' : e.kind) + '</span>' +
+      '</li>'
+    )).join('');
+  }
+
+  function render(s) {
+    latest = s;
+    $('#clock').textContent = VitalsSim.formatTime(s.now);
+    $('#topDate').textContent = VitalsSim.formatDate(s.now);
+    $('#battery').textContent = s.battery + '%';
+    ['hr', 'spo2', 'temp'].forEach((key) => updateVital(key, s));
+    updateStatus(s);
+    updateLog(s);
+    drawChart(s);
+    const data = s.history.hr;
+    const avg = Math.round(data.reduce((a, b) => a + b, 0) / data.length);
+    $('#chartStat').textContent = 'avg ' + avg + ' bpm';
+    $('#chartBounds').textContent = 'min ' + Math.round(Math.min.apply(null, data)) + ' · max ' + Math.round(Math.max.apply(null, data));
+  }
+
+  window.addEventListener('resize', () => { if (latest) drawChart(latest); });
+  VitalsSim.subscribe(render);
+})();
+</script>
+</body>
+</html>

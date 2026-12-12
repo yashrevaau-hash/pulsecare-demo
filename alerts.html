@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerts · PulseCare</title>
+<link rel="stylesheet" href="m3-app.css">
+<style>
+  .alerts-layout { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(285px, .78fr); gap: 14px; align-items: start; }
+  .filters { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 0 18px 12px; border-bottom: 1px solid var(--surface-3); }
+  .filters .right { margin-left: auto; font-size: 8px; color: var(--faint); }
+  .alert-list { display: flex; flex-direction: column; }
+  .alert-row { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--surface-3); transition: background .15s; }
+  .alert-row:last-child { border-bottom: 0; }
+  .alert-row:hover { background: #fcfaff; }
+  .sev-icon {
+    width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center;
+    background: var(--surface-2); color: var(--muted); font-size: 14px; font-weight: 800;
+  }
+  .alert-row.critical .sev-icon { background: var(--red-container); color: var(--red); }
+  .alert-row.warning .sev-icon { background: var(--amber-container); color: var(--amber); }
+  .alert-row.info .sev-icon { background: var(--blue-container); color: var(--blue); }
+  .alert-main { flex: 1; min-width: 0; }
+  .alert-title { font-size: 11px; font-weight: 650; color: var(--ink); display: flex; align-items: center; gap: 7px; }
+  .live-tag { font-size: 6px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; color: var(--primary); background: var(--primary-container); border-radius: 4px; padding: 2px 4px; }
+  .alert-detail { font-size: 9px; color: var(--muted); margin-top: 3px; }
+  .alert-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 5px; font-size: 7.5px; color: var(--faint); }
+  .alert-meta .patient { display: inline-flex; align-items: center; gap: 4px; }
+  .alert-meta .patient i { width: 4px; height: 4px; border-radius: 50%; background: #c3ccdb; }
+  .alert-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; flex: none; }
+  .status-pill { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 10px; font-size: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+  .status-pill i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+  .status-pill.active { background: var(--red-container); color: var(--red); }
+  .status-pill.acknowledged { background: var(--surface-2); color: var(--muted); }
+  .status-pill.resolved { background: var(--green-container); color: var(--green); }
+  .ack-btn { border: 1px solid var(--outline-variant); background: transparent; font-family: inherit; font-size: 7.5px; font-weight: 650; color: var(--muted); border-radius: 6px; padding: 4px 7px; cursor: pointer; white-space: nowrap; }
+  .ack-btn:hover { background: var(--surface-2); }
+  .alert-empty { padding: 38px 18px; text-align: center; color: var(--faint); font-size: 10px; }
+
+  .side-stack { display: flex; flex-direction: column; gap: 14px; }
+  .policy-list { padding: 4px 18px 0; }
+  .policy-row { display: flex; align-items: center; gap: 7px; padding: 8px 0; border-bottom: 1px solid var(--surface-3); font-size: 9px; color: var(--muted); }
+  .policy-row:last-child { border: 0; }
+  .policy-row i { width: 5px; height: 5px; border-radius: 50%; background: var(--green); flex: none; }
+  .policy-row b { margin-left: auto; color: var(--ink); font-weight: 600; font-size: 8.5px; }
+  .policy-note { padding: 8px 18px 13px; font-size: 7.8px; line-height: 1.5; color: var(--faint); }
+  .team-list { padding: 2px 18px 10px; }
+  .team-row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--surface-3); }
+  .team-row:last-child { border: 0; }
+  .team-avatar { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; font-size: 8px; font-weight: 700; flex: none; }
+  .team-avatar.a { background: var(--primary-container); color: var(--on-primary-container); }
+  .team-avatar.b { background: var(--blue-container); color: var(--blue); }
+  .team-copy b { display: block; font-size: 9px; font-weight: 600; color: var(--ink); }
+  .team-copy span { display: block; font-size: 7.5px; color: var(--faint); margin-top: 1px; }
+  .team-row .on { margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .shift-note { padding: 0 18px 12px; font-size: 7.5px; color: var(--faint); }
+
+  @media (max-width: 1080px) {
+    .alerts-layout { grid-template-columns: 1fr; }
+    .side-stack { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  }
+  @media (max-width: 720px) {
+    .alert-row { flex-wrap: wrap; }
+    .alert-actions { flex-direction: row; align-items: center; margin-left: 46px; }
+    .side-stack { grid-template-columns: 1fr; }
+    .filters .right { display: none; }
+  }
+</style>
+<link rel="stylesheet" href="readability.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a class="rail-logo" href="07-material-3.html" aria-label="PulseCare home">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+    </a>
+    <nav class="rail-nav">
+      <a class="rail-item" href="07-material-3.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1v-9.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>Overview</a>
+      <a class="rail-item" href="vitals.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 19V9m5 10V5m5 14v-7m5 7V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Vitals</a>
+      <a class="rail-item active" href="alerts.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v4.5m0 2.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Alerts</a>
+      <a class="rail-item" href="patients.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20a7 7 0 0114 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Patients</a>
+      <a class="rail-item" href="reports.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Reports</a>
+      <a class="rail-item" href="settings.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1.03 1.56V21h-4v-.08A1.7 1.7 0 009 19.36a1.7 1.7 0 00-1.87.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 004.64 15a1.7 1.7 0 00-1.56-1.03H3v-4h.08A1.7 1.7 0 004.64 9a1.7 1.7 0 00-.34-1.87l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 009 4.64 1.7 1.7 0 0010.03 3H14v.08A1.7 1.7 0 0015 4.64a1.7 1.7 0 001.87-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0019.36 9c.18.48.6.86 1.56 1.03H21v4h-.08a1.7 1.7 0 00-1.52 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>Settings</a>
+    </nav>
+    <div class="rail-bottom"><span class="rail-dot"></span><a class="rail-avatar" href="settings.html">AM</a></div>
+  </aside>
+
+  <div class="main">
+    <header class="app-bar">
+      <button class="icon-btn menu-btn" aria-label="Navigation"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <div class="app-bar-title"><b>Alerts</b><span>All monitored patients</span></div>
+      <div class="top-search">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input id="alertSearch" placeholder="Search alerts" aria-label="Search alerts">
+      </div>
+      <div class="bar-right">
+        <div class="demo" role="group" aria-label="Demo scenario">
+          <span class="demo-label">Demo</span>
+          <button data-mode="normal">Normal</button>
+          <button data-mode="warning">Warning</button>
+          <button data-mode="critical">Critical</button>
+        </div>
+        <span class="clock" id="clock">--:--</span>
+        <button class="icon-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 1112 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 18a2 2 0 004 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="badge"></span></button>
+        <a class="app-avatar" href="settings.html">AM</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Alarm centre</div>
+          <h1>Alerts</h1>
+          <p id="alertSubtitle">Alarm events across all monitored patients</p>
+        </div>
+        <div class="head-actions">
+          <a class="btn ghost" href="settings.html">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1.03 1.56V21h-4v-.08A1.7 1.7 0 009 19.36a1.7 1.7 0 00-1.87.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 004.64 15a1.7 1.7 0 00-1.56-1.03H3v-4h.08A1.7 1.7 0 004.64 9a1.7 1.7 0 00-.34-1.87l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 009 4.64 1.7 1.7 0 0010.03 3H14v.08A1.7 1.7 0 0015 4.64a1.7 1.7 0 001.87-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0019.36 9c.18.48.6.86 1.56 1.03H21v4h-.08a1.7 1.7 0 00-1.52 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+            Alarm settings
+          </a>
+          <button class="btn primary" id="ackAll">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Acknowledge all
+          </button>
+        </div>
+      </div>
+
+      <section class="stat-grid">
+        <article class="stat-card critical" id="statCritical">
+          <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v4.5m0 2.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="stat-label">Active critical</span></div>
+          <div class="stat-value" id="criticalCount">0</div>
+          <div class="stat-note">Needs immediate attention</div>
+        </article>
+        <article class="stat-card warning">
+          <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01M10.3 3.7L2.5 18a2 2 0 001.8 3h15.4a2 2 0 001.8-3L13.7 3.7a2 2 0 00-3.4 0z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="stat-label">Active warnings</span></div>
+          <div class="stat-value" id="warningCount">0</div>
+          <div class="stat-note">Monitor closely</div>
+        </article>
+        <article class="stat-card info">
+          <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="stat-label">Acknowledged</span></div>
+          <div class="stat-value" id="ackCount">0</div>
+          <div class="stat-note">Seen by the care team</div>
+        </article>
+        <article class="stat-card good">
+          <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="stat-label">Resolved today</span></div>
+          <div class="stat-value" id="resolvedCount">0</div>
+          <div class="stat-note">Back within normal limits</div>
+        </article>
+      </section>
+
+      <div class="alerts-layout">
+        <section class="card">
+          <div class="card-head">
+            <div><div class="card-title">Alert queue</div><div class="card-sub">Newest first · acknowledge after review</div></div>
+            <span class="card-sub" id="queueCount" style="margin-left:auto">0 alerts</span>
+          </div>
+          <div class="filters" role="group" aria-label="Filter alerts">
+            <button class="chip chip-button active" data-filter="all">All</button>
+            <button class="chip chip-button" data-filter="active">Active</button>
+            <button class="chip chip-button" data-filter="critical">Critical</button>
+            <button class="chip chip-button" data-filter="warning">Warning</button>
+            <button class="chip chip-button" data-filter="acknowledged">Acknowledged</button>
+            <span class="right">Auto-refreshes every second</span>
+          </div>
+          <div class="alert-list" id="alertList"></div>
+        </section>
+
+        <aside class="side-stack">
+          <section class="card">
+            <div class="card-head"><div><div class="card-title">Alarm policy</div><div class="card-sub">Current patient limits</div></div></div>
+            <div class="policy-list">
+              <div class="policy-row"><i></i><span>Heart rate</span><b>60–100 bpm</b></div>
+              <div class="policy-row"><i></i><span>Blood oxygen</span><b>95–100 %</b></div>
+              <div class="policy-row"><i></i><span>Temperature</span><b>97–99 °F</b></div>
+              <div class="policy-row"><i></i><span>Debounce</span><b>3 seconds</b></div>
+              <div class="policy-row"><i></i><span>Escalation</span><b>30 seconds</b></div>
+            </div>
+            <div class="policy-note">Sustained readings outside the band raise an alarm. Unacknowledged critical alerts are escalated to the on-call clinician.</div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><div><div class="card-title">On-call team</div><div class="card-sub">Current shift · until 7:00 PM</div></div></div>
+            <div class="team-list">
+              <div class="team-row"><span class="team-avatar a">AM</span><span class="team-copy"><b>Dr. Aarya Mehta</b><span>Attending · ICU</span></span><span class="on"></span></div>
+              <div class="team-row"><span class="team-avatar b">ER</span><span class="team-copy"><b>Elena Rivera</b><span>Charge nurse · Ward 3</span></span><span class="on"></span></div>
+              <div class="team-row"><span class="team-avatar b" style="background:var(--amber-container);color:var(--amber)">SK</span><span class="team-copy"><b>Samir Khan</b><span>Respiratory therapy</span></span><span class="on"></span></div>
+            </div>
+            <div class="shift-note">Critical alerts page the on-call clinician after 30 seconds without acknowledgement.</div>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="foot"><span><b>PulseCare</b> · alarm centre</span><span>Demo alerts · fictional patient data</span></footer>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="sim.js"></script>
+<script src="active-patient.js"></script>
+<script>
+(function () {
+  const $ = (sel) => document.querySelector(sel);
+  const baseAlerts = [];
+  let filter = 'all';
+  let search = '';
+  let latest = null;
+  let liveLevel = null;
+  let liveAck = false;
+  let toastTimer = null;
+
+  function toast(text) {
+    const el = $('#toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function allAlerts(s) {
+    const list = baseAlerts.map((a) => ({ ...a }));
+    if (!s.idle && s.overall.level !== 'normal') {
+      const abnormal = ['hr', 'spo2', 'temp'].filter((k) => s.status[k].level !== 'normal');
+      const parts = [];
+      if (abnormal.includes('hr')) parts.push('HR ' + Math.round(s.values.hr) + ' bpm');
+      if (abnormal.includes('spo2')) parts.push('SpO₂ ' + Math.round(s.values.spo2) + '%');
+      if (abnormal.includes('temp')) parts.push('Temp ' + s.values.temp.toFixed(1) + '°F');
+      list.unshift({
+        id: 'live',
+        severity: s.overall.level,
+        title: s.overall.level === 'critical' ? 'Critical vitals — immediate review' : 'Vitals outside normal range',
+        detail: parts.join(' · ') + ' · target ranges exceeded',
+        patient: s.patient ? s.patient.name : 'Unassigned',
+        room: s.patient ? (s.patient.room || 'Unassigned') : 'Unassigned',
+        time: VitalsSim.formatTime(s.now),
+        status: liveAck ? 'acknowledged' : 'active',
+        live: true
+      });
+    }
+    return list;
+  }
+
+  function filtered(list) {
+    let items = list;
+    if (filter === 'active') items = items.filter((a) => a.status === 'active');
+    else if (filter === 'critical') items = items.filter((a) => a.severity === 'critical');
+    else if (filter === 'warning') items = items.filter((a) => a.severity === 'warning');
+    else if (filter === 'acknowledged') items = items.filter((a) => a.status === 'acknowledged');
+    if (search) {
+      items = items.filter((a) => (a.title + ' ' + a.detail + ' ' + a.patient + ' ' + a.room).toLowerCase().indexOf(search) !== -1);
+    }
+    return items;
+  }
+
+  function statusLabel(status) {
+    return status === 'active' ? 'Active' : status === 'acknowledged' ? 'Acknowledged' : 'Resolved';
+  }
+
+  function renderList(list) {
+    const items = filtered(list);
+    $('#queueCount').textContent = list.length + ' alert' + (list.length === 1 ? '' : 's');
+    if (!items.length) {
+      $('#alertList').innerHTML = '<div class="alert-empty">' + (list.length ? 'No alerts match this filter.' : 'No alerts yet. Vitals alarms will appear here once a patient is monitored.') + '</div>';
+      return;
+    }
+    $('#alertList').innerHTML = items.map((a) => (
+      '<article class="alert-row ' + a.severity + '">' +
+        '<span class="sev-icon">' + (a.severity === 'critical' || a.severity === 'warning' ? '!' : 'i') + '</span>' +
+        '<div class="alert-main">' +
+          '<div class="alert-title">' + a.title + (a.live ? ' <span class="live-tag">Live</span>' : '') + '</div>' +
+          '<div class="alert-detail">' + a.detail + '</div>' +
+          '<div class="alert-meta"><span class="patient"><i></i>' + a.patient + ' · ' + a.room + '</span><span>' + (a.live ? 'Just now · ' + a.time : a.time) + '</span></div>' +
+        '</div>' +
+        '<div class="alert-actions">' +
+          '<span class="status-pill ' + a.status + '"><i></i>' + statusLabel(a.status) + '</span>' +
+          (a.status === 'active' ? '<button class="ack-btn" data-ack="' + a.id + '">Acknowledge</button>' : '') +
+        '</div>' +
+      '</article>'
+    )).join('');
+  }
+
+  function render(s) {
+    latest = s;
+    $('#clock').textContent = VitalsSim.formatTime(s.now).replace(/\s?[AP]M$/i, '');
+    if (liveLevel !== s.overall.level) {
+      liveLevel = s.overall.level;
+      liveAck = false;
+    }
+    if (s.overall.level === 'normal') {
+      // keep the alert lists while the demo returns to normal
+    }
+    const list = allAlerts(s);
+    const active = list.filter((a) => a.status === 'active');
+    $('#criticalCount').textContent = active.filter((a) => a.severity === 'critical').length;
+    $('#warningCount').textContent = active.filter((a) => a.severity === 'warning').length;
+    $('#ackCount').textContent = list.filter((a) => a.status === 'acknowledged').length;
+    $('#resolvedCount').textContent = list.filter((a) => a.status === 'resolved').length;
+    $('#alertSubtitle').textContent = active.length
+      ? active.length + ' active alert' + (active.length === 1 ? '' : 's') + ' across monitored patients'
+      : 'Alarm events across all monitored patients';
+    renderList(list);
+    // preserve a click on the acknowledge button across the 1-second refresh
+    document.querySelectorAll('[data-ack]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.ack === 'live') liveAck = true;
+        else {
+          const item = baseAlerts.find((a) => a.id === btn.dataset.ack);
+          if (item) item.status = 'acknowledged';
+        }
+        if (latest) render(latest);
+        toast('Alert acknowledged');
+      });
+    });
+  }
+
+  document.querySelectorAll('[data-filter]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      filter = chip.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach((c) => c.classList.toggle('active', c === chip));
+      if (latest) render(latest);
+    });
+  });
+  $('#alertSearch').addEventListener('input', (e) => {
+    search = e.target.value.trim().toLowerCase();
+    if (latest) render(latest);
+  });
+
+  $('#ackAll').addEventListener('click', () => {
+    baseAlerts.forEach((a) => { if (a.status === 'active') a.status = 'acknowledged'; });
+    liveAck = true;
+    if (latest) render(latest);
+    toast('All active alerts acknowledged');
+  });
+
+  VitalsSim.subscribe(render);
+})();
+</script>
+</body>
+</html>

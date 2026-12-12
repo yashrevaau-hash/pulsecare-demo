@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitals · PulseCare</title>
+<link rel="stylesheet" href="m3-app.css">
+<style>
+  .vitals-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+  .v-card {
+    --accent: #6750a4; --glow: #eaddff;
+    background: var(--surface); border: 1px solid var(--surface-3); border-radius: 16px;
+    padding: 15px 16px 11px; min-height: 205px; transition: border-color .25s, box-shadow .25s;
+  }
+  .v-card.cyan { --accent: #006a74; --glow: #c7f0f4; }
+  .v-card.orange { --accent: #8b5000; --glow: #ffe0c2; }
+  .v-card.warning { border-color: #e8cf94; }
+  .v-card.critical { border-color: #e8b4af; box-shadow: 0 0 0 1px rgba(179,38,30,.05); }
+  .v-head { display: flex; align-items: center; gap: 8px; }
+  .v-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--glow); color: var(--accent); flex: none; }
+  .v-icon svg { width: 15px; height: 15px; }
+  .v-label { font-size: 10px; font-weight: 650; color: var(--muted); }
+  .v-state { margin-left: auto; font-size: 7.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--green); }
+  .v-state.warning { color: var(--amber); }
+  .v-state.critical { color: var(--red); }
+  .v-value { display: flex; align-items: baseline; gap: 5px; margin-top: 8px; }
+  .v-value b { font-size: 45px; line-height: 1; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .v-card.warning .v-value b { color: var(--amber); }
+  .v-card.critical .v-value b { color: var(--red); }
+  .v-value span { font-size: 9px; color: var(--faint); }
+  .v-spark { display: block; width: 100%; height: 40px; margin-top: 2px; }
+  .v-range { margin-top: 5px; }
+  .range-track { height: 4px; background: #f0ecf5; border-radius: 3px; position: relative; }
+  .range-zone { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: #e3d9f7; }
+  .range-pin { position: absolute; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.18); transform: translateX(-5px); transition: left .4s; }
+  .v-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--surface-3); margin-top: 7px; padding-top: 6px; font-size: 7.5px; color: var(--faint); }
+  .v-foot b { color: var(--muted); font-weight: 550; }
+
+  .chart-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(285px, .78fr); gap: 14px; margin-top: 14px; align-items: stretch; }
+  .chart-card { display: flex; flex-direction: column; }
+  .chart-tabs { display: inline-flex; border: 1px solid var(--outline); border-radius: 18px; overflow: hidden; flex: none; }
+  .chart-tabs button { border: 0; border-left: 1px solid var(--outline-variant); background: transparent; font-family: inherit; font-size: 8.5px; font-weight: 550; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+  .chart-tabs button:first-child { border-left: 0; }
+  .chart-tabs button.active { background: var(--secondary-container); color: var(--on-primary-container); font-weight: 700; }
+  .chart-wrap { padding: 6px 9px 0 2px; }
+  #vitalsChart { display: block; width: 100%; height: 252px; }
+  .chart-stats { display: flex; border-top: 1px solid var(--surface-3); margin-top: 2px; }
+  .chart-stats div { flex: 1; padding: 9px 16px 11px; border-left: 1px solid var(--surface-3); }
+  .chart-stats div:first-child { border-left: 0; padding-left: 18px; }
+  .chart-stats span { display: block; font-size: 7px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+  .chart-stats b { font-size: 11px; color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .chart-stats b small { font-size: 7.5px; color: var(--faint); font-weight: 400; margin-left: 2px; }
+
+  .side-stack { display: flex; flex-direction: column; gap: 14px; }
+  .thresholds { padding-bottom: 10px; }
+  .th-list { padding: 8px 18px 0; }
+  .th-row { display: flex; align-items: center; gap: 7px; padding: 8px 0; border-bottom: 1px solid var(--surface-3); font-size: 9px; color: var(--muted); }
+  .th-row:last-child { border: 0; }
+  .th-row i { width: 5px; height: 5px; border-radius: 50%; background: var(--green); flex: none; }
+  .th-row i.warning { background: var(--amber); }
+  .th-row i.critical { background: var(--red); }
+  .th-row .range { margin-left: auto; font-size: 8px; color: var(--muted); border: 1px solid var(--outline-variant); padding: 3px 6px; border-radius: 5px; font-variant-numeric: tabular-nums; }
+  .th-note { padding: 8px 18px 0; font-size: 7.8px; line-height: 1.5; color: var(--faint); }
+  .sensor-card { padding-bottom: 12px; }
+  .sensor-value { display: flex; align-items: center; gap: 9px; padding: 10px 18px 4px; }
+  .sensor-value .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(20,108,67,.1); }
+  .sensor-value b { font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+  .sensor-value > span { font-size: 8px; color: var(--faint); }
+  .sensor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 18px 0; }
+  .sensor-item { background: var(--surface-2); border-radius: 8px; padding: 7px 8px; }
+  .sensor-item span { display: block; font-size: 6.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); margin-bottom: 2px; }
+  .sensor-item b { font-size: 9px; color: var(--muted); font-weight: 650; }
+
+  .bottom-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(285px, .78fr); gap: 14px; margin-top: 14px; }
+  .tbl-pill { display: inline-flex; align-items: center; gap: 4px; height: 19px; padding: 0 6px; border-radius: 9px; background: var(--green-container); color: var(--green); font-size: 7px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+  .tbl-pill i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+  .tbl-pill.warning { background: var(--amber-container); color: var(--amber); }
+  .tbl-pill.critical { background: var(--red-container); color: var(--red); }
+  .ev-list { list-style: none; margin: 2px 0 0; padding: 0 18px 8px; }
+  .event-row { display: grid; grid-template-columns: 50px 7px 1fr; gap: 7px; padding: 7px 0; border-bottom: 1px solid var(--surface-3); font-size: 8.5px; line-height: 1.4; color: var(--muted); }
+  .event-row:last-child { border: 0; }
+  .event-row time { font-size: 7.5px; color: var(--faint); font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .event-row .dot { width: 5px; height: 5px; border-radius: 50%; background: #c3ccdb; margin-top: 4px; }
+  .event-row.warning .dot { background: var(--amber); }
+  .event-row.critical .dot { background: var(--red); }
+  .event-row.success .dot { background: var(--green); }
+  .event-row.warning { color: #8a6418; }
+  .event-row.critical { color: #a43a32; }
+  .event-row.success { color: #3b7d59; }
+
+  @media (max-width: 1080px) {
+    .chart-layout, .bottom-layout { grid-template-columns: 1fr; }
+    .side-stack { display: grid; grid-template-columns: 1fr 1fr; }
+    .vitals-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .vitals-grid { grid-template-columns: 1fr; }
+    .side-stack { grid-template-columns: 1fr; }
+    .chart-tabs button { padding: 6px 7px; }
+    .chart-stats div { padding: 8px 10px; }
+    .chart-stats div:first-child { padding-left: 12px; }
+  }
+</style>
+<link rel="stylesheet" href="readability.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a class="rail-logo" href="07-material-3.html" aria-label="PulseCare home">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+    </a>
+    <nav class="rail-nav">
+      <a class="rail-item" href="07-material-3.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1v-9.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+        Overview
+      </a>
+      <a class="rail-item active" href="vitals.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 19V9m5 10V5m5 14v-7m5 7V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        Vitals
+      </a>
+      <a class="rail-item" href="alerts.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v4.5m0 2.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        Alerts
+      </a>
+      <a class="rail-item" href="patients.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20a7 7 0 0114 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        Patients
+      </a>
+      <a class="rail-item" href="reports.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        Reports
+      </a>
+      <a class="rail-item" href="settings.html">
+        <span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1.03 1.56V21h-4v-.08A1.7 1.7 0 009 19.36a1.7 1.7 0 00-1.87.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 004.64 15a1.7 1.7 0 00-1.56-1.03H3v-4h.08A1.7 1.7 0 004.64 9a1.7 1.7 0 00-.34-1.87l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 009 4.64 1.7 1.7 0 0010.03 3H14v.08A1.7 1.7 0 0015 4.64a1.7 1.7 0 001.87-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0019.36 9c.18.48.6.86 1.56 1.03H21v4h-.08a1.7 1.7 0 00-1.52 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
+        Settings
+      </a>
+    </nav>
+    <div class="rail-bottom">
+      <span class="rail-dot"></span>
+      <a class="rail-avatar" href="settings.html" aria-label="Profile">AM</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="app-bar">
+      <button class="icon-btn menu-btn" aria-label="Navigation">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="app-bar-title"><b>Vitals</b><span id="vitalsPatientLabel">No patient selected</span></div>
+      <div class="bar-right">
+        <div class="demo" role="group" aria-label="Demo scenario">
+          <span class="demo-label">Demo</span>
+          <button data-mode="normal">Normal</button>
+          <button data-mode="warning">Warning</button>
+          <button data-mode="critical">Critical</button>
+        </div>
+        <span class="clock" id="clock">--:--</span>
+        <button class="icon-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 1112 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 18a2 2 0 004 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span class="badge"></span>
+        </button>
+        <a class="app-avatar" href="settings.html" aria-label="Profile">AM</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Continuous monitoring</div>
+          <h1>Vitals</h1>
+          <p>No active patient · register to start live monitoring</p>
+        </div>
+        <div class="head-actions">
+          <span class="status-chip" id="overallChip"><i></i>Stable</span>
+          <button class="btn ghost" id="exportBtn">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5v12m0 0l-4-4m4 4l4-4M4.5 18.5v1a1 1 0 001 1h13a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="m3-alert" id="alertBanner" hidden>
+        <span class="ic">!</span>
+        <span><b id="alertTitle">Reading outside normal band.</b> <span id="alertNote">Review the readings below.</span></span>
+      </div>
+
+      <section class="vitals-grid">
+        <article class="v-card" data-vital="hr">
+          <div class="v-head">
+            <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20.8 5.7a5.2 5.2 0 00-7.4 0L12 7.1l-1.4-1.4a5.2 5.2 0 10-7.4 7.4L12 21.6l8.8-8.5a5.2 5.2 0 000-7.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+            <span class="v-label">Heart rate</span>
+            <span class="v-state" id="hrState">Normal</span>
+          </div>
+          <div class="v-value"><b id="hrVal">--</b><span>bpm</span></div>
+          <canvas class="v-spark" id="hrSpark"></canvas>
+          <div class="v-range">
+            <div class="range-track"><span class="range-zone" style="left:16.6%;width:33.4%"></span><span class="range-pin" id="hrPin" style="left:30%"></span></div>
+          </div>
+          <div class="v-foot"><span>Target <b>60–100 bpm</b></span><span id="hrDelta">steady</span></div>
+        </article>
+
+        <article class="v-card cyan" data-vital="spo2">
+          <div class="v-head">
+            <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6.6 6 11a6 6 0 11-12 0c0-4.4 6-11 6-11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15.5a3.2 3.2 0 003 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+            <span class="v-label">Blood oxygen</span>
+            <span class="v-state" id="spo2State">Normal</span>
+          </div>
+          <div class="v-value"><b id="spo2Val">--</b><span>% SpO₂</span></div>
+          <canvas class="v-spark" id="spo2Spark"></canvas>
+          <div class="v-range">
+            <div class="range-track"><span class="range-zone" style="left:68.8%;width:31.2%"></span><span class="range-pin" id="spo2Pin" style="left:88%"></span></div>
+          </div>
+          <div class="v-foot"><span>Target <b>95–100 %</b></span><span id="spo2Delta">steady</span></div>
+        </article>
+
+        <article class="v-card orange" data-vital="temp">
+          <div class="v-head">
+            <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <span class="v-label">Temperature</span>
+            <span class="v-state" id="tempState">Normal</span>
+          </div>
+          <div class="v-value"><b id="tempVal">--</b><span>°F</span></div>
+          <canvas class="v-spark" id="tempSpark"></canvas>
+          <div class="v-range">
+            <div class="range-track"><span class="range-zone" style="left:25%;width:16.6%"></span><span class="range-pin" id="tempPin" style="left:38%"></span></div>
+          </div>
+          <div class="v-foot"><span>Target <b>97–99 °F</b></span><span id="tempDelta">steady</span></div>
+        </article>
+      </section>
+
+      <div class="chart-layout">
+        <section class="card chart-card">
+          <div class="card-head">
+            <div><div class="card-title" id="chartTitle">Heart rate trend</div><div class="card-sub">Last 48 seconds · sampled every second</div></div>
+            <div class="chart-tabs" role="group" aria-label="Chart metric">
+              <button class="active" data-chart="hr">HR</button>
+              <button data-chart="spo2">SpO₂</button>
+              <button data-chart="temp">Temp</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="vitalsChart"></canvas></div>
+          <div class="chart-stats">
+            <div><span>Average</span><b id="statAvg">--<small></small></b></div>
+            <div><span>Minimum</span><b id="statMin">--<small></small></b></div>
+            <div><span>Maximum</span><b id="statMax">--<small></small></b></div>
+            <div><span>Target range</span><b id="statTarget">--<small></small></b></div>
+          </div>
+        </section>
+
+        <aside class="side-stack">
+          <section class="card thresholds">
+            <div class="card-head"><div><div class="card-title">Alarm limits</div><div class="card-sub">Normal range</div></div></div>
+            <div class="th-list">
+              <div class="th-row"><i id="th-dot-hr"></i><span>Heart rate</span><span class="range">60–100 bpm</span></div>
+              <div class="th-row"><i id="th-dot-spo2"></i><span>Blood oxygen</span><span class="range">95–100 %</span></div>
+              <div class="th-row"><i id="th-dot-temp"></i><span>Temperature</span><span class="range">97–99 °F</span></div>
+            </div>
+            <div class="th-note">Alarms require 3 seconds of sustained out-of-range readings to avoid false alarms.</div>
+          </section>
+
+          <section class="card sensor-card">
+            <div class="card-head"><div><div class="card-title">Sensor hub</div><div class="card-sub">ESP32-A7 · Ward 3</div></div><span class="status-chip"><i></i>Online</span></div>
+            <div class="sensor-value"><span class="pulse"></span><b><span id="battery">94</span>%</b><span>battery</span></div>
+            <div class="sensor-grid">
+              <div class="sensor-item"><span>Signal</span><b>4 / 5</b></div>
+              <div class="sensor-item"><span>Sampling</span><b>1 Hz</b></div>
+              <div class="sensor-item"><span>Last sync</span><b id="lastSync">now</b></div>
+              <div class="sensor-item"><span>Contact</span><b>Good</b></div>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <div class="bottom-layout">
+        <section class="card">
+          <div class="card-head">
+            <div><div class="card-title">Latest readings</div><div class="card-sub">Most recent sensor values</div></div>
+            <button class="link-btn" id="tableExport" style="margin-left:auto">Download</button>
+          </div>
+          <div class="table-scroll" style="margin-top:8px">
+            <table class="data-table" style="min-width:520px">
+              <thead><tr><th>Time</th><th>Heart rate</th><th>SpO₂</th><th>Temp</th><th>Status</th></tr></thead>
+              <tbody id="readingsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="card">
+          <div class="card-head"><div class="card-title">Event log</div><span class="card-sub" style="margin-left:auto">Live</span></div>
+          <ul class="ev-list" id="eventList"></ul>
+        </aside>
+      </div>
+
+      <footer class="foot">
+        <span><b>PulseCare</b> · live vitals</span>
+        <span>Demo data · fictional patient · not for clinical use</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="sim.js"></script>
+<script src="active-patient.js"></script>
+<script>
+(function () {
+  const $ = (sel) => document.querySelector(sel);
+  const colors = { normal: '#146c43', warning: '#a16b00', critical: '#b3261e' };
+  const metricColors = { hr: '#6750a4', spo2: '#006a74', temp: '#8b5000' };
+  const ranges = { hr: [40, 160], spo2: [84, 100], temp: [94, 106] };
+  const meta = {
+    hr: { title: 'Heart rate trend', unit: 'bpm', min: 40, max: 160, band: [60, 100], color: '#6750a4' },
+    spo2: { title: 'Blood oxygen trend', unit: '%', min: 84, max: 100, band: [95, 100], color: '#006a74' },
+    temp: { title: 'Temperature trend', unit: '°F', min: 94, max: 106, band: [97, 99], color: '#8b5000' }
+  };
+  let chartKey = 'hr';
+  let latest = null;
+  let toastTimer = null;
+
+  function toast(text) {
+    const el = $('#toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function fit(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawSpark(canvas, data, color) {
+    const { ctx, w, h } = fit(canvas);
+    const pad = 2;
+    const min = Math.min.apply(null, data);
+    const max = Math.max.apply(null, data);
+    const span = Math.max(max - min, .8);
+    const pts = data.map((v, i) => [pad + (i / (data.length - 1)) * (w - pad * 2), h - pad - ((v - min) / span) * (h - pad * 2)]);
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, color + '22');
+    grad.addColorStop(1, color + '00');
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], h);
+    pts.forEach((p) => ctx.lineTo(p[0], p[1]));
+    ctx.lineTo(pts[pts.length - 1][0], h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.7;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  function drawChart(s) {
+    const m = meta[chartKey];
+    const canvas = $('#vitalsChart');
+    const { ctx, w, h } = fit(canvas);
+    if (s.idle) {
+      ctx.fillStyle = '#918b9c';
+      ctx.font = '11px Roboto, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.idleReason === 'no-sensor' ? 'No sensor — connect a sensor to start monitoring' : 'No data — register a patient to start monitoring', w / 2, h / 2);
+      return;
+    }
+    const data = s.history[chartKey];
+    const padL = 32, padR = 12, padT = 12, padB = 19;
+    const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+    const X = (i) => x0 + (i / (data.length - 1)) * (x1 - x0);
+    const Y = (v) => y0 + (1 - (v - m.min) / (m.max - m.min)) * (y1 - y0);
+    const st = s.status[chartKey];
+    const lineColor = st.level === 'critical' ? '#b3261e' : st.level === 'warning' ? '#a16b00' : m.color;
+
+    ctx.font = '10px Roboto, "Segoe UI", sans-serif';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 3; i++) {
+      const val = m.min + ((m.max - m.min) / 3) * i;
+      ctx.fillStyle = '#918b9c';
+      ctx.fillText(String(Math.round(val)), x0 - 7, Y(val) + 3);
+      ctx.strokeStyle = 'rgba(121,116,126,.12)';
+      ctx.beginPath(); ctx.moveTo(x0, Y(val)); ctx.lineTo(x1, Y(val)); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(103,80,164,.045)';
+    ctx.fillRect(x0, Y(m.band[1]), x1 - x0, Y(m.band[0]) - Y(m.band[1]));
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(103,80,164,.2)';
+    m.band.forEach((v) => { ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke(); });
+    ctx.setLineDash([]);
+
+    const pts = data.map((v, i) => [X(i), Y(v)]);
+    const grad = ctx.createLinearGradient(0, y0, 0, y1);
+    grad.addColorStop(0, lineColor + '22');
+    grad.addColorStop(1, lineColor + '00');
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], y1);
+    pts.forEach((p) => ctx.lineTo(p[0], p[1]));
+    ctx.lineTo(pts[pts.length - 1][0], y1);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    const last = pts[pts.length - 1];
+    ctx.beginPath(); ctx.arc(last[0], last[1], 5, 0, Math.PI * 2); ctx.fillStyle = lineColor + '22'; ctx.fill();
+    ctx.beginPath(); ctx.arc(last[0], last[1], 2.5, 0, Math.PI * 2); ctx.fillStyle = lineColor; ctx.fill();
+
+    ctx.fillStyle = '#918b9c';
+    ctx.textAlign = 'left';
+    ctx.fillText('48s ago', x0, h - 4);
+    ctx.textAlign = 'right';
+    ctx.fillText('now', x1, h - 4);
+  }
+
+  function updateStats(s) {
+    const m = meta[chartKey];
+    const data = s.history[chartKey];
+    const fmt = (v) => chartKey === 'temp' ? v.toFixed(1) : Math.round(v);
+    const unit = '<small>' + m.unit + '</small>';
+    $('#statAvg').innerHTML = fmt(data.reduce((a, b) => a + b, 0) / data.length) + unit;
+    $('#statMin').innerHTML = fmt(Math.min.apply(null, data)) + unit;
+    $('#statMax').innerHTML = fmt(Math.max.apply(null, data)) + unit;
+    $('#statTarget').innerHTML = m.band[0] + '–' + m.band[1] + ' ' + unit;
+    $('#chartTitle').textContent = m.title;
+  }
+
+  function deltaText(key, data) {
+    const diff = data[data.length - 1] - data[Math.max(0, data.length - 11)];
+    const threshold = key === 'temp' ? .15 : key === 'spo2' ? .6 : 1.4;
+    if (Math.abs(diff) < threshold) return 'steady';
+    return (diff > 0 ? '↑ ' : '↓ ') + (key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff))) + ' / 10s';
+  }
+
+  function updateVital(key, s) {
+    const st = s.status[key];
+    const card = document.querySelector('[data-vital="' + key + '"]');
+    card.classList.toggle('warning', st.level === 'warning');
+    card.classList.toggle('critical', st.level === 'critical');
+    $('#' + key + 'Val').textContent = key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key]);
+    const state = $('#' + key + 'State');
+    state.textContent = s.idle ? (s.idleReason === 'no-sensor' ? 'No sensor' : 'No data') : st.label;
+    state.className = 'v-state' + (st.level === 'normal' || st.level === 'idle' ? '' : ' ' + st.level);
+    $('#' + key + 'Delta').textContent = s.idle ? '—' : deltaText(key, s.history[key]);
+    drawSpark($('#' + key + 'Spark'), s.history[key], s.idle ? '#cac4d0' : st.level === 'normal' ? metricColors[key] : colors[st.level]);
+    const pct = Math.max(0, Math.min(100, ((s.values[key] - ranges[key][0]) / (ranges[key][1] - ranges[key][0])) * 100));
+    $('#' + key + 'Pin').style.left = pct + '%';
+    $('#th-dot-' + key).className = st.level === 'normal' || st.level === 'idle' ? '' : st.level;
+  }
+
+  function rowLevel(hr, spo2, temp) {
+    const rank = { normal: 0, warning: 1, critical: 2 };
+    let level = 'normal';
+    [VitalsSim.statusFor('hr', hr), VitalsSim.statusFor('spo2', spo2), VitalsSim.statusFor('temp', temp)].forEach((st) => {
+      if (rank[st.level] > rank[level]) level = st.level;
+    });
+    return level;
+  }
+
+  function updateTable(s) {
+    if (s.idle) {
+      $('#readingsBody').innerHTML = '<tr><td colspan="5"><div class="empty-state">' + (s.idleReason === 'no-sensor' ? 'No sensor connected. Introduce a sensor to start monitoring.' : 'No patient data yet. Register a patient to start monitoring.') + '</div></td></tr>';
+      return;
+    }
+    const n = s.history.hr.length;
+    const offsets = [1, 7, 13, 19, 25, 31, 37];
+    $('#readingsBody').innerHTML = offsets.map((off, i) => {
+      const idx = Math.max(0, n - 1 - off);
+      const hr = s.history.hr[idx], spo2 = s.history.spo2[idx], temp = s.history.temp[idx];
+      const level = rowLevel(hr, spo2, temp);
+      const when = new Date(Date.now() - i * 8000);
+      const label = level === 'normal' ? 'Stable' : level === 'warning' ? 'Warning' : 'Critical';
+      return '<tr>' +
+        '<td style="font-size:8.5px;color:#918b9c">' + VitalsSim.formatTime(when) + '</td>' +
+        '<td class="num"><b>' + Math.round(hr) + '</b><small>bpm</small></td>' +
+        '<td class="num"><b>' + Math.round(spo2) + '</b><small>%</small></td>' +
+        '<td class="num"><b>' + temp.toFixed(1) + '</b><small>°F</small></td>' +
+        '<td><span class="tbl-pill ' + (level === 'normal' ? '' : level) + '"><i></i>' + label + '</span></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function updateEvents(s) {
+    if (!s.events.length) {
+      $('#eventList').innerHTML = '<li class="event-row"><span style="color:#918b9c">No activity yet. Register a patient to start.</span></li>';
+      return;
+    }
+    $('#eventList').innerHTML = s.events.slice(0, 5).map((e) => (
+      '<li class="event-row ' + e.kind + '"><time>' + VitalsSim.formatTime(e.at).replace(/\s?[AP]M$/i, '') + '</time><span class="dot"></span><span>' + e.text + '</span></li>'
+    )).join('');
+  }
+
+  function updateBanner(s) {
+    const chip = $('#overallChip');
+    if (s.idle) {
+      chip.className = 'status-chip idle';
+      chip.innerHTML = '<i></i>' + (s.idleReason === 'no-sensor' ? 'No sensor' : 'No patient');
+      $('#alertBanner').hidden = true;
+      return;
+    }
+    chip.className = 'status-chip' + (s.overall.level === 'normal' ? '' : ' ' + s.overall.level);
+    chip.innerHTML = '<i></i>' + s.overall.label;
+    const banner = $('#alertBanner');
+    if (s.overall.level === 'normal') { banner.hidden = true; return; }
+    banner.hidden = false;
+    banner.className = 'm3-alert' + (s.overall.level === 'critical' ? ' critical' : '');
+    $('#alertTitle').textContent = s.overall.level === 'critical' ? 'Critical reading — check patient now.' : 'Reading outside normal band.';
+    $('#alertNote').textContent = (s.patient ? s.patient.name + ' · ' + (s.patient.room || 'Unassigned') + ' · ' : '') + s.overall.note;
+  }
+
+  function updatePatientHeader(patient) {
+    const appLabel = $('#vitalsPatientLabel');
+    const sub = $('#vitalsPatientSub') || document.querySelector('.page-head p');
+    if (!patient) {
+      if (appLabel) appLabel.textContent = 'No patient selected';
+      if (sub) sub.textContent = 'No active patient · register to start live monitoring';
+      return;
+    }
+    const label = patient.name + ' · ' + (patient.room || 'Unassigned');
+    if (appLabel) appLabel.textContent = label;
+    if (sub) sub.textContent = label + ' · live bedside sensor feed';
+  }
+
+  function render(s) {
+    latest = s;
+    $('#clock').textContent = VitalsSim.formatTime(s.now).replace(/\s?[AP]M$/i, '');
+    $('#battery').textContent = s.battery;
+    $('#lastSync').textContent = VitalsSim.formatTime(s.now);
+    updatePatientHeader(s.patient);
+    ['hr', 'spo2', 'temp'].forEach((key) => updateVital(key, s));
+    updateBanner(s);
+    updateTable(s);
+    updateEvents(s);
+    drawChart(s);
+    updateStats(s);
+  }
+
+  function exportCsv() {
+    if (!latest) return;
+    const rows = [['time', 'heart_rate_bpm', 'spo2_percent', 'temperature_f']];
+    latest.history.hr.forEach((hr, i) => {
+      const when = new Date(Date.now() - (latest.history.hr.length - 1 - i) * 1000);
+      rows.push([VitalsSim.formatTime(when), Math.round(hr), Math.round(latest.history.spo2[i]), latest.history.temp[i].toFixed(1)]);
+    });
+    const csv = rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'vitals.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    toast('Vitals CSV downloaded');
+  }
+
+  document.querySelectorAll('.chart-tabs button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      chartKey = btn.dataset.chart;
+      document.querySelectorAll('.chart-tabs button').forEach((b) => b.classList.toggle('active', b === btn));
+      if (latest) { drawChart(latest); updateStats(latest); }
+    });
+  });
+  $('#exportBtn').addEventListener('click', exportCsv);
+  $('#tableExport').addEventListener('click', exportCsv);
+  window.addEventListener('resize', () => { if (latest) drawChart(latest); });
+  VitalsSim.subscribe(render);
+})();
+</script>
+</body>
+</html>

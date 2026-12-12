@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · ICU Bedside Monitor</title>
+<style>
+  :root {
+    --bg: #030806;
+    --panel: #06100b;
+    --panel-2: #08150f;
+    --line: #143126;
+    --line-bright: #1c4632;
+    --text: #d9ffe9;
+    --muted: #5e8a72;
+    --green: #39ff88;
+    --cyan: #22d3ee;
+    --amber: #fbbf24;
+    --red: #ff5252;
+    --mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(1200px 700px at 50% -20%, rgba(21, 70, 43, .18), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { min-height: 100vh; padding: 16px 24px 18px; display: flex; flex-direction: column; }
+
+  .mon-header {
+    display: flex; align-items: center; gap: 22px; min-height: 48px;
+    border-bottom: 1px solid var(--line); padding-bottom: 12px;
+  }
+  .bed {
+    font-size: 18px; font-weight: 700; color: var(--green); letter-spacing: .1em;
+    text-shadow: 0 0 20px rgba(57,255,136,.35);
+  }
+  .patient-line { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .08em; color: #b1dcc6; }
+  .patient-line .sep { color: #2e5a43; }
+  .patient-line b { color: var(--text); font-weight: 600; }
+  .mon-head-right { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+  .tele { display: flex; align-items: center; gap: 6px; font-size: 8.5px; letter-spacing: .16em; color: #5f9e7d; }
+  .tele i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: blink 2s infinite; }
+  .clock { font-size: 14px; letter-spacing: .06em; color: #b9e5ce; font-variant-numeric: tabular-nums; }
+  .clock small { display: block; font-size: 7.5px; letter-spacing: .18em; color: #46745c; margin-top: 2px; }
+  .demo { display: flex; align-items: center; gap: 3px; }
+  .demo > span { font-size: 7.5px; letter-spacing: .16em; color: #436e57; margin-right: 4px; }
+  .demo button {
+    font-family: var(--mono); font-size: 8.5px; letter-spacing: .08em; font-weight: 600;
+    color: #5c8c72; background: transparent; border: 1px solid #1c3a2d;
+    border-radius: 3px; padding: 5px 8px; cursor: pointer; text-transform: uppercase;
+    transition: all .15s;
+  }
+  .demo button:hover { color: #a8f5c8; border-color: #2d6148; }
+  .demo button.active { color: #031108; background: var(--green); border-color: var(--green); box-shadow: 0 0 14px rgba(57,255,136,.25); }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .28; } }
+
+  .alarm {
+    margin-top: 10px; min-height: 38px; display: flex; align-items: center; gap: 12px;
+    border: 1px solid #194a32; border-radius: 5px; padding: 8px 14px;
+    background: linear-gradient(90deg, rgba(9,46,28,.7), rgba(6,19,13,.8));
+    color: #79e5a7; font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+    transition: all .25s;
+  }
+  .alarm .glyph {
+    width: 19px; height: 19px; display: grid; place-items: center; flex: none;
+    border: 1px solid currentColor; border-radius: 3px; font-size: 11px; font-weight: 700;
+  }
+  .alarm .msg { font-weight: 700; }
+  .alarm .detail { color: var(--muted); letter-spacing: .05em; text-transform: none; font-size: 9px; margin-left: 5px; }
+  .alarm .alarm-time { margin-left: auto; color: #4f7e66; letter-spacing: .07em; font-variant-numeric: tabular-nums; font-size: 8.5px; }
+  .alarm.warning {
+    border-color: rgba(251,191,36,.5); background: linear-gradient(90deg, rgba(75,51,5,.7), rgba(20,14,5,.85));
+    color: var(--amber); box-shadow: 0 0 22px rgba(251,191,36,.05);
+  }
+  .alarm.warning .detail { color: #a8894b; }
+  .alarm.critical {
+    border-color: rgba(255,82,82,.65); background: linear-gradient(90deg, rgba(92,17,17,.82), rgba(30,6,6,.9));
+    color: #ff9696; animation: alarmFlash 1.1s infinite;
+  }
+  .alarm.critical .detail { color: #cf8585; }
+  .alarm.critical .alarm-time { color: #b87878; }
+  @keyframes alarmFlash {
+    0%, 100% { box-shadow: inset 0 0 0 1px rgba(255,82,82,.08), 0 0 24px rgba(255,82,82,.04); }
+    50% { box-shadow: inset 0 0 26px rgba(255,82,82,.18), 0 0 32px rgba(255,82,82,.12); }
+  }
+
+  .monitor {
+    flex: 1; display: grid; gap: 10px; margin-top: 10px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(260px, .9fr);
+    grid-template-rows: minmax(235px, 1.15fr) minmax(190px, .85fr);
+    grid-template-areas:
+      "wave wave hr"
+      "spo2 temp events";
+  }
+  .panel {
+    position: relative; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 6px;
+    background: linear-gradient(160deg, #07120c, #050d09);
+  }
+  .panel::before, .panel::after {
+    content: ""; position: absolute; width: 10px; height: 10px; pointer-events: none;
+    border-color: #2a6044; border-style: solid; opacity: .6;
+  }
+  .panel::before { top: 6px; left: 6px; border-width: 1px 0 0 1px; }
+  .panel::after { bottom: 6px; right: 6px; border-width: 0 1px 1px 0; }
+
+  .wave { grid-area: wave; }
+  .wave-labels {
+    position: absolute; z-index: 2; top: 11px; left: 14px; right: 14px;
+    display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none;
+  }
+  .lead { font-size: 11px; letter-spacing: .14em; color: var(--green); font-weight: 700; }
+  .lead small { display: block; font-size: 7.5px; letter-spacing: .15em; color: #46765c; margin-top: 3px; font-weight: 400; }
+  .wave-meta { display: flex; align-items: center; gap: 14px; font-size: 8px; letter-spacing: .08em; color: #4b7d65; text-align: right; }
+  .wave-meta b { color: #a5d8bf; font-weight: 500; }
+  #ecg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .wave-foot {
+    position: absolute; left: 14px; right: 14px; bottom: 9px; z-index: 2;
+    display: flex; align-items: center; gap: 10px; pointer-events: none;
+    font-size: 8px; letter-spacing: .12em; color: #4f8468; text-transform: uppercase;
+  }
+  .wave-foot .rhythm { color: #9be8ba; }
+  .wave-foot .dot { width: 4px; height: 4px; background: currentColor; border-radius: 50%; }
+  .wave-foot .right { margin-left: auto; letter-spacing: .04em; color: #426b56; text-transform: none; }
+
+  .hr-tile { grid-area: hr; }
+  .tile { padding: 15px 18px 12px; display: flex; flex-direction: column; }
+  .tile-top { display: flex; align-items: center; gap: 8px; }
+  .tile-label { font-size: 10px; letter-spacing: .15em; font-weight: 700; color: var(--metric, var(--green)); text-transform: uppercase; }
+  .tile-top .bar { height: 1px; flex: 1; background: color-mix(in srgb, var(--metric, var(--green)) 18%, transparent); }
+  .tile-status {
+    font-size: 7.5px; letter-spacing: .1em; font-weight: 700; text-transform: uppercase;
+    color: var(--metric, var(--green)); border: 1px solid color-mix(in srgb, var(--metric, var(--green)) 40%, transparent);
+    border-radius: 3px; padding: 3px 5px; opacity: .85; white-space: nowrap;
+  }
+  .big-number {
+    display: flex; align-items: baseline; gap: 8px; margin-top: auto; margin-bottom: 2px;
+    color: var(--metric, var(--green));
+    text-shadow: 0 0 26px color-mix(in srgb, var(--metric, var(--green)) 28%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
+  .big-number .num { font-size: clamp(54px, 6.4vw, 88px); line-height: .9; font-weight: 600; letter-spacing: -.055em; }
+  .big-number .unit { font-size: 12px; letter-spacing: .04em; opacity: .65; }
+  .hr-tile .big-number .num { font-size: clamp(100px, 10vw, 148px); }
+  .hr-tile .big-number { margin-top: 4px; }
+  .hr-sub { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: #5f8f75; font-size: 8.5px; letter-spacing: .07em; }
+  .hr-sub b { color: #a4d5bb; font-weight: 500; }
+  .limit-row {
+    display: flex; align-items: center; gap: 7px; margin-top: auto;
+    font-size: 7.5px; letter-spacing: .07em; color: #49735d;
+  }
+  .limit-row .track { flex: 1; height: 2px; background: #112a1e; position: relative; border-radius: 2px; overflow: hidden; }
+  .limit-row .track i { position: absolute; top: 0; bottom: 0; left: 15%; width: 60%; background: color-mix(in srgb, var(--metric, var(--green)) 30%, transparent); }
+  .limit-row .pin { position: absolute; top: -2px; width: 2px; height: 6px; background: var(--metric, var(--green)); box-shadow: 0 0 5px var(--metric, var(--green)); transition: left .3s; }
+  .limit-row span { white-space: nowrap; }
+  .tile-spark { display: block; width: 100%; height: 34px; margin-top: 7px; opacity: .8; }
+  .hr-tile[data-level="warning"], .tile[data-level="warning"] { --metric: var(--amber) !important; border-color: rgba(251,191,36,.35); }
+  .hr-tile[data-level="critical"], .tile[data-level="critical"] { --metric: var(--red) !important; border-color: rgba(255,82,82,.45); }
+  .hr-tile[data-level="critical"] .num, .tile[data-level="critical"] .num { animation: criticalPulse 1.1s infinite; }
+  @keyframes criticalPulse { 0%,100% { opacity: 1; } 50% { opacity: .62; } }
+  .hr-tile { --metric: var(--green); }
+  .spo2-tile { grid-area: spo2; --metric: var(--cyan); }
+  .temp-tile { grid-area: temp; --metric: var(--amber); }
+  .spo2-tile, .temp-tile { justify-content: flex-start; }
+  .spo2-tile .big-number, .temp-tile .big-number { margin-top: 2px; }
+
+  .events { grid-area: events; padding: 14px 15px 10px; display: flex; flex-direction: column; }
+  .events-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid #10281c; }
+  .events-head span { font-size: 8.5px; letter-spacing: .14em; color: #62977a; font-weight: 700; }
+  .events-head .live-dot { display: flex; align-items: center; gap: 5px; font-size: 7px; color: #4a7a61; letter-spacing: .1em; }
+  .events-head .live-dot i { width: 4px; height: 4px; border-radius: 50%; background: var(--green); animation: blink 2s infinite; }
+  .ev-list { list-style: none; margin: 2px 0 0; padding: 0; overflow: hidden; flex: 1; }
+  .ev { padding: 6px 0; border-bottom: 1px solid rgba(57,255,136,.05); font-size: 8.5px; line-height: 1.35; color: #7ba58e; }
+  .ev:last-child { border: 0; }
+  .ev time { display: block; font-size: 7px; letter-spacing: .06em; color: #416c56; margin-bottom: 2px; }
+  .ev.warning { color: #d8b665; }
+  .ev.critical { color: #ff9b91; }
+  .ev.success { color: #7ad9a2; }
+  .events-foot { margin-top: auto; border-top: 1px solid #10281c; padding-top: 7px; display: flex; justify-content: space-between; color: #3f6954; font-size: 7px; letter-spacing: .08em; }
+
+  .mon-foot {
+    display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px;
+    font-size: 8px; letter-spacing: .08em; color: #49735d;
+  }
+  .foot-item { display: flex; align-items: center; gap: 7px; }
+  .foot-item b { color: #a2cfb8; font-weight: 500; }
+  .foot-item i { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+  .foot-item i.cyan { background: var(--cyan); }
+  .foot-item i.amber { background: var(--amber); }
+  .mon-foot .spacer { flex: 1; }
+  .battery { display: flex; align-items: center; gap: 6px; }
+  .battery .cell { width: 22px; height: 9px; border: 1px solid #3c6a52; border-radius: 2px; padding: 1px; }
+  .battery .cell i { display: block; height: 100%; width: 94%; background: #58c98b; border-radius: 1px; }
+  .battery .nub { width: 2px; height: 5px; background: #3c6a52; border-radius: 0 1px 1px 0; margin-left: -4px; }
+
+  @media (max-width: 1050px) {
+    .monitor {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 230px 200px 190px;
+      grid-template-areas: "wave wave" "hr spo2" "temp events";
+    }
+    .hr-tile .big-number .num { font-size: 84px; }
+    .mon-head-right .tele { display: none; }
+  }
+  @media (max-width: 700px) {
+    .app { padding: 12px; }
+    .mon-header { flex-wrap: wrap; gap: 10px; }
+    .patient-line { font-size: 9px; }
+    .mon-head-right { margin-left: 0; width: 100%; justify-content: space-between; }
+    .monitor { display: flex; flex-direction: column; }
+    .wave { min-height: 210px; }
+    .hr-tile { min-height: 180px; }
+    .hr-tile .big-number .num { font-size: 84px; }
+    .spo2-tile, .temp-tile { min-height: 150px; }
+    .events { min-height: 180px; }
+    .big-number .num { font-size: 64px; }
+    .demo button { padding: 5px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="mon-header">
+    <div class="bed">BED 03</div>
+    <div class="patient-line">
+      <b>JANE DOE</b><span class="sep">/</span><span>58Y F</span><span class="sep">/</span><span>MRN PT-0042</span><span class="sep">/</span><span>POST-OP D2</span>
+    </div>
+    <div class="mon-head-right">
+      <div class="tele"><i></i>TELEMETRY LIVE</div>
+      <div class="clock"><span id="clock">--:--:--</span><small>LOCAL / WARD 3</small></div>
+      <div class="demo" role="group" aria-label="Demo scenario">
+        <span>DEMO</span>
+        <button data-mode="normal" title="Normal scenario">Norm</button>
+        <button data-mode="warning" title="Warning scenario">Warn</button>
+        <button data-mode="critical" title="Critical scenario">Crit</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="alarm" id="alarmBar">
+    <span class="glyph" id="alarmGlyph">✓</span>
+    <span class="msg" id="alarmMsg">ALL PARAMETERS WITHIN SET LIMITS</span>
+    <span class="detail" id="alarmDetail">Sinus rhythm · sensors connected</span>
+    <span class="alarm-time" id="alarmTime">--:--:--</span>
+  </div>
+
+  <main class="monitor">
+    <section class="panel wave">
+      <div class="wave-labels">
+        <div class="lead">ECG II<small>25 mm/s &nbsp;·&nbsp; 10 mm/mV &nbsp;·&nbsp; 0.05–40 Hz</small></div>
+        <div class="wave-meta">
+          <span>GAIN <b>10</b></span>
+          <span>FILTER <b>MON</b></span>
+          <span>HR SOURCE <b>ECG</b></span>
+        </div>
+      </div>
+      <canvas id="ecg"></canvas>
+      <div class="wave-foot">
+        <span class="rhythm" id="rhythmText">SINUS RHYTHM · 76 BPM</span>
+        <span class="dot"></span>
+        <span>LEAD II</span>
+        <span class="right">SIMULATED WAVEFORM · NOT FOR DIAGNOSIS</span>
+      </div>
+    </section>
+
+    <section class="panel tile hr-tile" id="hrTile" data-level="normal">
+      <div class="tile-top">
+        <span class="tile-label">♥ Heart rate</span>
+        <span class="bar"></span>
+        <span class="tile-status" id="hrStatus">Normal</span>
+      </div>
+      <div class="big-number"><span class="num" id="hrVal">--</span><span class="unit">bpm</span></div>
+      <div class="hr-sub"><span>RANGE <b>60–100</b></span><span>SOURCE <b>ECG</b></span></div>
+      <div class="limit-row">
+        <span>40</span>
+        <span class="track"><i></i><span class="pin" id="hrPin" style="left:35%"></span></span>
+        <span>160</span>
+      </div>
+      <canvas class="tile-spark" id="hrSpark"></canvas>
+    </section>
+
+    <section class="panel tile spo2-tile" id="spo2Tile" data-level="normal">
+      <div class="tile-top">
+        <span class="tile-label">SpO₂</span>
+        <span class="bar"></span>
+        <span class="tile-status" id="spo2Status">Normal</span>
+      </div>
+      <div class="big-number"><span class="num" id="spo2Val">--</span><span class="unit">%</span></div>
+      <div class="hr-sub"><span>RANGE <b>95–100</b></span><span>SOURCE <b>SpO₂</b></span></div>
+      <div class="limit-row">
+        <span>84</span>
+        <span class="track"><i></i><span class="pin" id="spo2Pin" style="left:88%"></span></span>
+        <span>100</span>
+      </div>
+      <canvas class="tile-spark" id="spo2Spark"></canvas>
+    </section>
+
+    <section class="panel tile temp-tile" id="tempTile" data-level="normal">
+      <div class="tile-top">
+        <span class="tile-label">Temp</span>
+        <span class="bar"></span>
+        <span class="tile-status" id="tempStatus">Normal</span>
+      </div>
+      <div class="big-number"><span class="num" id="tempVal">--</span><span class="unit">°F</span></div>
+      <div class="hr-sub"><span>RANGE <b>97–99</b></span><span>SOURCE <b>TEMP</b></span></div>
+      <div class="limit-row">
+        <span>94</span>
+        <span class="track"><i></i><span class="pin" id="tempPin" style="left:38%"></span></span>
+        <span>106</span>
+      </div>
+      <canvas class="tile-spark" id="tempSpark"></canvas>
+    </section>
+
+    <aside class="panel events">
+      <div class="events-head">
+        <span>EVENT LOG</span>
+        <span class="live-dot"><i></i>LIVE</span>
+      </div>
+      <ul class="ev-list" id="eventList"></ul>
+      <div class="events-foot">
+        <span>3s ALARM DEBOUNCE</span>
+        <span>AUTO-SAVED</span>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="mon-foot">
+    <span class="foot-item"><i></i>HR LIMITS <b>60–100</b></span>
+    <span class="foot-item"><i class="cyan"></i>SpO₂ <b>95–100</b></span>
+    <span class="foot-item"><i class="amber"></i>TEMP <b>97–99</b></span>
+    <span class="foot-item">ALARM <b>ON</b></span>
+    <span class="foot-item">DEBOUNCE <b>3 s</b></span>
+    <span class="spacer"></span>
+    <span class="foot-item battery"><span class="cell"><i></i></span><span class="nub"></span><b id="battery">94%</b></span>
+    <span class="foot-item">SIGNAL <b>4/5</b></span>
+    <span class="foot-item">ESP32 · <b>WARD 3</b></span>
+    <span class="foot-item" style="color:#375b49">FICTIONAL DEMO DATA</span>
+  </footer>
+</div>
+
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (sel) => document.querySelector(sel);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let latest = null;
+  let phaseOffset = 0;
+  let lastFrame = performance.now();
+
+  function fit(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawGrid(ctx, w, h, alpha) {
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(57,255,136,' + (alpha * .45) + ')';
+    const minor = 9;
+    for (let x = 0; x <= w; x += minor) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y <= h; y += minor) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(57,255,136,' + alpha + ')';
+    for (let x = 0; x <= w; x += minor * 5) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y <= h; y += minor * 5) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+  }
+
+  function ecgShape(p) {
+    let y = 0;
+    y += 0.11 * Math.exp(-Math.pow((p - 0.16) / 0.026, 2));
+    y += -0.13 * Math.exp(-Math.pow((p - 0.275) / 0.010, 2));
+    y += 1.00 * Math.exp(-Math.pow((p - 0.305) / 0.0125, 2));
+    y += -0.34 * Math.exp(-Math.pow((p - 0.34) / 0.016, 2));
+    y += 0.24 * Math.exp(-Math.pow((p - 0.54) / 0.052, 2));
+    y += 0.035 * Math.sin(p * Math.PI * 2 * 9) * Math.exp(-Math.pow((p - 0.44) / 0.16, 2));
+    return y;
+  }
+
+  function drawECG() {
+    const canvas = $('#ecg');
+    const { ctx, w, h } = fit(canvas);
+    ctx.fillStyle = 'rgba(2,10,6,.35)';
+    ctx.fillRect(0, 0, w, h);
+    drawGrid(ctx, w, h, 0.055);
+
+    const hr = latest ? latest.values.hr : 76;
+    const speed = 145; // pixels per second
+    const beatWidth = Math.max(42, (60 / Math.max(hr, 30)) * speed);
+    const baseline = h * 0.54;
+    const amp = h * 0.31;
+
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 1.5) {
+      const beat = (x + phaseOffset) / beatWidth;
+      const p = beat - Math.floor(beat);
+      const y = baseline - ecgShape(p) * amp - Math.sin(x * 0.09) * 0.8;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#39ff88';
+    ctx.lineWidth = 1.7;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(57,255,136,.8)';
+    ctx.shadowBlur = 9;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // sweeping leading edge
+    const pNow = ((w + phaseOffset) / beatWidth) % 1;
+    const yNow = baseline - ecgShape(pNow) * amp;
+    const glow = ctx.createRadialGradient(w - 3, yNow, 0, w - 3, yNow, 10);
+    glow.addColorStop(0, 'rgba(57,255,136,.9)');
+    glow.addColorStop(1, 'rgba(57,255,136,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(w - 3, yNow, 10, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.04, (now - lastFrame) / 1000);
+    lastFrame = now;
+    const hr = latest ? latest.values.hr : 76;
+    phaseOffset = (phaseOffset + dt * 145 * (Math.max(hr, 30) / 60)) % 100000;
+    drawECG();
+    if (!reduceMotion) requestAnimationFrame(loop);
+    else setTimeout(() => requestAnimationFrame(loop), 200);
+  }
+
+  function drawSpark(canvas, data, color) {
+    const { ctx, w, h } = fit(canvas);
+    const pad = 2;
+    const min = Math.min.apply(null, data);
+    const max = Math.max.apply(null, data);
+    const span = Math.max(max - min, .8);
+    const pts = data.map((v, i) => [
+      pad + (i / (data.length - 1)) * (w - pad * 2),
+      h - pad - ((v - min) / span) * (h - pad * 2)
+    ]);
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = .75;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function updateTile(key, s) {
+    const st = s.status[key];
+    const tile = $('#' + key + 'Tile');
+    tile.dataset.level = st.level;
+    if (st.level === 'normal') tile.style.removeProperty('--metric');
+    else tile.style.setProperty('--metric', st.level === 'critical' ? '#ff5252' : '#fbbf24');
+    $('#' + key + 'Status').textContent = st.label;
+    $('#' + key + 'Val').textContent = key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key]);
+    const ranges = { hr: [40, 160], spo2: [84, 100], temp: [94, 106] };
+    const r = ranges[key];
+    const pct = Math.max(0, Math.min(100, ((s.values[key] - r[0]) / (r[1] - r[0])) * 100));
+    $('#' + key + 'Pin').style.left = pct + '%';
+    const color = st.level === 'critical' ? '#ff5252' : st.level === 'warning' ? '#fbbf24' : key === 'hr' ? '#39ff88' : key === 'spo2' ? '#22d3ee' : '#fbbf24';
+    drawSpark($('#' + key + 'Spark'), s.history[key], color);
+  }
+
+  function updateAlarm(s) {
+    const bar = $('#alarmBar');
+    bar.className = 'alarm' + (s.overall.level === 'normal' ? '' : ' ' + s.overall.level);
+    const glyph = $('#alarmGlyph');
+    if (s.overall.level === 'normal') {
+      glyph.textContent = '✓';
+      $('#alarmMsg').textContent = 'ALL PARAMETERS WITHIN SET LIMITS';
+      $('#alarmDetail').textContent = 'Sinus rhythm · sensors connected · no action required';
+    } else if (s.overall.level === 'warning') {
+      glyph.textContent = '!';
+      $('#alarmMsg').textContent = 'PARAMETER OUTSIDE LIMIT';
+      $('#alarmDetail').textContent = 'Warning · verify sensor and re-check patient';
+    } else {
+      glyph.textContent = '!';
+      $('#alarmMsg').textContent = 'CRITICAL — CHECK PATIENT NOW';
+      $('#alarmDetail').textContent = 'Vitals far out of range · alarm active';
+    }
+    $('#alarmTime').textContent = VitalsSim.formatTime(s.now);
+    $('#rhythmText').textContent = (s.overall.level === 'critical' ? 'TACHYCARDIA' : 'SINUS RHYTHM') + ' · ' + Math.round(s.values.hr) + ' BPM';
+    $('#battery').textContent = s.battery + '%';
+  }
+
+  function render(s) {
+    latest = s;
+    $('#clock').textContent = VitalsSim.formatTime(s.now);
+    ['hr', 'spo2', 'temp'].forEach((key) => updateTile(key, s));
+    updateAlarm(s);
+    $('#eventList').innerHTML = s.events.slice(0, 4).map((e) => (
+      '<li class="ev ' + e.kind + '">' +
+        '<time>' + VitalsSim.formatTime(e.at) + '</time>' + e.text +
+      '</li>'
+    )).join('');
+  }
+
+  VitalsSim.subscribe(render);
+  requestAnimationFrame(loop);
+  window.addEventListener('resize', () => drawECG());
+})();
+</script>
+</body>
+</html>

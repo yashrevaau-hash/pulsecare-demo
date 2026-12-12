@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Soft Wellness</title>
+<style>
+  :root {
+    --ink: #24352f;
+    --muted: #72857c;
+    --mint: #148d70;
+    --mint-soft: #e3f6ee;
+    --lav: #7a5ab5;
+    --lav-soft: #f0e9fb;
+    --peach: #c07739;
+    --peach-soft: #fdf0e4;
+    --green: #1b9c72;
+    --amber: #d78a15;
+    --red: #d9544d;
+    --card: rgba(255,255,255,.82);
+    --line: rgba(69, 105, 89, .12);
+    --round: "Segoe UI Variable", "Segoe UI", ui-rounded, system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: linear-gradient(135deg, #eef8f3 0%, #f7f3f9 52%, #fff7f0 100%);
+    color: var(--ink);
+    font-family: var(--round);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .orb { position: fixed; border-radius: 50%; filter: blur(70px); pointer-events: none; z-index: 0; }
+  .orb.a { width: 460px; height: 460px; left: -170px; top: -140px; background: rgba(159, 225, 201, .45); }
+  .orb.b { width: 420px; height: 420px; right: -130px; top: 90px; background: rgba(211, 190, 243, .38); }
+  .orb.c { width: 380px; height: 380px; left: 38%; bottom: -220px; background: rgba(250, 214, 179, .35); }
+  .app { position: relative; z-index: 1; max-width: 1220px; margin: 0 auto; padding: 22px 32px 42px; }
+  a { color: inherit; }
+
+  .header { display: flex; align-items: center; gap: 20px; height: 58px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand-logo {
+    width: 35px; height: 35px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(145deg, #2fb392, #148d70);
+    box-shadow: 0 8px 20px rgba(22, 141, 112, .25);
+  }
+  .brand-logo svg { width: 19px; height: 19px; }
+  .brand-name { font-size: 19px; font-weight: 750; letter-spacing: -.04em; color: #173e32; }
+  .brand-name span { font-weight: 400; color: #6d8a7e; }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .date { font-size: 10.5px; color: #7b9188; font-weight: 550; }
+  .demo { display: flex; align-items: center; gap: 2px; background: rgba(255,255,255,.6); border: 1px solid rgba(69,105,89,.1); padding: 3px; border-radius: 12px; backdrop-filter: blur(8px); }
+  .demo span { font-size: 8px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #93a59d; padding: 0 6px; }
+  .demo button {
+    border: 0; background: transparent; font-family: inherit; font-size: 9.5px; font-weight: 650;
+    color: #7c9188; border-radius: 8px; padding: 6px 9px; cursor: pointer; transition: all .18s;
+  }
+  .demo button:hover { color: #2e5d4d; }
+  .demo button.active { background: #fff; color: #175c49; box-shadow: 0 3px 10px rgba(52, 91, 75, .11); }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(145deg, #d8ede5, #c4e4d8); color: #236b56;
+    font-size: 10.5px; font-weight: 700; box-shadow: 0 0 0 3px rgba(255,255,255,.65);
+  }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, .85fr); gap: 18px; margin-top: 12px; }
+  .hello { padding: 30px 34px 28px; border-radius: 28px; position: relative; overflow: hidden;
+    background: linear-gradient(120deg, rgba(255,255,255,.72), rgba(255,255,255,.32));
+    border: 1px solid rgba(255,255,255,.75); backdrop-filter: blur(10px);
+    box-shadow: 0 18px 50px rgba(72, 111, 94, .07);
+  }
+  .hello::after {
+    content: ""; position: absolute; right: -40px; bottom: -70px; width: 210px; height: 210px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(144,218,196,.35), transparent 65%);
+  }
+  .eyebrow { font-size: 9px; font-weight: 750; letter-spacing: .17em; text-transform: uppercase; color: #549b84; }
+  .hello h1 { font-size: clamp(27px, 3.1vw, 38px); line-height: 1.12; letter-spacing: -.045em; margin: 12px 0 10px; font-weight: 680; color: #1d3a31; max-width: 540px; }
+  .hello p { font-size: 12.5px; line-height: 1.65; color: #71877d; max-width: 480px; margin: 0; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
+  .soft-pill { font-size: 9.5px; font-weight: 600; color: #5b7b6e; background: rgba(255,255,255,.66); border: 1px solid rgba(69,105,89,.1); border-radius: 999px; padding: 6px 10px; display: inline-flex; align-items: center; gap: 5px; }
+  .soft-pill i { width: 5px; height: 5px; border-radius: 50%; background: #58bf9e; }
+
+  .score-card {
+    border-radius: 28px; padding: 24px 26px; display: flex; align-items: center; gap: 22px;
+    background: linear-gradient(145deg, rgba(255,255,255,.9), rgba(242,251,247,.72));
+    border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 18px 50px rgba(72, 111, 94, .08);
+    position: relative; overflow: hidden;
+  }
+  .score-card::before { content: ""; position: absolute; right: -60px; top: -80px; width: 200px; height: 200px; border-radius: 50%; background: rgba(183,233,216,.28); }
+  .score-ring { position: relative; width: 124px; height: 124px; flex: none; }
+  .score-ring svg { width: 124px; height: 124px; transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: rgba(65,116,97,.09); stroke-width: 9; }
+  .ring-progress { fill: none; stroke: var(--ring, #2ba985); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset .5s, stroke .3s; }
+  .score-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .score-center b { font-size: 32px; line-height: 1; font-weight: 700; letter-spacing: -.05em; color: #1c4f3e; }
+  .score-center span { font-size: 8px; text-transform: uppercase; letter-spacing: .13em; color: #89a198; margin-top: 4px; font-weight: 650; }
+  .score-copy h2 { margin: 0 0 5px; font-size: 18px; letter-spacing: -.02em; font-weight: 680; color: #1f4236; }
+  .score-copy p { margin: 0; font-size: 10.5px; line-height: 1.55; color: #84988f; max-width: 170px; }
+  .score-meta { display: flex; align-items: center; gap: 6px; margin-top: 13px; font-size: 8.5px; color: #7b968a; }
+  .score-meta i { width: 5px; height: 5px; border-radius: 50%; background: #4fc09b; box-shadow: 0 0 0 3px rgba(79,192,155,.12); }
+  .score-card.warning .score-center b { color: #a46c13; }
+  .score-card.critical .score-center b { color: #b5453f; }
+  .score-card.warning { box-shadow: 0 18px 50px rgba(189,133,26,.09); }
+  .score-card.critical { box-shadow: 0 18px 50px rgba(189,70,62,.1); }
+
+  .gentle-alert {
+    display: flex; align-items: center; gap: 13px; margin-top: 15px;
+    padding: 12px 16px; border-radius: 16px;
+    background: #fff6e7; border: 1px solid #f3e0bc; color: #8c641d;
+    font-size: 11px; line-height: 1.5;
+  }
+  .gentle-alert[hidden] { display: none; }
+  .gentle-alert.critical { background: #fff0ef; border-color: #f3d0cd; color: #a13c36; }
+  .gentle-alert .icon {
+    width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.7); font-size: 14px; font-weight: 700;
+  }
+  .gentle-alert b { font-weight: 700; }
+  .gentle-alert time { margin-left: auto; font-size: 9px; opacity: .58; white-space: nowrap; }
+  .gentle-alert .text { flex: 1; }
+
+  .vitals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .vital-card {
+    --tone: var(--mint); --tone-soft: var(--mint-soft); --ring: #2ba985;
+    background: var(--card); border: 1px solid rgba(255,255,255,.85);
+    border-radius: 24px; padding: 18px 19px 13px;
+    box-shadow: 0 14px 38px rgba(72, 111, 94, .065);
+    backdrop-filter: blur(8px);
+    transition: border-color .3s, box-shadow .3s, transform .3s;
+  }
+  .vital-card.lav { --tone: var(--lav); --tone-soft: var(--lav-soft); --ring: #9371cf; }
+  .vital-card.peach { --tone: var(--peach); --tone-soft: var(--peach-soft); --ring: #d79a60; }
+  .vital-card.warning { border-color: #f0d7a9; box-shadow: 0 14px 38px rgba(189,133,26,.08); }
+  .vital-card.critical { border-color: #f0c6c2; box-shadow: 0 14px 38px rgba(189,70,62,.09); }
+  .vc-head { display: flex; align-items: center; gap: 8px; }
+  .vc-icon { width: 27px; height: 27px; border-radius: 9px; display: grid; place-items: center; background: var(--tone-soft); color: var(--tone); flex: none; }
+  .vc-icon svg { width: 14px; height: 14px; }
+  .vc-title { font-size: 11.5px; font-weight: 650; color: #496459; }
+  .vc-chip { margin-left: auto; font-size: 8px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--green); background: #e7f7f0; border-radius: 999px; padding: 4px 7px; }
+  .vc-chip.warning { color: #9a6a12; background: #fdf3df; }
+  .vc-chip.critical { color: #b14740; background: #fce9e7; }
+  .vc-body { display: flex; align-items: center; gap: 17px; padding: 13px 0 2px; }
+  .vc-ring { position: relative; width: 102px; height: 102px; flex: none; }
+  .vc-ring svg { width: 102px; height: 102px; transform: rotate(-90deg); }
+  .vc-ring .ring-track { stroke-width: 8; }
+  .vc-ring .ring-progress { stroke-width: 8; }
+  .vc-ring .value-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .vc-ring .value-wrap b { font-size: 27px; line-height: 1; font-weight: 700; letter-spacing: -.04em; color: #26483c; font-variant-numeric: tabular-nums; }
+  .vc-ring .value-wrap span { font-size: 7.5px; letter-spacing: .1em; text-transform: uppercase; color: #91a59b; margin-top: 4px; font-weight: 650; }
+  .vc-info { min-width: 0; }
+  .vc-info .normal-label { font-size: 8px; letter-spacing: .11em; text-transform: uppercase; font-weight: 700; color: #99aaa2; display: block; margin-bottom: 3px; }
+  .vc-info strong { display: block; font-size: 12px; font-weight: 650; color: #405c50; letter-spacing: -.01em; }
+  .vc-info .note { display: block; margin-top: 8px; font-size: 8.5px; line-height: 1.5; color: #8ea198; }
+  .vital-card canvas { display: block; width: 100%; height: 41px; margin-top: 7px; opacity: .9; }
+
+  .lower { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(300px, .78fr); gap: 16px; margin-top: 16px; align-items: stretch; }
+  .card {
+    background: var(--card); border: 1px solid rgba(255,255,255,.85);
+    border-radius: 24px; box-shadow: 0 14px 38px rgba(72, 111, 94, .065);
+    backdrop-filter: blur(8px); overflow: hidden;
+  }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 0; }
+  .card-title { font-size: 13px; font-weight: 680; letter-spacing: -.01em; color: #2a4a3e; }
+  .card-sub { font-size: 9px; color: #95a79f; margin-top: 3px; }
+  .view-pill { font-size: 8.5px; font-weight: 650; color: #4e8d78; background: #edf8f3; border-radius: 999px; padding: 5px 9px; }
+  .chart-box { padding: 7px 9px 0 3px; }
+  #wellChart { display: block; width: 100%; height: 171px; }
+  .chart-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; border-top: 1px solid rgba(69,105,89,.07); padding: 10px 20px 12px; font-size: 8.5px; color: #93a69d; }
+  .legend-dot { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-dot i { width: 6px; height: 6px; border-radius: 50%; background: #3db48d; }
+  .legend-band { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-band i { width: 18px; height: 7px; border-radius: 3px; background: #e6f6ef; border: 1px dashed #b7dfd1; }
+  .chart-foot .updated { margin-left: auto; }
+
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  .care-plan { padding-bottom: 12px; }
+  .care-count { font-size: 10px; font-weight: 700; color: #3d8e74; }
+  .plan-list { list-style: none; margin: 12px 0 0; padding: 0 20px; display: flex; flex-direction: column; gap: 8px; }
+  .plan-item { display: flex; align-items: center; gap: 9px; font-size: 10px; color: #5e756b; }
+  .plan-check { width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid #d5e4dd; flex: none; display: grid; place-items: center; color: #fff; font-size: 9px; }
+  .plan-item.done .plan-check { background: #3db48d; border-color: #3db48d; }
+  .plan-item.done .plan-text { color: #93a69d; text-decoration: line-through; }
+  .plan-item.next .plan-check { border-color: #e1cda8; background: #fdf6e9; }
+  .plan-item.next .plan-check::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #d2a34e; }
+  .plan-time { margin-left: auto; font-size: 8px; color: #a4b4ac; white-space: nowrap; }
+  .updates { padding-bottom: 8px; flex: 1; }
+  .update-list { list-style: none; margin: 6px 0 0; padding: 0 20px; }
+  .update-item { display: flex; gap: 8px; padding: 6px 0; font-size: 9px; line-height: 1.45; color: #71867c; border-bottom: 1px solid rgba(69,105,89,.055); }
+  .update-item:last-child { border: 0; }
+  .update-item .dot { width: 5px; height: 5px; border-radius: 50%; background: #b8cfc5; margin-top: 4px; flex: none; }
+  .update-item.warning .dot { background: #dca63b; }
+  .update-item.critical .dot { background: #da655d; }
+  .update-item.success .dot { background: #3db48d; }
+  .update-item time { margin-left: auto; font-size: 7.5px; color: #a6b5ad; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 1px; }
+  .update-item .t { flex: 1; }
+
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 19px; color: #92a49b; font-size: 9px; }
+  .foot b { color: #6c8a7d; font-weight: 600; }
+
+  @media (max-width: 1050px) {
+    .hero { grid-template-columns: 1fr; }
+    .score-card { justify-content: flex-start; }
+    .lower { grid-template-columns: 1fr; }
+    .side { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 780px) {
+    .app { padding: 16px 16px 32px; }
+    .header { flex-wrap: wrap; height: auto; gap: 10px; }
+    .header-right { flex-wrap: wrap; }
+    .date { display: none; }
+    .vitals { grid-template-columns: 1fr; }
+    .side { grid-template-columns: 1fr; }
+    .hello { padding: 24px; }
+    .score-card { padding: 20px; }
+    .demo span { display: none; }
+    .gentle-alert time { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="orb a"></div>
+<div class="orb b"></div>
+<div class="orb c"></div>
+
+<div class="app">
+  <header class="header">
+    <a class="brand" href="index.html">
+      <span class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20.8 5.7a5.2 5.2 0 00-7.4 0L12 7.1l-1.4-1.4a5.2 5.2 0 10-7.4 7.4L12 21.6l8.8-8.5a5.2 5.2 0 000-7.4z" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><path d="M4.5 12.2h4l1.6-3 2.4 6 1.8-3.2h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-name">wellnest<span>.</span></span>
+    </a>
+    <div class="header-right">
+      <span class="date" id="today">Today</span>
+      <div class="demo" role="group" aria-label="Demo scenario">
+        <span>Demo</span>
+        <button data-mode="normal">Normal</button>
+        <button data-mode="warning">Warning</button>
+        <button data-mode="critical">Critical</button>
+      </div>
+      <div class="avatar">JD</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hello">
+        <div class="eyebrow">Good morning, Jane</div>
+        <h1>Your vitals are looking steady today.</h1>
+        <p>Your sensors are quietly checking in every second. Everything is being looked after — just focus on resting and feeling better.</p>
+        <div class="hero-meta">
+          <span class="soft-pill"><i></i>Post-op day 2</span>
+          <span class="soft-pill"><i></i>Room ICU-03</span>
+          <span class="soft-pill"><i></i>Care team: Dr. Mehta</span>
+        </div>
+      </div>
+
+      <aside class="score-card" id="scoreCard">
+        <div class="score-ring">
+          <svg viewBox="0 0 124 124">
+            <circle class="ring-track" cx="62" cy="62" r="53"></circle>
+            <circle class="ring-progress" id="scoreRing" cx="62" cy="62" r="53" stroke-dasharray="333" stroke-dashoffset="32"></circle>
+          </svg>
+          <div class="score-center"><b id="scoreValue">94</b><span>wellness</span></div>
+        </div>
+        <div class="score-copy">
+          <h2 id="scoreTitle">Doing well</h2>
+          <p id="scoreNote">All three vitals are resting comfortably in their healthy range.</p>
+          <div class="score-meta"><i></i><span id="scoreMeta">Sensors connected · updated now</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="gentle-alert" id="gentleAlert" hidden>
+      <span class="icon" id="alertIcon">!</span>
+      <div class="text"><b id="alertTitle">A small change to check</b> <span id="alertText">One of your readings is outside the usual range.</span></div>
+      <time id="alertTime"></time>
+    </div>
+
+    <section class="vitals">
+      <article class="vital-card" data-vital="hr">
+        <div class="vc-head">
+          <span class="vc-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20.8 5.7a5.2 5.2 0 00-7.4 0L12 7.1l-1.4-1.4a5.2 5.2 0 10-7.4 7.4L12 21.6l8.8-8.5a5.2 5.2 0 000-7.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="vc-title">Heart rate</span>
+          <span class="vc-chip" id="hrChip">In range</span>
+        </div>
+        <div class="vc-body">
+          <div class="vc-ring">
+            <svg viewBox="0 0 102 102">
+              <circle class="ring-track" cx="51" cy="51" r="43"></circle>
+              <circle class="ring-progress" id="hrRing" cx="51" cy="51" r="43" stroke-dasharray="270" stroke-dashoffset="160"></circle>
+            </svg>
+            <div class="value-wrap"><b id="hrVal">--</b><span>bpm</span></div>
+          </div>
+          <div class="vc-info">
+            <span class="normal-label">Usual range</span>
+            <strong id="hrRange">60 – 100 bpm</strong>
+            <span class="note" id="hrNote">Steady and relaxed</span>
+          </div>
+        </div>
+        <canvas id="hrSpark"></canvas>
+      </article>
+
+      <article class="vital-card lav" data-vital="spo2">
+        <div class="vc-head">
+          <span class="vc-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6.6 6 11a6 6 0 11-12 0c0-4.4 6-11 6-11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15.5a3.2 3.2 0 003 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <span class="vc-title">Blood oxygen</span>
+          <span class="vc-chip" id="spo2Chip">In range</span>
+        </div>
+        <div class="vc-body">
+          <div class="vc-ring">
+            <svg viewBox="0 0 102 102">
+              <circle class="ring-track" cx="51" cy="51" r="43"></circle>
+              <circle class="ring-progress" id="spo2Ring" cx="51" cy="51" r="43" stroke-dasharray="270" stroke-dashoffset="120"></circle>
+            </svg>
+            <div class="value-wrap"><b id="spo2Val">--</b><span>% SpO₂</span></div>
+          </div>
+          <div class="vc-info">
+            <span class="normal-label">Usual range</span>
+            <strong id="spo2Range">95 – 100 %</strong>
+            <span class="note" id="spo2Note">Breathing comfortably</span>
+          </div>
+        </div>
+        <canvas id="spo2Spark"></canvas>
+      </article>
+
+      <article class="vital-card peach" data-vital="temp">
+        <div class="vc-head">
+          <span class="vc-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span class="vc-title">Temperature</span>
+          <span class="vc-chip" id="tempChip">In range</span>
+        </div>
+        <div class="vc-body">
+          <div class="vc-ring">
+            <svg viewBox="0 0 102 102">
+              <circle class="ring-track" cx="51" cy="51" r="43"></circle>
+              <circle class="ring-progress" id="tempRing" cx="51" cy="51" r="43" stroke-dasharray="270" stroke-dashoffset="130"></circle>
+            </svg>
+            <div class="value-wrap"><b id="tempVal">--</b><span>°F</span></div>
+          </div>
+          <div class="vc-info">
+            <span class="normal-label">Usual range</span>
+            <strong id="tempRange">97 – 99 °F</strong>
+            <span class="note" id="tempNote">Warm and comfortable</span>
+          </div>
+        </div>
+        <canvas id="tempSpark"></canvas>
+      </article>
+    </section>
+
+    <section class="lower">
+      <article class="card">
+        <div class="card-head">
+          <div><div class="card-title">Your rhythm today</div><div class="card-sub">A gentle look at your heart rate over the last minute</div></div>
+          <span class="view-pill">Live</span>
+        </div>
+        <div class="chart-box"><canvas id="wellChart"></canvas></div>
+        <div class="chart-foot">
+          <span class="legend-dot"><i></i>Heart rate</span>
+          <span class="legend-band"><i></i>Comfortable range</span>
+          <span class="updated" id="chartUpdated">Updated now</span>
+        </div>
+      </article>
+
+      <div class="side">
+        <article class="card care-plan">
+          <div class="card-head">
+            <div><div class="card-title">Today's care plan</div><div class="card-sub">Small steps, gently paced</div></div>
+            <span class="care-count">2 / 4</span>
+          </div>
+          <ul class="plan-list">
+            <li class="plan-item done"><span class="plan-check">✓</span><span class="plan-text">Morning medication</span><span class="plan-time">8:00 AM</span></li>
+            <li class="plan-item done"><span class="plan-check">✓</span><span class="plan-text">Breathing exercises</span><span class="plan-time">9:30 AM</span></li>
+            <li class="plan-item next"><span class="plan-check"></span><span class="plan-text">Short walk with nurse</span><span class="plan-time">11:00 AM</span></li>
+            <li class="plan-item"><span class="plan-check"></span><span class="plan-text">Evening vitals review</span><span class="plan-time">6:00 PM</span></li>
+          </ul>
+        </article>
+
+        <article class="card updates">
+          <div class="card-head">
+            <div class="card-title">Recent updates</div>
+            <span class="card-sub" style="margin:0">Live</span>
+          </div>
+          <ul class="update-list" id="updateList"></ul>
+        </article>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span><b>wellnest</b> · a calmer view of patient monitoring</span>
+      <span>Demo data · not for clinical use</span>
+    </footer>
+  </main>
+</div>
+
+<script src="sim.js"></script>
+<script>
+(function () {
+  const $ = (sel) => document.querySelector(sel);
+  const C = 2 * Math.PI * 43;
+  const tone = { hr: '#2ba985', spo2: '#9371cf', temp: '#d79a60' };
+  const statusColor = { normal: null, warning: '#d78a15', critical: '#d9544d' };
+  let latest = null;
+
+  function fit(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawSpark(canvas, data, color) {
+    const { ctx, w, h } = fit(canvas);
+    const pad = 2;
+    const min = Math.min.apply(null, data);
+    const max = Math.max.apply(null, data);
+    const span = Math.max(max - min, .8);
+    const pts = data.map((v, i) => [
+      pad + (i / (data.length - 1)) * (w - pad * 2),
+      h - pad - ((v - min) / span) * (h - pad * 2)
+    ]);
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, color + '2e');
+    grad.addColorStop(1, color + '00');
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], h);
+    pts.forEach((p) => ctx.lineTo(p[0], p[1]));
+    ctx.lineTo(pts[pts.length - 1][0], h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.7;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  function drawChart(s) {
+    const canvas = $('#wellChart');
+    const { ctx, w, h } = fit(canvas);
+    const data = s.history.hr;
+    const padL = 27, padR = 13, padT = 12, padB = 20;
+    const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+    const yMin = 50, yMax = 160;
+    const X = (i) => x0 + (i / (data.length - 1)) * (x1 - x0);
+    const Y = (v) => y0 + (1 - (v - yMin) / (yMax - yMin)) * (y1 - y0);
+    const color = s.status.hr.level === 'critical' ? '#d9544d' : s.status.hr.level === 'warning' ? '#d78a15' : '#3db48d';
+
+    ctx.font = '8.5px "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = '#a6b6ae';
+    ctx.textAlign = 'right';
+    [70, 100, 130].forEach((val) => {
+      ctx.fillText(String(val), x0 - 7, Y(val) + 3);
+    });
+
+    ctx.fillStyle = 'rgba(61,180,141,.07)';
+    ctx.fillRect(x0, Y(100), x1 - x0, Y(60) - Y(100));
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(61,180,141,.28)';
+    [60, 100].forEach((v) => {
+      ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    const pts = data.map((v, i) => [X(i), Y(v)]);
+    const grad = ctx.createLinearGradient(0, y0, 0, y1);
+    grad.addColorStop(0, color + '30');
+    grad.addColorStop(1, color + '00');
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], y1);
+    pts.forEach((p) => ctx.lineTo(p[0], p[1]));
+    ctx.lineTo(pts[pts.length - 1][0], y1);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    const last = pts[pts.length - 1];
+    ctx.beginPath(); ctx.arc(last[0], last[1], 6, 0, Math.PI * 2); ctx.fillStyle = color + '20'; ctx.fill();
+    ctx.beginPath(); ctx.arc(last[0], last[1], 2.8, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+
+    ctx.fillStyle = '#a6b6ae';
+    ctx.textAlign = 'left';
+    ctx.fillText('1 min ago', x0, h - 4);
+    ctx.textAlign = 'right';
+    ctx.fillText('now', x1, h - 4);
+  }
+
+  function rangePosition(key, val) {
+    const ranges = { hr: [50, 130], spo2: [88, 100], temp: [95, 104] };
+    const r = ranges[key];
+    return Math.max(4, Math.min(100, ((val - r[0]) / (r[1] - r[0])) * 100));
+  }
+
+  function updateVital(key, s) {
+    const st = s.status[key];
+    const card = document.querySelector('[data-vital="' + key + '"]');
+    card.classList.toggle('warning', st.level === 'warning');
+    card.classList.toggle('critical', st.level === 'critical');
+    const chip = $('#' + key + 'Chip');
+    chip.textContent = st.level === 'normal' ? 'In range' : st.level === 'warning' ? 'Slightly off' : 'Needs attention';
+    chip.className = 'vc-chip' + (st.level === 'normal' ? '' : ' ' + st.level);
+
+    const value = s.values[key];
+    $('#' + key + 'Val').textContent = key === 'temp' ? value.toFixed(1) : Math.round(value);
+    const ring = $('#' + key + 'Ring');
+    const pct = rangePosition(key, value);
+    ring.style.strokeDashoffset = String(C * (1 - pct / 100));
+    ring.style.stroke = statusColor[st.level] || tone[key];
+    $('#' + key + 'Range').textContent = key === 'hr' ? '60 – 100 bpm' : key === 'spo2' ? '95 – 100 %' : '97 – 99 °F';
+    $('#' + key + 'Note').textContent = st.level === 'normal'
+      ? (key === 'hr' ? 'Steady and relaxed' : key === 'spo2' ? 'Breathing comfortably' : 'Warm and comfortable')
+      : st.level === 'warning'
+      ? 'A little outside the usual range'
+      : 'Your care team has been notified';
+    drawSpark($('#' + key + 'Spark'), s.history[key], statusColor[st.level] || tone[key]);
+  }
+
+  function updateScore(s) {
+    let score = 97;
+    ['hr', 'spo2', 'temp'].forEach((k) => {
+      if (s.status[k].level === 'warning') score -= 6;
+      if (s.status[k].level === 'critical') score -= 19;
+    });
+    score = Math.max(48, score);
+    const pct = score / 100;
+    const circ = 2 * Math.PI * 53;
+    const ring = $('#scoreRing');
+    ring.style.strokeDasharray = circ;
+    ring.style.strokeDashoffset = circ * (1 - pct);
+    ring.style.stroke = s.overall.level === 'critical' ? '#d9544d' : s.overall.level === 'warning' ? '#d78a15' : '#2ba985';
+    $('#scoreValue').textContent = score;
+    const card = $('#scoreCard');
+    card.className = 'score-card' + (s.overall.level === 'normal' ? '' : ' ' + s.overall.level);
+    $('#scoreTitle').textContent = s.overall.level === 'critical' ? 'Care team alerted' : s.overall.level === 'warning' ? 'A small check-in' : 'Doing well';
+    $('#scoreNote').textContent = s.overall.level === 'critical'
+      ? 'A reading needs attention. Your nurse has been notified and is on the way.'
+      : s.overall.level === 'warning'
+      ? 'One reading is a little outside the usual range. Your care team is keeping an eye on it.'
+      : 'All three vitals are resting comfortably in their healthy range.';
+    $('#scoreMeta').textContent = 'Sensors connected · updated ' + VitalsSim.formatTime(s.now);
+    $('#scoreMeta').parentElement.className = 'score-meta';
+  }
+
+  function updateAlert(s) {
+    const alert = $('#gentleAlert');
+    if (s.overall.level === 'normal') { alert.hidden = true; return; }
+    alert.hidden = false;
+    alert.className = 'gentle-alert' + (s.overall.level === 'critical' ? ' critical' : '');
+    $('#alertIcon').textContent = '!';
+    $('#alertTitle').textContent = s.overall.level === 'critical' ? 'Your care team is on the way' : 'A small change to check';
+    $('#alertText').textContent = s.overall.level === 'critical'
+      ? 'We noticed a reading that needs attention. A nurse has been alerted.'
+      : 'One of your readings is a little outside the usual range — no need to worry.';
+    $('#alertTime').textContent = VitalsSim.formatTime(s.now);
+  }
+
+  function updateUpdates(s) {
+    $('#updateList').innerHTML = s.events.slice(0, 4).map((e) => (
+      '<li class="update-item ' + e.kind + '">' +
+        '<span class="dot"></span><span class="t">' + e.text + '</span>' +
+        '<time>' + VitalsSim.formatTime(e.at).replace(/\s?[AP]M$/i, '') + '</time>' +
+      '</li>'
+    )).join('');
+  }
+
+  function render(s) {
+    latest = s;
+    $('#today').textContent = VitalsSim.formatDate(s.now);
+    ['hr', 'spo2', 'temp'].forEach((k) => updateVital(k, s));
+    updateScore(s);
+    updateAlert(s);
+    updateUpdates(s);
+    drawChart(s);
+    $('#chartUpdated').textContent = 'Updated ' + VitalsSim.formatTime(s.now);
+  }
+
+  window.addEventListener('resize', () => { if (latest) drawChart(latest); });
+  VitalsSim.subscribe(render);
+})();
+</script>
+</body>
+</html>

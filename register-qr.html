@@ -1,0 +1,344 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register via phone Â· PulseCare</title>
+<link rel="stylesheet" href="m3-app.css">
+<style>
+  .qr-layout { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 14px; align-items: start; }
+  .qr-card { padding: 18px 20px 17px; text-align: center; }
+  .qr-card h2 { font-size: 16px; margin: 0 0 4px; font-weight: 700; letter-spacing: -.02em; }
+  .qr-card .sub { font-size: 10px; color: var(--faint); margin: 0; }
+  .qr-frame {
+    width: min(300px, 100%); aspect-ratio: 1; margin: 15px auto 12px;
+    background: #fff; border: 1px solid var(--surface-3); border-radius: 18px;
+    padding: 14px; display: grid; place-items: center; position: relative;
+    box-shadow: 0 10px 26px rgba(39,25,69,.07);
+  }
+  #qrcode { width: 100%; height: 100%; display: grid; place-items: center; }
+  #qrcode img, #qrcode canvas { width: 100% !important; height: 100% !important; display: block; image-rendering: pixelated; }
+  .qr-placeholder { color: var(--faint); font-size: 10px; line-height: 1.5; padding: 20px; }
+  .spinner {
+    width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--surface-3);
+    border-top-color: var(--primary); animation: spin 1s linear infinite; margin: 0 auto 11px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .url-box {
+    display: flex; align-items: center; gap: 7px; background: var(--surface-2);
+    border-radius: 8px; padding: 7px 9px; margin: 0 auto; max-width: 380px;
+  }
+  .url-box span { font-size: 8.5px; color: var(--muted); font-family: "Cascadia Mono", Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
+  .url-box button { border: 0; background: transparent; color: var(--primary); font-family: inherit; font-size: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; padding: 2px; }
+  .qr-links { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+  .qr-links a, .qr-links button {
+    font-size: 8.5px; font-weight: 650; color: var(--primary); text-decoration: none;
+    border: 1px solid var(--outline-variant); border-radius: 7px; padding: 5px 9px; background: transparent;
+    font-family: inherit; cursor: pointer;
+  }
+  .qr-links a:hover, .qr-links button:hover { background: var(--surface-2); }
+  .qr-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; font-size: 8.5px; font-weight: 650; background: var(--green-container); color: var(--green); margin-top: 11px; }
+  .qr-status i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .qr-status.waiting { background: var(--amber-container); color: var(--amber); }
+  .qr-status.error { background: var(--red-container); color: var(--red); }
+  .tunnel-note { font-size: 8px; color: var(--faint); line-height: 1.5; margin-top: 8px; }
+
+  .side-stack { display: flex; flex-direction: column; gap: 14px; }
+  .steps { padding: 5px 18px 10px; }
+  .step { display: flex; gap: 11px; padding: 10px 0; border-bottom: 1px solid var(--surface-3); }
+  .step:last-child { border: 0; }
+  .step-num {
+    width: 25px; height: 25px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    background: var(--primary-container); color: var(--on-primary-container); font-size: 9px; font-weight: 800;
+  }
+  .step-copy b { display: block; font-size: 10px; font-weight: 650; color: var(--ink); }
+  .step-copy span { display: block; font-size: 8.5px; line-height: 1.45; color: var(--faint); margin-top: 2px; }
+  .registrations { padding-bottom: 6px; }
+  .reg-list { display: flex; flex-direction: column; }
+  .reg-item { padding: 11px 18px; border-bottom: 1px solid var(--surface-3); }
+  .reg-item:last-child { border: 0; }
+  .reg-top { display: flex; align-items: center; gap: 8px; }
+  .reg-avatar { width: 29px; height: 29px; border-radius: 50%; display: grid; place-items: center; background: var(--green-container); color: var(--green); font-size: 8px; font-weight: 800; flex: none; }
+  .reg-name { font-size: 10.5px; font-weight: 650; color: var(--ink); }
+  .reg-id { font-size: 7.5px; color: var(--faint); margin-top: 1px; }
+  .reg-time { margin-left: auto; font-size: 7px; color: var(--faint); white-space: nowrap; }
+  .reg-details { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-top: 8px; padding-left: 37px; }
+  .reg-details span { font-size: 7.5px; color: var(--faint); line-height: 1.35; overflow-wrap: anywhere; }
+  .reg-details b { color: var(--muted); font-weight: 550; }
+  .reg-empty { padding: 28px 18px; text-align: center; font-size: 9.5px; color: var(--faint); line-height: 1.6; }
+  .reg-foot { display: flex; align-items: center; padding: 8px 18px 11px; border-top: 1px solid var(--surface-3); font-size: 8px; color: var(--faint); }
+  .reg-foot a { margin-left: auto; color: var(--primary); font-weight: 650; text-decoration: none; }
+  .toast { font-size: 10px; }
+
+  @media (max-width: 1020px) {
+    .qr-layout { grid-template-columns: 1fr; }
+    .side-stack { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  }
+  @media (max-width: 720px) {
+    .side-stack { grid-template-columns: 1fr; }
+    .qr-card { padding: 16px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a class="rail-logo" href="07-material-3.html" aria-label="PulseCare home"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></a>
+    <nav class="rail-nav">
+      <a class="rail-item" href="07-material-3.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1v-9.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>Overview</a>
+      <a class="rail-item" href="vitals.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 19V9m5 10V5m5 14v-7m5 7V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Vitals</a>
+      <a class="rail-item" href="alerts.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v4.5m0 2.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Alerts</a>
+      <a class="rail-item active" href="patients.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20a7 7 0 0114 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Patients</a>
+      <a class="rail-item" href="reports.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Reports</a>
+      <a class="rail-item" href="settings.html"><span class="indicator"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1.03 1.56V21h-4v-.08A1.7 1.7 0 009 19.36a1.7 1.7 0 00-1.87.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 004.64 15a1.7 1.7 0 00-1.56-1.03H3v-4h.08A1.7 1.7 0 004.64 9a1.7 1.7 0 00-.34-1.87l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 009 4.64 1.7 1.7 0 0010.03 3H14v.08A1.7 1.7 0 0015 4.64a1.7 1.7 0 001.87-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0019.36 9c.18.48.6.86 1.56 1.03H21v4h-.08a1.7 1.7 0 00-1.52 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>Settings</a>
+    </nav>
+    <div class="rail-bottom"><span class="rail-dot"></span><a class="rail-avatar" href="settings.html">AM</a></div>
+  </aside>
+
+  <div class="main">
+    <header class="app-bar">
+      <button class="icon-btn menu-btn" aria-label="Navigation"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <div class="app-bar-title"><b>Register via phone</b><span>Patients Â· bedside registration</span></div>
+      <div class="bar-right">
+        <span class="top-date" id="today">Today</span>
+        <a class="btn ghost" href="patients.html" style="height:31px;padding:0 10px;font-size:9px;">Patient directory</a>
+        <a class="app-avatar" href="settings.html">AM</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">New patient Â· QR registration</div>
+          <h1>Scan to register</h1>
+          <p>Open the camera on a phone, scan the code, and fill in the patient details.</p>
+        </div>
+        <div class="head-actions">
+          <span class="status-chip" id="connectionChip"><i></i>Waiting for scan</span>
+        </div>
+      </div>
+
+      <div class="qr-layout">
+        <section class="card qr-card">
+          <h2>Patient registration QR</h2>
+          <p class="sub">No Wi-Fi pairing required Â· works over the secure demo link</p>
+          <div class="qr-frame">
+            <div id="qrcode"><div class="qr-placeholder"><div class="spinner"></div>Starting secure registration linkâ€¦</div></div>
+          </div>
+          <div class="url-box" id="urlBox" hidden>
+            <span id="regUrl">â€”</span>
+            <button id="copyUrl" type="button">Copy</button>
+          </div>
+          <div class="qr-links" id="qrLinks" hidden>
+            <a id="openForm" href="register.html" target="_blank" rel="noopener">Open on this PC</a>
+            <a href="patients.html">View patients</a>
+          </div>
+          <div class="qr-status waiting" id="qrStatus"><i></i>Starting secure linkâ€¦</div>
+          <div class="tunnel-note" id="tunnelNote">The phone can be on mobile data â€” it does not need to share your Wi-Fi.</div>
+        </section>
+
+        <div class="side-stack">
+          <section class="card">
+            <div class="card-head"><div><div class="card-title">How it works</div><div class="card-sub">Three quick steps</div></div></div>
+            <div class="steps">
+              <div class="step"><span class="step-num">1</span><div class="step-copy"><b>Scan this code</b><span>Open the phone camera and point it at the QR code above.</span></div></div>
+              <div class="step"><span class="step-num">2</span><div class="step-copy"><b>Enter patient details</b><span>Name, patient ID, age, phone, blood group, gender and email.</span></div></div>
+              <div class="step"><span class="step-num">3</span><div class="step-copy"><b>See them appear here</b><span>The registration is sent straight to this dashboard and the patient directory.</span></div></div>
+            </div>
+          </section>
+
+          <section class="card registrations">
+            <div class="card-head">
+              <div><div class="card-title">Recent registrations</div><div class="card-sub">Details received from phones</div></div>
+              <span class="card-sub" id="regCount" style="margin-left:auto">Live</span>
+            </div>
+            <div class="reg-list" id="regList">
+              <div class="reg-empty">No phone registrations yet.<br>Scan the QR code to add the first patient.</div>
+            </div>
+            <div class="reg-foot"><span>Stored securely on this demo station</span><a href="patients.html">Open directory â†’</a></div>
+          </section>
+        </div>
+      </div>
+
+      <footer class="foot"><span><b>PulseCare</b> Â· phone registration</span><span>Demo only Â· patient details are stored locally</span></footer>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="qrcode.min.js"></script>
+<script>
+(function () {
+  const $ = (sel) => document.querySelector(sel);
+  let currentUrl = '';
+  let knownPatients = [];
+  let qrRendered = false;
+  let toastTimer = null;
+
+  function toast(text) {
+    const el = $('#toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function initials(name) {
+    return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
+  }
+
+  function relative(dateString) {
+    const diff = Math.max(0, Math.round((Date.now() - new Date(dateString).getTime()) / 1000));
+    if (diff < 15) return 'Just now';
+    if (diff < 60) return diff + 's ago';
+    if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+    return new Date(dateString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderPatients() {
+    const list = knownPatients.slice(0, 4);
+    $('#regCount').textContent = knownPatients.length ? knownPatients.length + ' registered' : 'Live';
+    if (!list.length) {
+      $('#regList').innerHTML = '<div class="reg-empty">No phone registrations yet.<br>Scan the QR code to add the first patient.</div>';
+      return;
+    }
+    $('#regList').innerHTML = list.map((p) => (
+      '<div class="reg-item">' +
+        '<div class="reg-top"><span class="reg-avatar">' + escapeHtml(initials(p.name)) + '</span>' +
+          '<div><div class="reg-name">' + escapeHtml(p.name) + '</div><div class="reg-id">' + escapeHtml(p.patientId) + ' Â· ' + escapeHtml(p.age) + ' yrs Â· ' + escapeHtml(p.gender) + '</div></div>' +
+          '<span class="reg-time">' + relative(p.registeredAt) + '</span>' +
+        '</div>' +
+        '<div class="reg-details">' +
+          '<span>Blood <b>' + escapeHtml(p.bloodGroup) + '</b></span>' +
+          '<span>Phone <b>' + escapeHtml(p.phone) + '</b></span>' +
+          '<span>Email <b>' + escapeHtml(p.email || 'â€”') + '</b></span>' +
+          '<span>Registered <b>' + new Date(p.registeredAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</b></span>' +
+        '</div>' +
+      '</div>'
+    )).join('');
+  }
+
+  function loadPatients() {
+    fetch('https://s20zb4zf-3000.inc1.devtunnels.ms/api/patients', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        knownPatients = Array.isArray(data.patients) ? data.patients : [];
+        renderPatients();
+      })
+      .catch(() => {});
+  }
+
+  function setQrStatus(state, text) {
+    const el = $('#qrStatus');
+    el.className = 'qr-status ' + state;
+    el.innerHTML = '<i></i>' + text;
+    const chip = $('#connectionChip');
+    chip.className = 'status-chip' + (state === 'ready' ? '' : state === 'error' ? ' critical' : ' warning');
+    chip.innerHTML = '<i></i>' + (state === 'ready' ? 'Ready to scan' : text);
+  }
+
+  function renderQr(url) {
+    if (qrRendered) return;
+    if (typeof QRCode === 'undefined') {
+      $('#qrcode').innerHTML = '<div class="qr-placeholder">QR library could not load.<br>Open <b>' + escapeHtml(url || 'the registration link') + '</b> on the phone.</div>';
+      return;
+    }
+    $('#qrcode').innerHTML = '';
+    new QRCode($('#qrcode'), {
+      text: url,
+      width: 280,
+      height: 280,
+      colorDark: '#1d1b20',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+    qrRendered = true;
+  }
+
+  function useUrl(url, isTunnel) {
+    if (!url) return;
+    currentUrl = url;
+    $('#regUrl').textContent = url + '/register.html';
+    $('#urlBox').hidden = false;
+    $('#qrLinks').hidden = false;
+    $('#openForm').href = url + '/register.html';
+    renderQr(url + '/register.html');
+    if (isTunnel) {
+      setQrStatus('ready', 'Ready to scan');
+      $('#tunnelNote').textContent = 'Secure public link active. The phone can be on mobile data â€” no shared Wi-Fi needed.';
+    } else {
+      setQrStatus('waiting', 'Local link only');
+      $('#tunnelNote').textContent = 'Public tunnel is unavailable. This fallback link only works on the same network as this PC.';
+    }
+  }
+
+  function checkConfig() {
+    fetch('https://s20zb4zf-3000.inc1.devtunnels.ms/api/config', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((config) => {
+        if (config.publicUrl) {
+          useUrl(config.publicUrl, true);
+          return;
+        }
+        if (config.tunnelStatus === 'starting') {
+          $('#tunnelNote').textContent = 'Starting a secure public link. This usually takes a few secondsâ€¦';
+          setQrStatus('waiting', 'Starting secure linkâ€¦');
+          setTimeout(checkConfig, 2000);
+          return;
+        }
+        if (config.tunnelStatus === 'ready' && config.publicUrl) {
+          useUrl(config.publicUrl, true);
+          return;
+        }
+        if (config.lanUrl) {
+          useUrl(config.lanUrl, false);
+          $('#tunnelNote').textContent = 'Public tunnel could not start. Fallback local link: both devices must share the same Wi-Fi.';
+          return;
+        }
+        setQrStatus('error', 'Registration link unavailable');
+        $('#tunnelNote').textContent = 'Start the demo with start-demo.bat and keep the server running.';
+      })
+      .catch(() => {
+        setQrStatus('error', 'Server not reachable');
+        $('#tunnelNote').textContent = 'The registration server is not running. Start start-demo.bat again.';
+        setTimeout(checkConfig, 3000);
+      });
+  }
+
+  $('#copyUrl').addEventListener('click', () => {
+    if (!currentUrl) return;
+    const url = currentUrl + '/register.html';
+    navigator.clipboard.writeText(url).then(() => toast('Registration link copied')).catch(() => {
+      window.prompt('Copy this link', url);
+    });
+  });
+
+  try {
+    const events = new EventSource('https://s20zb4zf-3000.inc1.devtunnels.ms/api/events');
+    events.addEventListener('patient', (event) => {
+      try {
+        const patient = JSON.parse(event.data);
+        knownPatients.unshift(patient);
+        renderPatients();
+        setQrStatus('ready', 'Registration received');
+        $('#connectionChip').className = 'status-chip';
+        $('#connectionChip').innerHTML = '<i></i>New patient registered';
+        setTimeout(() => setQrStatus('ready', 'Ready to scan'), 2600);
+      } catch (err) { /* ignore */ }
+    });
+  } catch (err) { /* polling fallback below */ }
+
+  setInterval(loadPatients, 5000);
+  $('#today').textContent = new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  loadPatients();
+  checkConfig();
+})();
+</script>
+</body>
+</html>

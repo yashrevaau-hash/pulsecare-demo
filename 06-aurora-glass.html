@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · Aurora Glass</title>
+<style>
+  :root {
+    --text: #eef2ff;
+    --muted: rgba(226, 232, 240, .58);
+    --faint: rgba(226, 232, 240, .38);
+    --line: rgba(255,255,255,.12);
+    --glass: rgba(255,255,255,.065);
+    --glass-strong: rgba(255,255,255,.09);
+    --mint: #6ee7b7;
+    --cyan: #67e8f9;
+    --lav: #c4b5fd;
+    --pink: #f0abfc;
+    --amber: #fbbf24;
+    --red: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: #08091a;
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  .aurora { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .aurora::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.55) .6px, transparent .6px);
+    background-size: 34px 34px; opacity: .08;
+    mask-image: radial-gradient(circle at 50% 20%, #000, transparent 75%);
+  }
+  .blob { position: absolute; border-radius: 50%; filter: blur(95px); opacity: .48; }
+  .blob.a { width: 640px; height: 640px; left: -180px; top: -220px; background: #5b21b6; animation: floatA 20s ease-in-out infinite alternate; }
+  .blob.b { width: 540px; height: 540px; right: -140px; top: -100px; background: #0e7490; opacity: .4; animation: floatB 24s ease-in-out infinite alternate; }
+  .blob.c { width: 500px; height: 500px; left: 32%; bottom: -280px; background: #86198f; opacity: .34; animation: floatA 26s ease-in-out infinite alternate-reverse; }
+  .blob.d { width: 380px; height: 380px; right: 18%; top: 36%; background: #1d4ed8; opacity: .24; animation: floatB 18s ease-in-out infinite alternate; }
+  @keyframes floatA { from { transform: translate(0,0) scale(1); } to { transform: translate(60px, 50px) scale(1.08); } }
+  @keyframes floatB { from { transform: translate(0,0) scale(1); } to { transform: translate(-50px, 70px) scale(1.1); } }
+
+  .app { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 22px 30px 40px; }
+  a { color: inherit; }
+
+  .top { display: flex; align-items: center; gap: 22px; height: 58px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+    background: conic-gradient(from 210deg, #6ee7b7, #67e8f9, #c4b5fd, #f0abfc, #6ee7b7);
+    box-shadow: 0 0 26px rgba(167,139,250,.28);
+  }
+  .brand-mark span {
+    width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+    background: #0a0b1e; color: #d9e7ff; font-size: 15px; font-weight: 500;
+  }
+  .brand-name { font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
+  .brand-name em { font-style: normal; background: linear-gradient(90deg, #6ee7b7, #67e8f9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .top-nav { display: flex; gap: 4px; margin-left: 14px; }
+  .top-nav a {
+    text-decoration: none; font-size: 11px; color: var(--muted); padding: 7px 11px;
+    border-radius: 8px; transition: all .15s;
+  }
+  .top-nav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+  .top-nav a.active { color: #eaf6ff; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .live-pill { display: flex; align-items: center; gap: 7px; font-size: 9px; letter-spacing: .09em; text-transform: uppercase; color: #a7f3d0; background: rgba(110,231,183,.08); border: 1px solid rgba(110,231,183,.2); border-radius: 999px; padding: 6px 10px; white-space: nowrap; }
+  .live-pill i { width: 5px; height: 5px; background: #6ee7b7; border-radius: 50%; box-shadow: 0 0 9px #6ee7b7; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+  .clock { font-size: 11.5px; color: #dbe6ff; font-variant-numeric: tabular-nums; letter-spacing: .05em; white-space: nowrap; }
+  .demo { display: flex; align-items: center; gap: 2px; background: rgba(255,255,255,.055); border: 1px solid var(--line); border-radius: 10px; padding: 3px; backdrop-filter: blur(14px); }
+  .demo-label { font-size: 7.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--faint); padding: 0 5px; }
+  .demo button {
+    border: 0; background: transparent; font-family: inherit; font-size: 9px; font-weight: 600;
+    color: rgba(226,232,240,.48); border-radius: 7px; padding: 6px 8px; cursor: pointer; transition: all .16s;
+  }
+  .demo button:hover { color: #fff; }
+  .demo button.active { background: rgba(255,255,255,.14); color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(145deg, rgba(196,181,253,.35), rgba(103,232,249,.2));
+    border: 1px solid rgba(255,255,255,.2); color: #f3f6ff; font-size: 10px; font-weight: 700;
+  }
+
+  .glass {
+    background: linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.035));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 22px 50px rgba(3, 4, 20, .33), inset 0 1px 0 rgba(255,255,255,.08);
+    position: relative; overflow: hidden;
+  }
+  .glass::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+    opacity: .7;
+  }
+
+  .patient { display: flex; align-items: center; gap: 18px; padding: 16px 19px; margin-top: 10px; }
+  .p-avatar {
+    width: 53px; height: 53px; border-radius: 17px; flex: none; position: relative;
+    display: grid; place-items: center; font-size: 16px; font-weight: 700; color: #f8fbff;
+    background: linear-gradient(145deg, rgba(167,139,250,.5), rgba(34,211,238,.32));
+    border: 1px solid rgba(255,255,255,.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 22px rgba(124,58,237,.18);
+  }
+  .p-avatar i { position: absolute; right: -2px; bottom: -2px; width: 13px; height: 13px; border-radius: 50%; background: #6ee7b7; border: 2.5px solid #0a0b1e; box-shadow: 0 0 10px rgba(110,231,183,.8); }
+  .p-name .eyebrow { font-size: 8px; letter-spacing: .16em; text-transform: uppercase; color: rgba(196,181,253,.75); font-weight: 700; }
+  .p-name h1 { font-size: 22px; margin: 3px 0 2px; font-weight: 650; letter-spacing: -.02em; }
+  .p-name p { margin: 0; font-size: 10.5px; color: var(--muted); }
+  .p-meta { display: flex; align-items: center; gap: 22px; margin-left: auto; padding-left: 20px; }
+  .p-meta .item { border-left: 1px solid rgba(255,255,255,.1); padding-left: 20px; }
+  .p-meta .item:first-child { border-left: 0; padding-left: 0; }
+  .p-meta .item span { display: block; font-size: 7.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 3px; }
+  .p-meta .item b { font-size: 11px; font-weight: 550; color: rgba(238,242,255,.86); }
+  .overall {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 999px;
+    font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+    color: #a7f3d0; background: rgba(110,231,183,.1); border: 1px solid rgba(110,231,183,.25);
+  }
+  .overall i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+  .overall.warning { color: #fde68a; background: rgba(251,191,36,.1); border-color: rgba(251,191,36,.28); }
+  .overall.critical { color: #fecdd3; background: rgba(251,113,133,.12); border-color: rgba(251,113,133,.32); }
+
+  .alert {
+    display: flex; align-items: center; gap: 12px; margin-top: 13px; padding: 11px 16px;
+    border-radius: 14px; border: 1px solid rgba(251,191,36,.3);
+    background: linear-gradient(90deg, rgba(120,53,15,.34), rgba(255,255,255,.04));
+    color: #fde68a; font-size: 10.5px; line-height: 1.5;
+    backdrop-filter: blur(16px);
+  }
+  .alert[hidden] { display: none; }
+  .alert.critical { border-color: rgba(251,113,133,.4); background: linear-gradient(90deg, rgba(127,29,29,.4), rgba(255,255,255,.04)); color: #fecdd3; }
+  .alert .glyph { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 8px; border: 1px solid currentColor; font-weight: 700; font-size: 12px; opacity: .85; }
+  .alert b { font-weight: 650; }
+  .alert .note { color: inherit; opacity: .68; }
+  .alert time { margin-left: auto; font-size: 8.5px; opacity: .45; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .vitals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-top: 15px; }
+  .vital { padding: 17px 19px 12px; min-height: 208px; transition: border-color .3s, box-shadow .3s; }
+  .vital .glow {
+    position: absolute; width: 160px; height: 160px; right: -60px; top: -80px; border-radius: 50%;
+    background: var(--glow, #6ee7b7); opacity: .12; filter: blur(38px); pointer-events: none;
+  }
+  .vital.warning { border-color: rgba(251,191,36,.36); box-shadow: 0 22px 50px rgba(3,4,20,.3), 0 0 32px rgba(251,191,36,.06); }
+  .vital.critical { border-color: rgba(251,113,133,.42); box-shadow: 0 22px 50px rgba(3,4,20,.3), 0 0 32px rgba(251,113,133,.08); }
+  .v-head { display: flex; align-items: center; gap: 8px; }
+  .v-icon { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); color: var(--accent); }
+  .v-icon svg { width: 13px; height: 13px; }
+  .v-label { font-size: 9.5px; letter-spacing: .07em; text-transform: uppercase; color: rgba(226,232,240,.66); font-weight: 650; }
+  .v-unit { margin-left: auto; font-size: 8px; color: var(--faint); letter-spacing: .06em; }
+  .v-value { display: flex; align-items: baseline; gap: 7px; margin: 9px 0 2px; }
+  .v-value .num {
+    font-size: 47px; line-height: 1; font-weight: 600; letter-spacing: -.045em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(120deg, var(--accent), var(--accent-2, var(--accent)));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .vital.warning .v-value .num { background: linear-gradient(120deg, #fde68a, #fbbf24); -webkit-background-clip: text; background-clip: text; }
+  .vital.critical .v-value .num { background: linear-gradient(120deg, #fecdd3, #fb7185); -webkit-background-clip: text; background-clip: text; }
+  .v-state { display: inline-flex; align-items: center; gap: 5px; margin: 2px 0 3px; font-size: 8.5px; color: rgba(167,243,208,.8); }
+  .v-state i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px currentColor; }
+  .vital.warning .v-state { color: #fcd34d; }
+  .vital.critical .v-state { color: #fda4af; }
+  .v-spark { display: block; width: 100%; height: 47px; margin-top: 4px; }
+  .v-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,.07); margin-top: 7px; padding-top: 7px; font-size: 7.8px; color: var(--faint); letter-spacing: .03em; }
+  .v-foot b { color: rgba(226,232,240,.58); font-weight: 500; }
+
+  .lower { display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(300px, .8fr); gap: 15px; margin-top: 15px; }
+  .chart-card { padding: 0 0 10px; }
+  .card-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 19px 0; }
+  .card-title { font-size: 12px; font-weight: 650; letter-spacing: -.005em; }
+  .card-sub { font-size: 8.5px; color: var(--faint); margin-top: 3px; }
+  .chart-legend { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 7.5px; color: var(--faint); padding-top: 2px; }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .chart-legend .line { width: 14px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #6ee7b7, #67e8f9); }
+  .chart-legend .band { width: 14px; height: 7px; border-radius: 2px; background: rgba(110,231,183,.1); border: 1px dashed rgba(110,231,183,.25); }
+  .chart-area { padding: 2px 7px 0 0; }
+  #trendChart { width: 100%; height: 217px; display: block; }
+  .chart-stats { display: flex; gap: 0; border-top: 1px solid rgba(255,255,255,.07); margin: 0 19px; padding-top: 9px; }
+  .chart-stats div { flex: 1; border-right: 1px solid rgba(255,255,255,.07); padding-left: 13px; }
+  .chart-stats div:first-child { padding-left: 0; }
+  .chart-stats div:last-child { border: 0; }
+  .chart-stats span { display: block; font-size: 7px; letter-spacing: .11em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+  .chart-stats b { font-size: 10.5px; font-weight: 500; color: rgba(238,242,255,.8); font-variant-numeric: tabular-nums; }
+  .chart-stats b small { font-size: 7.5px; color: var(--faint); margin-left: 2px; font-weight: 400; }
+
+  .side { display: flex; flex-direction: column; gap: 15px; }
+  .thresh-card { padding-bottom: 11px; }
+  .thresh-list { padding: 8px 19px 0; display: flex; flex-direction: column; gap: 4px; }
+  .g-row { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .g-row:last-child { border: 0; }
+  .g-top { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+  .g-top i { width: 5px; height: 5px; border-radius: 50%; background: var(--gc, #6ee7b7); }
+  .g-top span { font-size: 9px; color: rgba(226,232,240,.6); }
+  .g-top b { margin-left: auto; font-size: 8.5px; font-weight: 500; color: rgba(238,242,255,.8); font-variant-numeric: tabular-nums; }
+  .g-track { height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); position: relative; }
+  .g-zone { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, rgba(110,231,183,.2), rgba(103,232,249,.2)); left: 22%; width: 46%; }
+  .g-pin { position: absolute; top: -2.5px; width: 8px; height: 8px; border-radius: 50%; background: var(--gc, #6ee7b7); box-shadow: 0 0 8px var(--gc, #6ee7b7); transform: translateX(-4px); transition: left .4s; }
+  .g-scale { display: flex; justify-content: space-between; font-size: 6.5px; color: rgba(226,232,240,.28); margin-top: 4px; letter-spacing: .05em; }
+  .debounce { margin: 8px 19px 0; font-size: 7.8px; line-height: 1.5; color: var(--faint); }
+
+  .events { flex: 1; padding-bottom: 7px; }
+  .ev-list { list-style: none; margin: 5px 0 0; padding: 0 19px; }
+  .ev { display: grid; grid-template-columns: 49px 7px 1fr; gap: 7px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 8.5px; line-height: 1.4; color: rgba(226,232,240,.5); }
+  .ev:last-child { border: 0; }
+  .ev time { font-size: 7.5px; color: var(--faint); font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .ev .dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(196,181,253,.6); margin-top: 4px; }
+  .ev.warning { color: #fde68a; }
+  .ev.warning .dot { background: #fbbf24; box-shadow: 0 0 6px rgba(251,191,36,.6); }
+  .ev.critical { color: #fecdd3; }
+  .ev.critical .dot { background: #fb7185; box-shadow: 0 0 6px rgba(251,113,133,.7); }
+  .ev.success { color: rgba(167,243,208,.7); }
+  .ev.success .dot { background: #6ee7b7; }
+
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 18px; color: rgba(226,232,240,.28); font-size: 8.5px; letter-spacing: .02em; }
+
+  @media (max-width: 1020px) {
+    .top-nav { display: none; }
+    .p-meta .item:nth-child(3) { display: none; }
+    .lower { grid-template-columns: 1fr; }
+    .side { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 760px) {
+    .app { padding: 14px 15px 30px; }
+    .top { flex-wrap: wrap; height: auto; gap: 10px; }
+    .top-right { margin-left: 0; flex-wrap: wrap; }
+    .live-pill { display: none; }
+    .patient { flex-wrap: wrap; }
+    .p-meta { margin-left: 0; width: 100%; padding: 10px 0 0; border-top: 1px solid rgba(255,255,255,.08); }
+    .overall { margin-left: auto; }
+    .vitals { grid-template-columns: 1fr; }
+    .side { grid-template-columns: 1fr; }
+    .chart-legend { display: none; }
+    .alert .note, .alert time { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .blob { animation: none; }
+    .live-pill i { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="aurora">
+  <div class="blob a"></div>
+  <div class="blob b"></div>
+  <div class="blob c"></div>
+  <div class="blob d"></div>
+</div>
+
+<div class="app">
+  <header class="top">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><span>✚</span></span>
+      <span class="brand-name">Aura<em>Care</em></span>
+    </a>
+    <nav class="top-nav">
+      <a href="#" class="active">Monitor</a>
+      <a href="#">Trends</a>
+      <a href="#">Alerts</a>
+      <a href="#">Records</a>
+    </nav>
+    <div class="top-right">
+      <span class="live-pill"><i></i>Live monitoring</span>
+      <span class="clock" id="clock">--:--:--</span>
+      <div class="demo" role="group" aria-label="Demo scenario">
+        <span class="demo-label">Demo</span>
+        <button data-mode="normal">Normal</button>
+        <button data-mode="warning">Warning</button>
+        <button data-mode="critical">Critical</button>
+      </div>
+      <div class="avatar">JD</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="glass patient">
+      <div class="p-avatar">JD<i></i></div>
+      <div class="p-name">
+        <div class="eyebrow">Patient · ICU-03 · Bed 3</div>
+        <h1>Jane Doe</h1>
+        <p>PT-0042 &nbsp;·&nbsp; 58 years, female &nbsp;·&nbsp; post-op day 2</p>
+      </div>
+      <div class="p-meta">
+        <div class="item"><span>Attending</span><b>Dr. A. Mehta</b></div>
+        <div class="item"><span>Sensor hub</span><b>ESP32 · A7</b></div>
+        <div class="item"><span>Admitted</span><b>Dec 09</b></div>
+        <span class="overall" id="overallPill"><i></i>Stable</span>
+      </div>
+    </section>
+
+    <div class="alert" id="alertBanner" hidden>
+      <span class="glyph">!</span>
+      <span><b id="alertTitle">Warning</b> <span class="note" id="alertNote">One or more readings are outside the normal band.</span></span>
+      <time id="alertTime"></time>
+    </div>
+
+    <section class="vitals">
+      <article class="glass vital" data-vital="hr" style="--accent:#6ee7b7; --accent-2:#67e8f9; --glow:#6ee7b7; --gc:#6ee7b7;">
+        <div class="glow"></div>
+        <div class="v-head">
+          <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20.8 5.7a5.2 5.2 0 00-7.4 0L12 7.1l-1.4-1.4a5.2 5.2 0 10-7.4 7.4L12 21.6l8.8-8.5a5.2 5.2 0 000-7.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="v-label">Heart rate</span>
+          <span class="v-unit">bpm</span>
+        </div>
+        <div class="v-value"><span class="num" id="hrVal">--</span></div>
+        <div class="v-state"><i></i><span id="hrState">Within normal range</span></div>
+        <canvas class="v-spark" id="hrSpark"></canvas>
+        <div class="v-foot"><span>normal <b>60–100</b></span><span id="hrDelta">steady · 10s</span></div>
+      </article>
+
+      <article class="glass vital" data-vital="spo2" style="--accent:#67e8f9; --accent-2:#818cf8; --glow:#67e8f9; --gc:#67e8f9;">
+        <div class="glow"></div>
+        <div class="v-head">
+          <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6.6 6 11a6 6 0 11-12 0c0-4.4 6-11 6-11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15.5a3.2 3.2 0 003 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <span class="v-label">Blood oxygen</span>
+          <span class="v-unit">% SpO₂</span>
+        </div>
+        <div class="v-value"><span class="num" id="spo2Val">--</span></div>
+        <div class="v-state"><i></i><span id="spo2State">Within normal range</span></div>
+        <canvas class="v-spark" id="spo2Spark"></canvas>
+        <div class="v-foot"><span>normal <b>95–100</b></span><span id="spo2Delta">steady · 10s</span></div>
+      </article>
+
+      <article class="glass vital" data-vital="temp" style="--accent:#f0abfc; --accent-2:#fbbf24; --glow:#f0abfc; --gc:#f0abfc;">
+        <div class="glow"></div>
+        <div class="v-head">
+          <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span class="v-label">Body temp</span>
+          <span class="v-unit">°F</span>
+        </div>
+        <div class="v-value"><span class="num" id="tempVal">--</span></div>
+        <div class="v-state"><i></i><span id="tempState">Within normal range</span></div>
+        <canvas class="v-spark" id="tempSpark"></canvas>
+        <div class="v-foot"><span>normal <b>97–99</b></span><span id="tempDelta">steady · 10s</span></div>
+      </article>
+    </section>
+
+    <section class="lower">
+      <article class="glass chart-card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Heart rate over time</div>
+            <div class="card-sub">Aurora stream · last 48 seconds · 1 Hz</div>
+          </div>
+          <div class="chart-legend">
+            <span><i class="line"></i>heart rate</span>
+            <span><i class="band"></i>normal band</span>
+          </div>
+        </div>
+        <div class="chart-area"><canvas id="trendChart"></canvas></div>
+        <div class="chart-stats">
+          <div><span>Average</span><b id="avg">--<small>bpm</small></b></div>
+          <div><span>Low</span><b id="min">--<small>bpm</small></b></div>
+          <div><span>High</span><b id="max">--<small>bpm</small></b></div>
+          <div><span>Transfer</span><b>1 Hz<small>· encrypted</small></b></div>
+        </div>
+      </article>
+
+      <aside class="side">
+        <article class="glass thresh-card">
+          <div class="card-head">
+            <div><div class="card-title">Thresholds</div><div class="card-sub">Personalised alarm bands</div></div>
+            <span class="live-pill" style="padding:4px 7px;font-size:7px;"><i></i>armed</span>
+          </div>
+          <div class="thresh-list">
+            <div class="g-row" style="--gc:#6ee7b7">
+              <div class="g-top"><i></i><span>Heart rate</span><b id="g-hr">--</b></div>
+              <div class="g-track"><span class="g-zone"></span><span class="g-pin" id="pin-hr"></span></div>
+              <div class="g-scale"><span>40</span><span>60–100</span><span>160</span></div>
+            </div>
+            <div class="g-row" style="--gc:#67e8f9">
+              <div class="g-top"><i></i><span>Blood oxygen</span><b id="g-spo2">--</b></div>
+              <div class="g-track"><span class="g-zone" style="left:50%;width:40%"></span><span class="g-pin" id="pin-spo2"></span></div>
+              <div class="g-scale"><span>84</span><span>95–100</span><span>100</span></div>
+            </div>
+            <div class="g-row" style="--gc:#f0abfc">
+              <div class="g-top"><i></i><span>Temperature</span><b id="g-temp">--</b></div>
+              <div class="g-track"><span class="g-zone" style="left:25%;width:50%"></span><span class="g-pin" id="pin-temp"></span></div>
+              <div class="g-scale"><span>94</span><span>97–99</span><span>106</span></div>
+            </div>
+          </div>
+          <div class="debounce">Alarm sounds after 3s of an abnormal reading. Values and pins update live.</div>
+        </article>
+
+        <article class="glass events">
+          <div class="card-head">
+            <div class="card-title">Event stream</div>
+            <span class="live-pill" style="padding:4px 7px;font-size:7px;"><i></i>live</span>
+          </div>
+          <ul class="ev-list" id="eventList"></ul>
+        </article>
+      </aside>
+    </section>
+
+    <footer class="foot">
+      <span>AuraCare · patient health monitoring · concept 06</span>
+      <span>simulated telemetry · fictional patient · not for clinical use</span>
+    </footer>
+  </main>
+</div>
+
+<script src="sim.js"></script>
+<script>
+(function () {
+  const $ = (sel) => document.querySelector(sel);
+  const base = { hr: '#6ee7b7', spo2: '#67e8f9', temp: '#f0abfc' };
+  let latest = null;
+
+  function fit(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawSpark(canvas, data, color) {
+    const { ctx, w, h } = fit(canvas);
+    const pad = 2;
+    const min = Math.min.apply(null, data);
+    const max = Math.max.apply(null, data);
+    const span = Math.max(max - min, .8);
+    const pts = data.map((v, i) => [
+      pad + (i / (data.length - 1)) * (w - pad * 2),
+      h - pad - ((v - min) / span) * (h - pad * 2)
+    ]);
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, color + '3d');
+    grad.addColorStop(1, color + '00');
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], h);
+    pts.forEach((p) => ctx.lineTo(p[0], p[1]));
+    ctx.lineTo(pts[pts.length - 1][0], h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.7;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 7;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  function drawChart(s) {
+    const canvas = $('#trendChart');
+    const { ctx, w, h } = fit(canvas);
+    const data = s.history.hr;
+    const padL = 30, padR = 10, padT = 12, padB = 19;
+    const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+    const yMin = 45, yMax = 160;
+    const X = (i) => x0 + (i / (data.length - 1)) * (x1 - x0);
+    const Y = (v) => y0 + (1 - (v - yMin) / (yMax - yMin)) * (y1 - y0);
+    const abnormal = s.status.hr.level !== 'normal';
+    const line = abnormal ? (s.status.hr.level === 'critical' ? '#fb7185' : '#fbbf24') : '#6ee7b7';
+    const line2 = abnormal ? line : '#67e8f9';
+
+    ctx.font = '8px "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(226,232,240,.3)';
+    ctx.textAlign = 'right';
+    [50, 100, 150].forEach((val) => {
+      ctx.fillText(String(val), x0 - 7, Y(val) + 3);
+      ctx.strokeStyle = 'rgba(255,255,255,.05)';
+      ctx.beginPath(); ctx.moveTo(x0, Y(val)); ctx.lineTo(x1, Y(val)); ctx.stroke();
+    });
+
+    const bandGrad = ctx.createLinearGradient(x0, 0, x1, 0);
+    bandGrad.addColorStop(0, 'rgba(110,231,183,.04)');
+    bandGrad.addColorStop(1, 'rgba(103,232,249,.08)');
+    ctx.fillStyle = bandGrad;
+    ctx.fillRect(x0, Y(100), x1 - x0, Y(60) - Y(100));
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(110,231,183,.2)';
+    [60, 100].forEach((v) => {
+      ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    const pts = data.map((v, i) => [X(i), Y(v)]);
+    const grad = ctx.createLinearGradient(0, y0, 0, y1);
+    grad.addColorStop(0, 'rgba(110,231,183,.22)');
+    grad.addColorStop(.55, 'rgba(103,232,249,.06)');
+    grad.addColorStop(1, 'rgba(103,232,249,0)');
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], y1);
+    pts.forEach((p) => ctx.lineTo(p[0], p[1]));
+    ctx.lineTo(pts[pts.length - 1][0], y1);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    const strokeGrad = ctx.createLinearGradient(x0, 0, x1, 0);
+    strokeGrad.addColorStop(0, line);
+    strokeGrad.addColorStop(1, line2);
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.strokeStyle = strokeGrad;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.shadowColor = line;
+    ctx.shadowBlur = 8;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    const last = pts[pts.length - 1];
+    const glow = ctx.createRadialGradient(last[0], last[1], 0, last[0], last[1], 12);
+    glow.addColorStop(0, line + 'aa');
+    glow.addColorStop(1, line + '00');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(last[0], last[1], 12, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(last[0], last[1], 2.7, 0, Math.PI * 2); ctx.fillStyle = line2; ctx.fill();
+
+    ctx.fillStyle = 'rgba(226,232,240,.3)';
+    ctx.textAlign = 'left';
+    ctx.fillText('48s ago', x0, h - 4);
+    ctx.textAlign = 'right';
+    ctx.fillText('now', x1, h - 4);
+  }
+
+  function deltaText(key, data) {
+    const diff = data[data.length - 1] - data[Math.max(0, data.length - 11)];
+    const threshold = key === 'temp' ? .15 : key === 'spo2' ? .6 : 1.4;
+    if (Math.abs(diff) < threshold) return 'steady · 10s';
+    const abs = key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff));
+    return (diff > 0 ? '↑ ' : '↓ ') + abs + ' · 10s';
+  }
+
+  function updateVital(key, s) {
+    const st = s.status[key];
+    const card = document.querySelector('[data-vital="' + key + '"]');
+    card.classList.toggle('warning', st.level === 'warning');
+    card.classList.toggle('critical', st.level === 'critical');
+    $('#' + key + 'Val').textContent = key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key]);
+    $('#' + key + 'State').textContent = st.level === 'normal' ? 'Within normal range' : st.level === 'warning' ? 'Outside normal band' : 'Critical — check patient';
+    $('#' + key + 'Delta').textContent = deltaText(key, s.history[key]);
+    const color = st.level === 'critical' ? '#fb7185' : st.level === 'warning' ? '#fbbf24' : base[key];
+    drawSpark($('#' + key + 'Spark'), s.history[key], color);
+    $('#g-' + key).textContent = (key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key])) + (key === 'hr' ? ' bpm' : key === 'spo2' ? ' %' : ' °F');
+    const ranges = { hr: [40, 160], spo2: [84, 100], temp: [94, 106] };
+    const pct = Math.max(1, Math.min(99, ((s.values[key] - ranges[key][0]) / (ranges[key][1] - ranges[key][0])) * 100));
+    $('#pin-' + key).style.left = pct + '%';
+  }
+
+  function updateAlert(s) {
+    const pill = $('#overallPill');
+    pill.className = 'overall' + (s.overall.level === 'normal' ? '' : ' ' + s.overall.level);
+    pill.innerHTML = '<i></i>' + s.overall.label;
+    const alert = $('#alertBanner');
+    if (s.overall.level === 'normal') { alert.hidden = true; return; }
+    alert.hidden = false;
+    alert.className = 'alert' + (s.overall.level === 'critical' ? ' critical' : '');
+    $('#alertTitle').textContent = s.overall.level === 'critical' ? 'Critical reading — check patient now.' : 'Reading outside the normal band.';
+    $('#alertNote').textContent = s.overall.level === 'critical'
+      ? 'Alarm is active. Verify sensors and attend to the patient.'
+      : 'Monitoring closely. Alarm arms after 3 seconds.';
+    $('#alertTime').textContent = VitalsSim.formatTime(s.now);
+  }
+
+  function updateEvents(s) {
+    $('#eventList').innerHTML = s.events.slice(0, 4).map((e) => (
+      '<li class="ev ' + e.kind + '">' +
+        '<time>' + VitalsSim.formatTime(e.at).replace(/\s?[AP]M$/i, '') + '</time>' +
+        '<span class="dot"></span><span>' + e.text + '</span>' +
+      '</li>'
+    )).join('');
+  }
+
+  function render(s) {
+    latest = s;
+    $('#clock').textContent = VitalsSim.formatTime(s.now);
+    ['hr', 'spo2', 'temp'].forEach((key) => updateVital(key, s));
+    updateAlert(s);
+    updateEvents(s);
+    drawChart(s);
+    const data = s.history.hr;
+    const avg = Math.round(data.reduce((a, b) => a + b, 0) / data.length);
+    $('#avg').innerHTML = avg + '<small>bpm</small>';
+    $('#min').innerHTML = Math.round(Math.min.apply(null, data)) + '<small>bpm</small>';
+    $('#max').innerHTML = Math.round(Math.max.apply(null, data)) + '<small>bpm</small>';
+  }
+
+  window.addEventListener('resize', () => { if (latest) drawChart(latest); });
+  VitalsSim.subscribe(render);
+})();
+</script>
+</body>
+</html>
