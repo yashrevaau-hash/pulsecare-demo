@@ -373,7 +373,7 @@
     if (readingBattery !== null) battery = Math.max(0, Math.min(100, readingBattery <= 1 ? readingBattery * 100 : readingBattery));
     else if (first) battery = 100;
 
-    if (!finger || !hasVitals) {
+    if (!hasVitals) {
       contact = false;
       idle = false;
       values.hr = 0;
