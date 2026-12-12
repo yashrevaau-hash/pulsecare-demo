@@ -617,8 +617,8 @@
 
 <button class="fab" aria-label="Add a clinical note"><span>＋</span>Add note</button>
 
-<script src="sim.js?v=6"></script>
-<script src="active-patient.js?v=6"></script>
+<script src="sim.js?v=7"></script>
+<script src="active-patient.js?v=7"></script>
 <script>
 (function () {
   const $ = (sel) => document.querySelector(sel);
@@ -1099,7 +1099,7 @@
     };
   })();
 
-  function updateActivePatient(patient, sensor) {
+  function updateActivePatient(patient, sensor, external) {
     if (!patient) {
       $('#activeAvatar').textContent = '—';
       $('#activeName').textContent = 'No patient yet';
@@ -1125,6 +1125,9 @@
     if (patient.allergies && patient.allergies !== '—') {
       allergyChip.textContent = 'Allergy: ' + patient.allergies;
       allergyChip.className = 'chip allergy';
+    } else if (external) {
+      allergyChip.textContent = 'Live sensor';
+      allergyChip.className = 'chip tonal';
     } else if (sensor) {
       allergyChip.textContent = 'Simulated demo feed';
       allergyChip.className = 'chip tonal';
@@ -1167,7 +1170,7 @@
         ? (s.idleReason === 'no-sensor' ? 'Sensor not connected · telemetry idle' : 'No patient · telemetry idle')
         : 'Telemetry connected · debounce 3s';
     }
-    updateActivePatient(s.patient, s.sensor);
+    updateActivePatient(s.patient, s.sensor, s.external);
     ['hr', 'spo2', 'temp'].forEach((key) => updateVital(key, s));
     updateStatus(s);
     buzzer.setLevel(s.overall.level);

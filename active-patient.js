@@ -86,7 +86,7 @@
         '<span>Phone <b>' + esc(patient.phone || '—') + '</b></span>' +
         '<span>Email <b>' + esc(patient.email || '—') + '</b></span>' +
         '<span>Room <b>' + esc(patient.room) + '</b></span>' +
-        '<span>Feed <b>' + (VitalsSim.sensor ? 'Simulated · demo' : 'Sensor not connected') + '</b></span>' +
+        '<span>Feed <b>' + (VitalsSim.external ? 'Live sensor' : VitalsSim.sensor ? 'Simulated · demo' : 'Sensor not connected') + '</b></span>' +
         '<span>Registered <b>' + relative(patient.registeredAt) + '</b></span>' +
         '<span>Attending <b>' + esc(patient.doctor || '—') + '</b></span>' +
       '</div>' +
@@ -168,10 +168,11 @@
   if (prev) prev.addEventListener('click', () => step(-1));
   if (next) next.addEventListener('click', () => step(1));
 
-  let lastSensorState = null;
+  let lastFeedState = null;
   VitalsSim.subscribe((state) => {
-    if (state.sensor === lastSensorState) return;
-    lastSensorState = state.sensor;
+    const feedState = String(state.sensor) + ':' + String(state.external);
+    if (feedState === lastFeedState) return;
+    lastFeedState = feedState;
     renderSwitcher();
   });
 
