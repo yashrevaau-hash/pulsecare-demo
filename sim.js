@@ -1,13 +1,13 @@
-﻿/* VitalsSim â€” shared simulated IoT feed for the dashboard concepts.
+/* VitalsSim — shared simulated IoT feed for the dashboard concepts.
    Starts idle (zero vitals) until a sensor is introduced and a patient is active.
    Replace the update() function with real sensor data when wiring hardware. */
 (function (global) {
   'use strict';
 
   const THRESHOLDS = {
-    hr:   { min: 60, max: 100, unit: 'bpm', label: 'Heart rate', short: 'HR',   normal: '60â€“100' },
-    spo2: { min: 95, max: 100, unit: '%',   label: 'SpOâ‚‚',      short: 'SpOâ‚‚', normal: '95â€“100' },
-    temp: { min: 97, max: 99,  unit: 'Â°F',  label: 'Body temp', short: 'TEMP', normal: '97â€“99' }
+    hr:   { min: 60, max: 100, unit: 'bpm', label: 'Heart rate', short: 'HR',   normal: '60–100' },
+    spo2: { min: 95, max: 100, unit: '%',   label: 'SpO₂',      short: 'SpO₂', normal: '95–100' },
+    temp: { min: 97, max: 99,  unit: '°F',  label: 'Body temp', short: 'TEMP', normal: '97–99' }
   };
 
   const MODE_TARGET = {
@@ -19,7 +19,7 @@
   const MODE_COPY = {
     normal:   { title: 'Normal',   note: 'All vitals within expected range' },
     warning:  { title: 'Warning',  note: 'One or more readings outside the normal band' },
-    critical: { title: 'Critical', note: 'Readings far out of range â€” check patient now' }
+    critical: { title: 'Critical', note: 'Readings far out of range — check patient now' }
   };
 
   const MAX_POINTS = 48;
@@ -134,7 +134,7 @@
         label: noPatient ? 'No patient' : 'No sensor',
         note: noPatient
           ? 'No patient is being monitored. Register a patient to start.'
-          : 'Patient selected. Introduce a sensor to start live monitoring â€” vitals stay at zero until then.'
+          : 'Patient selected. Introduce a sensor to start live monitoring — vitals stay at zero until then.'
       }
     };
   }
@@ -189,7 +189,7 @@
         values.temp = 0;
         fillHistory(0);
         battery = 0;
-        addEvent('Sensor signal lost Â· monitoring paused', 'warning');
+        addEvent('Sensor signal lost · monitoring paused', 'warning');
       }
       emit();
       return;
@@ -215,7 +215,7 @@
 
   function syncButtons() {
     document.querySelectorAll('[data-mode]').forEach((b) => {
-      const active = !idle && b.dataset.mode === mode;
+      const active = !idle && !(external && contact === false) && b.dataset.mode === mode;
       b.classList.toggle('active', active);
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
@@ -230,7 +230,7 @@
   }
 
   function setMode(next) {
-    if (!MODE_TARGET[next] || idle) return;
+    if (!MODE_TARGET[next] || idle || external) return;
     mode = next;
     const base = MODE_TARGET[next];
     const t = {
@@ -248,9 +248,9 @@
     if (next === 'normal') {
       addEvent('All vitals returned to normal range', 'success');
     } else if (next === 'warning') {
-      addEvent(`Warning simulated Â· HR ${Math.round(t.hr)} bpm Â· SpOâ‚‚ ${Math.round(t.spo2)}% Â· TEMP ${t.temp.toFixed(1)}Â°F`, 'warning');
+      addEvent(`Warning simulated · HR ${Math.round(t.hr)} bpm · SpO₂ ${Math.round(t.spo2)}% · TEMP ${t.temp.toFixed(1)}°F`, 'warning');
     } else {
-      addEvent('CRITICAL Â· vitals far out of range Â· check patient now', 'critical');
+      addEvent('CRITICAL · vitals far out of range · check patient now', 'critical');
     }
     emit();
   }
@@ -267,12 +267,15 @@
       temp: (((hash >> 8) % 7) - 3) / 10
     };
     mode = 'normal';
-    events.length = 0;
     if (external) {
       idle = false;
+      if (!events.length) {
+        addEvent(contact === false ? 'Sensor connected · place your finger on the pulse sensor' : 'Receiving live sensor readings', 'info');
+      }
       emit();
       return;
     }
+    events.length = 0;
     if (!sensor) {
       idle = true;
       values.hr = 0;
@@ -281,7 +284,7 @@
       fillHistory(0);
       battery = 0;
       tick = 0;
-      addEvent('Patient selected Â· introduce a sensor to start monitoring', 'info');
+      addEvent('Patient selected · introduce a sensor to start monitoring', 'info');
       emit();
       return;
     }
@@ -291,7 +294,7 @@
     values.spo2 = MODE_TARGET.normal.spo2 + patientOffset.spo2;
     values.temp = MODE_TARGET.normal.temp + patientOffset.temp;
     seedHistory();
-    addEvent('Now monitoring ' + currentPatient.name + ' Â· simulated demo feed', 'info');
+    addEvent('Now monitoring ' + currentPatient.name + ' · simulated demo feed', 'info');
     emit();
   }
 
@@ -301,7 +304,7 @@
     persistSensor();
     if (!currentPatient) {
       idle = true;
-      addEvent('Sensor connected Â· waiting for a patient', 'info');
+      addEvent('Sensor connected · waiting for a patient', 'info');
       emit();
       return;
     }
@@ -313,7 +316,7 @@
     values.spo2 = MODE_TARGET.normal.spo2 + patientOffset.spo2;
     values.temp = MODE_TARGET.normal.temp + patientOffset.temp;
     seedHistory();
-    addEvent('Sensor connected Â· live monitoring started', 'success');
+    addEvent('Sensor connected · live monitoring started', 'success');
     emit();
   }
 
@@ -333,7 +336,7 @@
     fillHistory(0);
     battery = 0;
     tick = 0;
-    addEvent('Sensor disconnected Â· monitoring paused', 'info');
+    addEvent('Sensor disconnected · monitoring paused', 'info');
     emit();
   }
 
@@ -393,7 +396,7 @@
       });
       if (first) events.length = 0;
       if (first || lastContact !== false) {
-        addEvent('Sensor connected Â· place your finger on the pulse sensor', 'info');
+        addEvent('Sensor connected · place your finger on the pulse sensor', 'info');
       }
       lastContact = false;
       emit();
@@ -412,9 +415,9 @@
     });
     if (first) {
       events.length = 0;
-      addEvent('Sensor connected Â· live readings started', 'success');
+      addEvent('Sensor connected · live readings started', 'success');
     } else if (lastContact !== true) {
-      addEvent('Finger detected Â· receiving live vitals', 'success');
+      addEvent('Finger detected · receiving live vitals', 'success');
     }
     lastContact = true;
     emit();

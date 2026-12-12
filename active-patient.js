@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   'use strict';
   const STORAGE_KEY = 'pulsecare-active-patient';
   const $ = (sel) => document.querySelector(sel);
@@ -18,7 +18,7 @@
   }
 
   function relative(dateString) {
-    if (!dateString) return 'â€”';
+    if (!dateString) return '—';
     const diff = Math.max(0, Math.round((Date.now() - new Date(dateString).getTime()) / 1000));
     if (diff < 15) return 'Just now';
     if (diff < 60) return diff + 's ago';
@@ -33,7 +33,7 @@
       age: patient.age,
       sex: patient.gender,
       room: 'Unassigned',
-      condition: 'New registration Â· awaiting sensor',
+      condition: 'New registration · awaiting sensor',
       doctor: 'Dr. A. Mehta',
       blood: patient.bloodGroup,
       allergies: '',
@@ -61,7 +61,7 @@
         body.innerHTML =
           '<div style="grid-column:1/-1;padding:16px 4px;color:#625b71;font-size:13px;line-height:1.5">' +
             '<b style="display:block;font-size:14px;color:#1c1b1f;margin-bottom:2px">No patients registered yet</b>' +
-            'Scan the QR code or use â€œRegister via phoneâ€ to add the first patient. Vitals stay at zero until a patient is registered and a sensor is connected.' +
+            'Scan the QR code or use “Register via phone” to add the first patient. Vitals stay at zero until a patient is registered and a sensor is connected.' +
           '</div>';
       }
       return;
@@ -71,7 +71,7 @@
     if (select) {
       select.disabled = false;
       select.innerHTML = profiles.map((p) => (
-        '<option value="' + esc(p.id) + '">' + esc(p.name) + ' Â· ' + esc(p.id) + '</option>'
+        '<option value="' + esc(p.id) + '">' + esc(p.name) + ' · ' + esc(p.id) + '</option>'
       )).join('');
       select.value = activeId;
     }
@@ -79,18 +79,18 @@
     body.innerHTML =
       '<div class="lr-main">' +
         '<span class="lr-avatar">' + esc(initials(patient.name)) + '</span>' +
-        '<div class="lr-name"><b>' + esc(patient.name) + '</b><span>' + esc(patient.id) + ' Â· ' + esc(patient.age) + ' yrs Â· ' + esc(patient.sex) + ' Â· ' + esc(patient.blood) + '</span></div>' +
+        '<div class="lr-name"><b>' + esc(patient.name) + '</b><span>' + esc(patient.id) + ' · ' + esc(patient.age) + ' yrs · ' + esc(patient.sex) + ' · ' + esc(patient.blood) + '</span></div>' +
         '<span class="lr-badge">' + (patient.isRegistered ? 'Registered' : 'Monitoring') + '</span>' +
       '</div>' +
       '<div class="lr-details">' +
-        '<span>Phone <b>' + esc(patient.phone || 'â€”') + '</b></span>' +
-        '<span>Email <b>' + esc(patient.email || 'â€”') + '</b></span>' +
+        '<span>Phone <b>' + esc(patient.phone || '—') + '</b></span>' +
+        '<span>Email <b>' + esc(patient.email || '—') + '</b></span>' +
         '<span>Room <b>' + esc(patient.room) + '</b></span>' +
-        '<span>Feed <b>' + (VitalsSim.sensor ? 'Simulated Â· demo' : 'Sensor not connected') + '</b></span>' +
+        '<span>Feed <b>' + (VitalsSim.sensor ? 'Simulated · demo' : 'Sensor not connected') + '</b></span>' +
         '<span>Registered <b>' + relative(patient.registeredAt) + '</b></span>' +
-        '<span>Attending <b>' + esc(patient.doctor || 'â€”') + '</b></span>' +
+        '<span>Attending <b>' + esc(patient.doctor || '—') + '</b></span>' +
       '</div>' +
-      '<a class="lr-link" href="vitals.html">Open vitals â†’</a>';
+      '<a class="lr-link" href="vitals.html">Open vitals →</a>';
   }
 
   function activate(id) {

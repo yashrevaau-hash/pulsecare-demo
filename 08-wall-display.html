@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>08 Â· Wall Display</title>
+<title>08 · Wall Display</title>
 <style>
   :root {
     --bg: #04121d;
@@ -196,7 +196,7 @@
       <span class="live-badge"><i></i>LIVE</span>
       <div>
         <div class="patient-name">JANE DOE</div>
-        <div class="patient-sub">ICU-03 Â· Bed 3 Â· PT-0042 Â· 58 F Â· Post-op day 2</div>
+        <div class="patient-sub">ICU-03 · Bed 3 · PT-0042 · 58 F · Post-op day 2</div>
       </div>
     </div>
     <div class="head-right">
@@ -208,15 +208,15 @@
       </div>
       <div class="clock-area">
         <div class="clock" id="clock">--:--<small id="seconds">:--</small></div>
-        <div class="date" id="date">Today Â· Ward 3</div>
+        <div class="date" id="date">Today · Ward 3</div>
       </div>
     </div>
   </header>
 
   <div class="alert-bar" id="alertBar" aria-live="polite">
-    <span class="ic" id="alertIcon">âœ“</span>
+    <span class="ic" id="alertIcon">✓</span>
     <span class="main" id="alertMain">ALL VITALS STABLE</span>
-    <span class="note" id="alertNote">Readings within normal limits Â· no action required</span>
+    <span class="note" id="alertNote">Readings within normal limits · no action required</span>
     <span class="right">Updated <b id="alertTime">--:--:--</b></span>
   </div>
 
@@ -225,11 +225,11 @@
       <div class="v-head">
         <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20.8 5.7a5.2 5.2 0 00-7.4 0L12 7.1l-1.4-1.4a5.2 5.2 0 10-7.4 7.4L12 21.6l8.8-8.5a5.2 5.2 0 000-7.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
         <span class="v-name">Heart rate</span>
-        <span class="v-source">ECG Â· BPM</span>
+        <span class="v-source">ECG · BPM</span>
       </div>
       <div class="v-reading"><span class="num" id="hrVal">--</span><span class="unit">bpm</span></div>
       <div class="v-status">
-        <span class="status-shape" id="hrShape">âœ“</span>
+        <span class="status-shape" id="hrShape">✓</span>
         <span class="word" id="hrStatus">Stable</span>
         <span class="detail" id="hrDetail">within range</span>
       </div>
@@ -238,7 +238,7 @@
           <span class="range-zone" style="left:16.6%;width:33.4%"></span>
           <span class="range-pin" id="hrPin" style="left:30%"></span>
         </div>
-        <div class="range-labels"><span>40</span><span><b>Normal 60â€“100</b></span><span>160</span></div>
+        <div class="range-labels"><span>40</span><span><b>Normal 60–100</b></span><span>160</span></div>
       </div>
     </article>
 
@@ -246,11 +246,11 @@
       <div class="v-head">
         <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6.6 6 11a6 6 0 11-12 0c0-4.4 6-11 6-11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15.5a3.2 3.2 0 003 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
         <span class="v-name">Blood oxygen</span>
-        <span class="v-source">SpOâ‚‚ Â· %</span>
+        <span class="v-source">SpO₂ · %</span>
       </div>
       <div class="v-reading"><span class="num" id="spo2Val">--</span><span class="unit">%</span></div>
       <div class="v-status">
-        <span class="status-shape" id="spo2Shape">âœ“</span>
+        <span class="status-shape" id="spo2Shape">✓</span>
         <span class="word" id="spo2Status">Stable</span>
         <span class="detail" id="spo2Detail">within range</span>
       </div>
@@ -259,7 +259,7 @@
           <span class="range-zone" style="left:68.8%;width:31.2%"></span>
           <span class="range-pin" id="spo2Pin" style="left:88%"></span>
         </div>
-        <div class="range-labels"><span>84</span><span><b>Normal 95â€“100</b></span><span>100</span></div>
+        <div class="range-labels"><span>84</span><span><b>Normal 95–100</b></span><span>100</span></div>
       </div>
     </article>
 
@@ -267,11 +267,11 @@
       <div class="v-head">
         <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
         <span class="v-name">Temperature</span>
-        <span class="v-source">TEMP Â· Â°F</span>
+        <span class="v-source">TEMP · °F</span>
       </div>
-      <div class="v-reading"><span class="num" id="tempVal">--</span><span class="unit">Â°F</span></div>
+      <div class="v-reading"><span class="num" id="tempVal">--</span><span class="unit">°F</span></div>
       <div class="v-status">
-        <span class="status-shape" id="tempShape">âœ“</span>
+        <span class="status-shape" id="tempShape">✓</span>
         <span class="word" id="tempStatus">Stable</span>
         <span class="detail" id="tempDetail">within range</span>
       </div>
@@ -280,7 +280,7 @@
           <span class="range-zone" style="left:25%;width:16.6%"></span>
           <span class="range-pin" id="tempPin" style="left:38%"></span>
         </div>
-        <div class="range-labels"><span>94</span><span><b>Normal 97â€“99</b></span><span>106</span></div>
+        <div class="range-labels"><span>94</span><span><b>Normal 97–99</b></span><span>106</span></div>
       </div>
     </article>
   </main>
@@ -288,7 +288,7 @@
   <section class="bottom">
     <article class="panel">
       <div class="panel-head">
-        <span class="panel-title">Heart rate Â· last 48 seconds</span>
+        <span class="panel-title">Heart rate · last 48 seconds</span>
         <span class="panel-sub">1 sample / second</span>
         <span class="right">device ESP32-A7</span>
       </div>
@@ -297,7 +297,7 @@
         <div><span>Average</span><b id="avg">--<small>bpm</small></b></div>
         <div><span>Low</span><b id="min">--<small>bpm</small></b></div>
         <div><span>High</span><b id="max">--<small>bpm</small></b></div>
-        <div><span>Normal band</span><b>60â€“100<small>bpm</small></b></div>
+        <div><span>Normal band</span><b>60–100<small>bpm</small></b></div>
       </div>
     </article>
 
@@ -317,7 +317,7 @@
     <span class="foot-item">Sensor hub <b>ESP32-A7</b></span>
     <span class="foot-item">Last sync <b>now</b></span>
     <span class="spacer"></span>
-    <span class="foot-item">Fictional patient Â· demo data</span>
+    <span class="foot-item">Fictional patient · demo data</span>
   </footer>
 </div>
 
@@ -402,7 +402,7 @@
 
     ctx.fillStyle = '#5e8494';
     ctx.textAlign = 'left';
-    ctx.fillText('âˆ’48s', x0, h - 4);
+    ctx.fillText('−48s', x0, h - 4);
     ctx.textAlign = 'right';
     ctx.fillText('now', x1, h - 4);
   }
@@ -416,7 +416,7 @@
     const shape = $('#' + key + 'Shape');
     const word = $('#' + key + 'Status');
     const detail = $('#' + key + 'Detail');
-    shape.textContent = st.level === 'normal' ? 'âœ“' : st.level === 'warning' ? 'â–²' : '!';
+    shape.textContent = st.level === 'normal' ? '✓' : st.level === 'warning' ? '▲' : '!';
     word.textContent = st.level === 'normal' ? 'Stable' : st.level === 'warning' ? 'Watch' : 'Alert';
     detail.textContent = st.level === 'normal' ? 'within range' : s.values[key] > st.max ? 'above range' : 'below range';
     const range = display[key].range;
@@ -427,13 +427,13 @@
   function updateAlert(s) {
     const bar = $('#alertBar');
     bar.className = 'alert-bar' + (s.overall.level === 'normal' ? '' : ' ' + s.overall.level);
-    $('#alertIcon').textContent = s.overall.level === 'normal' ? 'âœ“' : s.overall.level === 'warning' ? 'â–²' : '!';
-    $('#alertMain').textContent = s.overall.level === 'normal' ? 'ALL VITALS STABLE' : s.overall.level === 'warning' ? 'ATTENTION Â· VITALS OUTSIDE RANGE' : 'CRITICAL Â· CHECK PATIENT NOW';
+    $('#alertIcon').textContent = s.overall.level === 'normal' ? '✓' : s.overall.level === 'warning' ? '▲' : '!';
+    $('#alertMain').textContent = s.overall.level === 'normal' ? 'ALL VITALS STABLE' : s.overall.level === 'warning' ? 'ATTENTION · VITALS OUTSIDE RANGE' : 'CRITICAL · CHECK PATIENT NOW';
     $('#alertNote').textContent = s.overall.level === 'normal'
-      ? 'Readings within normal limits Â· no action required'
+      ? 'Readings within normal limits · no action required'
       : s.overall.level === 'warning'
-      ? 'Verify sensor placement Â· alarm escalates after 3 seconds'
-      : 'Reading far out of range Â· alarm active';
+      ? 'Verify sensor placement · alarm escalates after 3 seconds'
+      : 'Reading far out of range · alarm active';
     $('#alertTime').textContent = VitalsSim.formatTime(s.now);
   }
 
@@ -452,7 +452,7 @@
     const parts = VitalsSim.formatTime(s.now).split(/\s+/);
     const hms = parts[0].split(':');
     $('#clock').innerHTML = hms[0] + ':' + hms[1] + '<small>:' + hms[2] + ' ' + (parts[1] || '') + '</small>';
-    $('#date').textContent = VitalsSim.formatDate(s.now) + ' Â· Ward 3';
+    $('#date').textContent = VitalsSim.formatDate(s.now) + ' · Ward 3';
     $('#battery').textContent = s.battery + '%';
     $('#evBattery').textContent = s.battery + '%';
     ['hr', 'spo2', 'temp'].forEach((key) => updateVital(key, s));

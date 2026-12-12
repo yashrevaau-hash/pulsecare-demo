@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>07 Â· Material 3</title>
+<title>07 · Material 3</title>
 <style>
   :root {
     --bg: #f7f2fa;
@@ -437,7 +437,7 @@
 
   <div class="main">
     <header class="app-bar">
-      <div class="app-bar-title"><b>PulseCare</b><span>ICU Â· Ward 3</span></div>
+      <div class="app-bar-title"><b>PulseCare</b><span>ICU · Ward 3</span></div>
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         Search patients
@@ -468,7 +468,7 @@
       <div class="page-head">
         <div>
           <h1>Patient dashboard</h1>
-          <p>Continuous vitals monitoring Â· no active patient</p>
+          <p>Continuous vitals monitoring · no active patient</p>
         </div>
         <div class="head-right">
           <a class="overview-register" href="register-qr.html">
@@ -494,13 +494,13 @@
         <div class="card-head">
           <div><div class="card-title">Patient monitor</div><div class="card-sub">Switch between patients to view individual vitals</div></div>
           <div class="ps-controls">
-            <button class="ps-arrow" id="prevPatient" type="button" aria-label="Previous patient">â€¹</button>
+            <button class="ps-arrow" id="prevPatient" type="button" aria-label="Previous patient">‹</button>
             <select id="patientSelect" aria-label="Select patient"></select>
-            <button class="ps-arrow" id="nextPatient" type="button" aria-label="Next patient">â€º</button>
+            <button class="ps-arrow" id="nextPatient" type="button" aria-label="Next patient">›</button>
             <button class="ps-delete" id="deleteActivePatient" type="button" title="Delete the selected patient permanently" aria-label="Delete selected patient" hidden>
               <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-8 0l.8 12a1 1 0 001 .93h6.4a1 1 0 001-.93L17 7M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <a class="lr-link" href="patients.html">All patients â†’</a>
+            <a class="lr-link" href="patients.html">All patients →</a>
           </div>
         </div>
         <div class="live-reg-body" id="activePatientBody"></div>
@@ -514,15 +514,15 @@
               <h2 id="activeName">No patient yet</h2>
               <div class="sub" id="activeSub">Register a patient via phone to start monitoring</div>
               <div class="p-chips">
-                <span class="chip tonal" id="activeIdChip">â€”</span>
+                <span class="chip tonal" id="activeIdChip">—</span>
                 <span class="chip" id="activeRoomChip">Unassigned</span>
-                <span class="chip" id="activeBloodChip">â€”</span>
+                <span class="chip" id="activeBloodChip">—</span>
                 <span class="chip tonal" id="activeAllergyChip">No active patient</span>
               </div>
             </div>
             <div class="p-side">
               <span class="status-chip" id="overallChip"><i></i>Stable</span>
-              <span class="sync-note">Dr. A. Mehta Â· synced <span id="battery">94</span>% battery</span>
+              <span class="sync-note">Dr. A. Mehta · synced <span id="battery">94</span>% battery</span>
             </div>
           </section>
 
@@ -531,45 +531,45 @@
               <div class="v-head">
                 <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20.8 5.7a5.2 5.2 0 00-7.4 0L12 7.1l-1.4-1.4a5.2 5.2 0 10-7.4 7.4L12 21.6l8.8-8.5a5.2 5.2 0 000-7.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
                 <span class="v-label">Heart rate</span>
-                <button class="v-more" aria-label="Heart rate options">â€¢â€¢â€¢</button>
+                <button class="v-more" aria-label="Heart rate options">•••</button>
               </div>
               <div class="v-value"><span class="num" id="hrVal">--</span><span class="unit">bpm</span></div>
               <div class="v-status"><i></i><span id="hrStatus">Within range</span></div>
               <canvas class="v-spark" id="hrSpark"></canvas>
-              <div class="v-foot"><span>Target <b>60â€“100 bpm</b></span><span id="hrDelta">steady</span></div>
+              <div class="v-foot"><span>Target <b>60–100 bpm</b></span><span id="hrDelta">steady</span></div>
             </article>
 
             <article class="vital teal" data-vital="spo2">
               <div class="v-head">
                 <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6.6 6 11a6 6 0 11-12 0c0-4.4 6-11 6-11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15.5a3.2 3.2 0 003 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
                 <span class="v-label">Blood oxygen</span>
-                <button class="v-more" aria-label="Blood oxygen options">â€¢â€¢â€¢</button>
+                <button class="v-more" aria-label="Blood oxygen options">•••</button>
               </div>
-              <div class="v-value"><span class="num" id="spo2Val">--</span><span class="unit">% SpOâ‚‚</span></div>
+              <div class="v-value"><span class="num" id="spo2Val">--</span><span class="unit">% SpO₂</span></div>
               <div class="v-status"><i></i><span id="spo2Status">Within range</span></div>
               <canvas class="v-spark" id="spo2Spark"></canvas>
-              <div class="v-foot"><span>Target <b>95â€“100 %</b></span><span id="spo2Delta">steady</span></div>
+              <div class="v-foot"><span>Target <b>95–100 %</b></span><span id="spo2Delta">steady</span></div>
             </article>
 
             <article class="vital peach" data-vital="temp">
               <div class="v-head">
                 <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
                 <span class="v-label">Temperature</span>
-                <button class="v-more" aria-label="Temperature options">â€¢â€¢â€¢</button>
+                <button class="v-more" aria-label="Temperature options">•••</button>
               </div>
-              <div class="v-value"><span class="num" id="tempVal">--</span><span class="unit">Â°F</span></div>
+              <div class="v-value"><span class="num" id="tempVal">--</span><span class="unit">°F</span></div>
               <div class="v-status"><i></i><span id="tempStatus">Within range</span></div>
               <canvas class="v-spark" id="tempSpark"></canvas>
-              <div class="v-foot"><span>Target <b>97â€“99 Â°F</b></span><span id="tempDelta">steady</span></div>
+              <div class="v-foot"><span>Target <b>97–99 °F</b></span><span id="tempDelta">steady</span></div>
             </article>
           </section>
 
           <section class="card chart-card">
             <div class="card-head">
-              <div><div class="card-title" id="chartTitle">Heart rate trend</div><div class="card-sub">Last 48 seconds Â· every reading saved</div></div>
+              <div><div class="card-title" id="chartTitle">Heart rate trend</div><div class="card-sub">Last 48 seconds · every reading saved</div></div>
               <div class="segmented" role="group" aria-label="Chart metric">
                 <button data-chart="hr" class="active">HR</button>
-                <button data-chart="spo2">SpOâ‚‚</button>
+                <button data-chart="spo2">SpO₂</button>
                 <button data-chart="temp">Temp</button>
               </div>
             </div>
@@ -599,7 +599,7 @@
               <div class="sc-row" id="row-spo2"><i></i><span>Blood oxygen</span><b id="rowVal-spo2">--</b></div>
               <div class="sc-row" id="row-temp"><i></i><span>Temperature</span><b id="rowVal-temp">--</b></div>
             </div>
-            <div class="sc-foot"><span>â—Â</span> <span id="telemetryNote">Sensor off Â· debounce 3s</span></div>
+            <div class="sc-foot"><span>●</span> <span id="telemetryNote">Sensor off · debounce 3s</span></div>
           </section>
 
           <section class="card events">
@@ -615,7 +615,7 @@
   </div>
 </div>
 
-<button class="fab" aria-label="Add a clinical note"><span>ï¼‹</span>Add note</button>
+<button class="fab" aria-label="Add a clinical note"><span>＋</span>Add note</button>
 
 <script src="sim.js?v=6"></script>
 <script src="active-patient.js?v=6"></script>
@@ -626,7 +626,7 @@
   const meta = {
     hr: { title: 'Heart rate trend', unit: 'bpm', min: 40, max: 160, band: [60, 100], color: '#6750a4' },
     spo2: { title: 'Blood oxygen trend', unit: '%', min: 84, max: 100, band: [95, 100], color: '#006a60' },
-    temp: { title: 'Temperature trend', unit: 'Â°F', min: 94, max: 106, band: [97, 99], color: '#8b5000' }
+    temp: { title: 'Temperature trend', unit: '°F', min: 94, max: 106, band: [97, 99], color: '#8b5000' }
   };
   let chartKey = 'hr';
   let latest = null;
@@ -688,7 +688,7 @@
       ctx.fillStyle = '#918b9c';
       ctx.font = '11px Roboto, "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(s.idleReason === 'no-sensor' ? 'No sensor â€” connect a sensor to start monitoring' : 'No data â€” register a patient to start monitoring', w / 2, h / 2);
+      ctx.fillText(s.idleReason === 'no-sensor' ? 'No sensor — connect a sensor to start monitoring' : 'No data — register a patient to start monitoring', w / 2, h / 2);
       return;
     }
     const data = s.history[chartKey];
@@ -766,7 +766,7 @@
     const diff = data[data.length - 1] - data[Math.max(0, data.length - 11)];
     const threshold = key === 'temp' ? .15 : key === 'spo2' ? .6 : 1.4;
     if (Math.abs(diff) < threshold) return 'steady';
-    return (diff > 0 ? 'â†‘ ' : 'â†“ ') + (key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff)));
+    return (diff > 0 ? '↑ ' : '↓ ') + (key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff)));
   }
 
   function updateVital(key, s) {
@@ -777,12 +777,12 @@
     card.classList.toggle('critical', st.level === 'critical');
     $('#' + key + 'Val').textContent = s.idle || noContact ? (key === 'temp' ? '0.0' : '0') : key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key]);
     $('#' + key + 'Status').textContent = noContact ? 'No contact' : s.idle ? (s.idleReason === 'no-sensor' ? 'No sensor' : 'No data') : st.level === 'normal' ? 'Within range' : st.level === 'warning' ? 'Outside band' : st.level === 'idle' ? 'No data' : 'Critical reading';
-    $('#' + key + 'Delta').textContent = s.idle || noContact ? 'â€”' : deltaText(key, s.history[key]);
+    $('#' + key + 'Delta').textContent = s.idle || noContact ? '—' : deltaText(key, s.history[key]);
     drawSpark($('#' + key + 'Spark'), s.history[key], s.idle || noContact ? '#cac4d0' : st.level === 'critical' ? '#b3261e' : st.level === 'warning' ? '#a16b00' : base[key]);
 
     const row = $('#row-' + key);
     row.className = 'sc-row' + (st.level === 'normal' || st.level === 'idle' ? '' : ' ' + st.level);
-    const suffix = key === 'hr' ? ' bpm' : key === 'spo2' ? ' %' : ' Â°F';
+    const suffix = key === 'hr' ? ' bpm' : key === 'spo2' ? ' %' : ' °F';
     $('#rowVal-' + key).textContent = (s.idle || noContact ? (key === 'temp' ? '0.0' : '0') : key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key])) + suffix;
   }
 
@@ -791,7 +791,7 @@
     if (s.external && s.contact === false) {
       card.className = 'card status-card warning';
       $('#statusTitle').textContent = 'Waiting for finger';
-      $('#statusNote').textContent = 'The sensor is connected. Place your finger on the pulse sensor â€” live readings will start automatically.';
+      $('#statusNote').textContent = 'The sensor is connected. Place your finger on the pulse sensor — live readings will start automatically.';
       $('#statusIcon').innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-3.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1.5a6 6 0 01-5.2-3l-2.6-4.5a1.6 1.6 0 012.8-1.6L8 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const idleChip = $('#overallChip');
       idleChip.className = 'status-chip warning';
@@ -804,7 +804,7 @@
       card.className = 'card status-card';
       $('#statusTitle').textContent = noSensor ? 'Sensor not connected' : 'No patient';
       $('#statusNote').textContent = noSensor
-        ? 'Patient selected. Introduce a sensor to start live monitoring â€” vitals stay at zero until then.'
+        ? 'Patient selected. Introduce a sensor to start live monitoring — vitals stay at zero until then.'
         : 'Register a patient via the phone form to start live monitoring.';
       $('#statusIcon').innerHTML = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/><path d="M5 20a7 7 0 0114 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
       const idleChip = $('#overallChip');
@@ -831,25 +831,28 @@
     if (s.overall.level === 'normal') { alert.hidden = true; return; }
     alert.hidden = false;
     alert.className = 'm3-alert' + (s.overall.level === 'critical' ? ' critical' : '');
-    $('#alertTitle').textContent = s.overall.level === 'critical' ? 'Critical reading â€” check patient now.' : 'Reading outside the normal band.';
+    $('#alertTitle').textContent = s.overall.level === 'critical' ? 'Critical reading — check patient now.' : 'Reading outside the normal band.';
     $('#alertNote').textContent = s.overall.level === 'critical' ? 'Alarm active. Verify sensor contact and attend to ' + s.patient.name + '.' : 'Monitoring closely; warning will escalate if sustained.';
   }
 
   function updateEvents(s) {
     if (!s.events.length) {
-      $('#eventList').innerHTML = '<li class="ev"><span class="ev-text" style="color:#918b9c">No activity yet. Register a patient to start.</span></li>';
+      const message = s.external
+        ? (s.contact === false ? 'Sensor connected. Place your finger on the pulse sensor — readings will appear here.' : 'Waiting for the next live reading…')
+        : (s.patient ? 'No activity yet. Waiting for a sensor.' : 'No activity yet. Register a patient to start.');
+      $('#eventList').innerHTML = '<li class="ev" style="display:block;padding:9px 2px;color:#918b9c;font-size:10px;line-height:1.5">' + message + '</li>';
       return;
     }
     $('#eventList').innerHTML = s.events.slice(0, 4).map((e) => (
       '<li class="ev ' + e.kind + '">' +
-        '<span class="ev-icon">' + (e.kind === 'critical' || e.kind === 'warning' ? '!' : e.kind === 'success' ? 'âœ“' : 'Â·') + '</span>' +
+        '<span class="ev-icon">' + (e.kind === 'critical' || e.kind === 'warning' ? '!' : e.kind === 'success' ? '✓' : '·') + '</span>' +
         '<span class="ev-text"><time>' + VitalsSim.formatTime(e.at) + '</time>' + e.text + '</span>' +
         '<span class="ev-tag">' + (e.kind === 'info' ? 'log' : e.kind) + '</span>' +
       '</li>'
     )).join('');
   }
 
-  /* Audible alarm â€” warning = single beep, critical = selectable patterns (default dry ticks). */
+  /* Audible alarm — warning = single beep, critical = selectable patterns (default dry ticks). */
   const buzzer = (() => {
     const btn = $('#buzzerBtn');
     const label = $('#buzzerLabel');
@@ -888,17 +891,17 @@
       if (hint) {
         if (!enabled) {
           hint.textContent = level === 'normal'
-            ? 'Buzzer muted â€” enable sound in the top bar.'
-            : 'Buzzer muted â€” enable sound to hear this alarm.';
+            ? 'Buzzer muted — enable sound in the top bar.'
+            : 'Buzzer muted — enable sound to hear this alarm.';
           hint.className = 'buzzer-hint';
         } else if (level === 'normal') {
-          hint.textContent = 'Buzzer armed Â· warning beep every 2.4s Â· critical ' + soundNames[criticalSound] + '.';
+          hint.textContent = 'Buzzer armed · warning beep every 2.4s · critical ' + soundNames[criticalSound] + '.';
           hint.className = 'buzzer-hint armed';
         } else if (level === 'warning') {
-          hint.textContent = 'Warning buzzer sounding Â· one beep every 2.4s.';
+          hint.textContent = 'Warning buzzer sounding · one beep every 2.4s.';
           hint.className = 'buzzer-hint alerting';
         } else {
-          hint.textContent = 'Critical buzzer sounding Â· ' + soundNames[criticalSound] + '.';
+          hint.textContent = 'Critical buzzer sounding · ' + soundNames[criticalSound] + '.';
           hint.className = 'buzzer-hint alerting critical';
         }
       }
@@ -1054,8 +1057,8 @@
       previewing = true;
       playCritical();
       if (testBtn) {
-        testBtn.textContent = 'â–¶ Playing';
-        setTimeout(() => { testBtn.textContent = 'â–¶ Test'; }, 900);
+        testBtn.textContent = '▶ Playing';
+        setTimeout(() => { testBtn.textContent = '▶ Test'; }, 900);
       }
       previewTimer = setTimeout(() => {
         previewing = false;
@@ -1098,28 +1101,28 @@
 
   function updateActivePatient(patient, sensor) {
     if (!patient) {
-      $('#activeAvatar').textContent = 'â€”';
+      $('#activeAvatar').textContent = '—';
       $('#activeName').textContent = 'No patient yet';
       $('#activeSub').textContent = 'Register a patient via phone to start monitoring';
-      $('#activeIdChip').textContent = 'â€”';
+      $('#activeIdChip').textContent = '—';
       $('#activeRoomChip').textContent = 'Unassigned';
-      $('#activeBloodChip').textContent = 'â€”';
+      $('#activeBloodChip').textContent = '—';
       const emptyChip = $('#activeAllergyChip');
       emptyChip.textContent = 'No active patient';
       emptyChip.className = 'chip tonal';
       const emptySubtitle = document.querySelector('.page-head p');
-      if (emptySubtitle) emptySubtitle.textContent = 'Continuous vitals monitoring Â· no active patient';
+      if (emptySubtitle) emptySubtitle.textContent = 'Continuous vitals monitoring · no active patient';
       return;
     }
     const initials = String(patient.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
     $('#activeAvatar').textContent = initials || '?';
     $('#activeName').textContent = patient.name || 'Patient';
-    $('#activeSub').textContent = (patient.age || 'â€”') + ' years, ' + (patient.sex || 'â€”') + ' Â· ' + (sensor ? (patient.condition || 'New registration') : 'sensor not connected');
-    $('#activeIdChip').textContent = patient.id || 'â€”';
+    $('#activeSub').textContent = (patient.age || '—') + ' years, ' + (patient.sex || '—') + ' · ' + (sensor ? (patient.condition || 'New registration') : 'sensor not connected');
+    $('#activeIdChip').textContent = patient.id || '—';
     $('#activeRoomChip').textContent = patient.room || 'Unassigned';
-    $('#activeBloodChip').textContent = patient.blood || 'â€”';
+    $('#activeBloodChip').textContent = patient.blood || '—';
     const allergyChip = $('#activeAllergyChip');
-    if (patient.allergies && patient.allergies !== 'â€”') {
+    if (patient.allergies && patient.allergies !== '—') {
       allergyChip.textContent = 'Allergy: ' + patient.allergies;
       allergyChip.className = 'chip allergy';
     } else if (sensor) {
@@ -1130,19 +1133,19 @@
       allergyChip.className = 'chip tonal';
     }
     const subtitle = document.querySelector('.page-head p');
-    if (subtitle) subtitle.textContent = 'Continuous vitals monitoring Â· ' + patient.name + ' Â· ' + (sensor ? (patient.room || 'Unassigned') : 'no sensor');
+    if (subtitle) subtitle.textContent = 'Continuous vitals monitoring · ' + patient.name + ' · ' + (sensor ? (patient.room || 'Unassigned') : 'no sensor');
   }
 
   function render(s) {
     latest = s;
     $('#clock').textContent = VitalsSim.formatTime(s.now).replace(/\s?[AP]M$/i, '');
     $('#dateChip').textContent = VitalsSim.formatDate(s.now);
-    $('#battery').textContent = s.idle ? 'â€”' : s.battery;
+    $('#battery').textContent = s.idle ? '—' : s.battery;
     const noContact = s.external && s.contact === false;
     const liveChip = $('#liveChip');
     if (liveChip) {
       liveChip.classList.toggle('off', !!s.idle && !noContact);
-      liveChip.innerHTML = noContact ? '<i></i>No contact' : !s.idle ? '<i></i>' + (s.external ? 'Live sensor' : 'Live Â· 1 Hz') : (s.idleReason === 'no-sensor' ? '<i></i>Sensor off' : '<i></i>No patient');
+      liveChip.innerHTML = noContact ? '<i></i>No contact' : !s.idle ? '<i></i>' + (s.external ? 'Live sensor' : 'Live · 1 Hz') : (s.idleReason === 'no-sensor' ? '<i></i>Sensor off' : '<i></i>No patient');
     }
     const sensorToggle = $('#sensorToggle');
     if (sensorToggle) {
@@ -1155,14 +1158,14 @@
     const telemetryNote = $('#telemetryNote');
     if (telemetryNote) {
       const packetAge = s.lastPacketAt ? Math.max(0, Math.round((Date.now() - s.lastPacketAt) / 1000)) : null;
-      const ageText = packetAge === null ? '' : ' Â· last packet ' + packetAge + 's ago';
+      const ageText = packetAge === null ? '' : ' · last packet ' + packetAge + 's ago';
       telemetryNote.textContent = noContact
-        ? 'Sensor connected' + ageText + ' Â· waiting for finger contact'
+        ? 'Sensor connected' + ageText + ' · waiting for finger contact'
         : !s.idle && s.external
-        ? 'Live sensor' + ageText + ' Â· debounce 3s'
+        ? 'Live sensor' + ageText + ' · debounce 3s'
         : s.idle
-        ? (s.idleReason === 'no-sensor' ? 'Sensor not connected Â· telemetry idle' : 'No patient Â· telemetry idle')
-        : 'Telemetry connected Â· debounce 3s';
+        ? (s.idleReason === 'no-sensor' ? 'Sensor not connected · telemetry idle' : 'No patient · telemetry idle')
+        : 'Telemetry connected · debounce 3s';
     }
     updateActivePatient(s.patient, s.sensor);
     ['hr', 'spo2', 'temp'].forEach((key) => updateVital(key, s));

@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Patients Â· PulseCare</title>
+<title>Patients · PulseCare</title>
 <link rel="stylesheet" href="m3-app.css">
 <style>
   .table-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 0 18px 12px; border-bottom: 1px solid var(--surface-3); }
@@ -172,7 +172,7 @@
             <tbody id="patientRows"></tbody>
           </table>
         </div>
-        <div class="table-foot"><span id="tableSummary">Showing 0 of 0 patients</span><span class="right">Last refreshed just now Â· sensor network online</span></div>
+        <div class="table-foot"><span id="tableSummary">Showing 0 of 0 patients</span><span class="right">Last refreshed just now · sensor network online</span></div>
       </section>
 
       <section class="card phone-registrations" id="phoneRegistrations" hidden>
@@ -183,7 +183,7 @@
         <div class="phone-reg-list" id="phoneRegList"></div>
       </section>
 
-      <footer class="foot"><span><b>PulseCare</b> Â· patient directory</span><span>Live registrations from the phone form</span></footer>
+      <footer class="foot"><span><b>PulseCare</b> · patient directory</span><span>Live registrations from the phone form</span></footer>
     </main>
   </div>
 </div>
@@ -243,10 +243,10 @@
       initials: initialsOf(p.name),
       mrn: p.patientId,
       age: p.age,
-      sex: p.gender || 'â€”',
+      sex: p.gender || '—',
       room: 'Unassigned',
       ward: 'Phone registration',
-      condition: 'New registration Â· awaiting sensor',
+      condition: 'New registration · awaiting sensor',
       hr: null,
       spo2: null,
       temp: null,
@@ -284,14 +284,14 @@
     $('#phoneRegList').innerHTML = list.slice(0, 4).map((p) => (
       '<article class="phone-reg">' +
         '<div class="phone-reg-head"><span class="phone-reg-avatar">' + esc(p.initials) + '</span>' +
-          '<div><div class="phone-reg-name">' + esc(p.name) + '</div><div class="phone-reg-id">' + esc(p.mrn) + ' Â· ' + esc(p.age) + ' yrs</div></div>' +
+          '<div><div class="phone-reg-name">' + esc(p.name) + '</div><div class="phone-reg-id">' + esc(p.mrn) + ' · ' + esc(p.age) + ' yrs</div></div>' +
           '<span class="phone-reg-time">' + esc(p.updated) + '</span>' +
         '</div>' +
         '<div class="phone-reg-details">' +
-          '<span>Gender <b>' + esc(p.gender || 'â€”') + '</b></span>' +
-          '<span>Blood group <b>' + esc(p.bloodGroup || 'â€”') + '</b></span>' +
-          '<span>Phone <b>' + esc(p.phone || 'â€”') + '</b></span>' +
-          '<span>Email <b>' + esc(p.email || 'â€”') + '</b></span>' +
+          '<span>Gender <b>' + esc(p.gender || '—') + '</b></span>' +
+          '<span>Blood group <b>' + esc(p.bloodGroup || '—') + '</b></span>' +
+          '<span>Phone <b>' + esc(p.phone || '—') + '</b></span>' +
+          '<span>Email <b>' + esc(p.email || '—') + '</b></span>' +
         '</div>' +
         '<div class="phone-reg-foot"><span class="chip tonal">Awaiting sensor</span><span style="margin-left:auto">Registered ' + new Date(p.registeredAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span></div>' +
       '</article>'
@@ -307,12 +307,12 @@
     });
     $('#patientRows').innerHTML = filtered.length ? filtered.map((p) => (
       '<tr>' +
-        '<td><div class="patient-cell"><span class="p-avatar ' + esc(p.color) + '">' + esc(p.initials) + '</span><div><div class="patient-name">' + esc(p.name) + '</div><div class="patient-meta">' + esc(p.mrn) + ' Â· ' + esc(p.age) + ' Â· ' + esc(p.sex) + '</div></div></div></td>' +
+        '<td><div class="patient-cell"><span class="p-avatar ' + esc(p.color) + '">' + esc(p.initials) + '</span><div><div class="patient-name">' + esc(p.name) + '</div><div class="patient-meta">' + esc(p.mrn) + ' · ' + esc(p.age) + ' · ' + esc(p.sex) + '</div></div></div></td>' +
         '<td><div class="location">' + esc(p.room) + '</div><div class="patient-meta">' + esc(p.ward) + '</div></td>' +
         '<td><div class="condition">' + esc(p.condition) + '</div></td>' +
         '<td><div class="vitals-cell">' + (p.pending
           ? '<span class="pending">Awaiting sensor</span>'
-          : '<span class="metric' + (p.hr > 100 || p.hr < 60 ? ' warn' : '') + '"><b>' + Math.round(p.hr) + '</b><small>bpm</small></span><span class="sep"></span><span class="metric' + (p.spo2 < 95 ? ' warn' : '') + '"><b>' + Math.round(p.spo2) + '</b><small>%</small></span><span class="sep"></span><span class="metric' + (p.temp > 99 ? ' warn' : '') + '"><b>' + p.temp.toFixed(1) + '</b><small>Â°F</small></span>') + '</div></td>' +
+          : '<span class="metric' + (p.hr > 100 || p.hr < 60 ? ' warn' : '') + '"><b>' + Math.round(p.hr) + '</b><small>bpm</small></span><span class="sep"></span><span class="metric' + (p.spo2 < 95 ? ' warn' : '') + '"><b>' + Math.round(p.spo2) + '</b><small>%</small></span><span class="sep"></span><span class="metric' + (p.temp > 99 ? ' warn' : '') + '"><b>' + p.temp.toFixed(1) + '</b><small>°F</small></span>') + '</div></td>' +
         '<td><span class="tbl-status ' + esc(p.status) + '"><i></i>' + statusLabel(p.status) + '</span></td>' +
         '<td style="font-size:8.5px;color:var(--muted)">' + esc(p.attending) + '</td>' +
         '<td><span class="updated">' + esc(p.updated) + '</span></td>' +
@@ -320,7 +320,7 @@
           ? '<button class="row-delete" type="button" data-delete-id="' + esc(p.mrn) + '" data-delete-name="' + esc(p.name) + '" title="Delete patient permanently" aria-label="Delete ' + esc(p.name) + ' permanently"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-8 0l.8 12a1 1 0 001 .93h6.4a1 1 0 001-.93L17 7M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
           : '') + '</td>' +
       '</tr>'
-    )).join('') : '<tr><td colspan="8"><div class="empty-state">' + (all.length ? 'No patients match your search.' : 'No patients registered yet. Scan the QR code or use â€œRegister via phoneâ€ to add the first patient.') + '</div></td></tr>';
+    )).join('') : '<tr><td colspan="8"><div class="empty-state">' + (all.length ? 'No patients match your search.' : 'No patients registered yet. Scan the QR code or use “Register via phone” to add the first patient.') + '</div></td></tr>';
     $('#tableSummary').textContent = 'Showing ' + filtered.length + ' of ' + all.length + ' patients';
     $('#resultCount').textContent = filtered.length + ' patient' + (filtered.length === 1 ? '' : 's');
     $('#totalCount').textContent = all.length;
@@ -414,7 +414,7 @@
     const target = deleteTarget;
     const btn = $('#confirmDelete');
     btn.disabled = true;
-    btn.textContent = 'Deletingâ€¦';
+    btn.textContent = 'Deleting…';
     try {
       const res = await fetch('https://s20zb4zf-3000.inc1.devtunnels.ms/api/patients/' + encodeURIComponent(target.id), { method: 'DELETE' });
       const data = await res.json().catch(() => ({}));

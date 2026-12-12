@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>03 Â· ICU Bedside Monitor</title>
+<title>03 · ICU Bedside Monitor</title>
 <style>
   :root {
     --bg: #030806;
@@ -244,16 +244,16 @@
   </header>
 
   <div class="alarm" id="alarmBar">
-    <span class="glyph" id="alarmGlyph">âœ“</span>
+    <span class="glyph" id="alarmGlyph">✓</span>
     <span class="msg" id="alarmMsg">ALL PARAMETERS WITHIN SET LIMITS</span>
-    <span class="detail" id="alarmDetail">Sinus rhythm Â· sensors connected</span>
+    <span class="detail" id="alarmDetail">Sinus rhythm · sensors connected</span>
     <span class="alarm-time" id="alarmTime">--:--:--</span>
   </div>
 
   <main class="monitor">
     <section class="panel wave">
       <div class="wave-labels">
-        <div class="lead">ECG II<small>25 mm/s &nbsp;Â·&nbsp; 10 mm/mV &nbsp;Â·&nbsp; 0.05â€“40 Hz</small></div>
+        <div class="lead">ECG II<small>25 mm/s &nbsp;·&nbsp; 10 mm/mV &nbsp;·&nbsp; 0.05–40 Hz</small></div>
         <div class="wave-meta">
           <span>GAIN <b>10</b></span>
           <span>FILTER <b>MON</b></span>
@@ -262,21 +262,21 @@
       </div>
       <canvas id="ecg"></canvas>
       <div class="wave-foot">
-        <span class="rhythm" id="rhythmText">SINUS RHYTHM Â· 76 BPM</span>
+        <span class="rhythm" id="rhythmText">SINUS RHYTHM · 76 BPM</span>
         <span class="dot"></span>
         <span>LEAD II</span>
-        <span class="right">SIMULATED WAVEFORM Â· NOT FOR DIAGNOSIS</span>
+        <span class="right">SIMULATED WAVEFORM · NOT FOR DIAGNOSIS</span>
       </div>
     </section>
 
     <section class="panel tile hr-tile" id="hrTile" data-level="normal">
       <div class="tile-top">
-        <span class="tile-label">â™¥ Heart rate</span>
+        <span class="tile-label">♥ Heart rate</span>
         <span class="bar"></span>
         <span class="tile-status" id="hrStatus">Normal</span>
       </div>
       <div class="big-number"><span class="num" id="hrVal">--</span><span class="unit">bpm</span></div>
-      <div class="hr-sub"><span>RANGE <b>60â€“100</b></span><span>SOURCE <b>ECG</b></span></div>
+      <div class="hr-sub"><span>RANGE <b>60–100</b></span><span>SOURCE <b>ECG</b></span></div>
       <div class="limit-row">
         <span>40</span>
         <span class="track"><i></i><span class="pin" id="hrPin" style="left:35%"></span></span>
@@ -287,12 +287,12 @@
 
     <section class="panel tile spo2-tile" id="spo2Tile" data-level="normal">
       <div class="tile-top">
-        <span class="tile-label">SpOâ‚‚</span>
+        <span class="tile-label">SpO₂</span>
         <span class="bar"></span>
         <span class="tile-status" id="spo2Status">Normal</span>
       </div>
       <div class="big-number"><span class="num" id="spo2Val">--</span><span class="unit">%</span></div>
-      <div class="hr-sub"><span>RANGE <b>95â€“100</b></span><span>SOURCE <b>SpOâ‚‚</b></span></div>
+      <div class="hr-sub"><span>RANGE <b>95–100</b></span><span>SOURCE <b>SpO₂</b></span></div>
       <div class="limit-row">
         <span>84</span>
         <span class="track"><i></i><span class="pin" id="spo2Pin" style="left:88%"></span></span>
@@ -307,8 +307,8 @@
         <span class="bar"></span>
         <span class="tile-status" id="tempStatus">Normal</span>
       </div>
-      <div class="big-number"><span class="num" id="tempVal">--</span><span class="unit">Â°F</span></div>
-      <div class="hr-sub"><span>RANGE <b>97â€“99</b></span><span>SOURCE <b>TEMP</b></span></div>
+      <div class="big-number"><span class="num" id="tempVal">--</span><span class="unit">°F</span></div>
+      <div class="hr-sub"><span>RANGE <b>97–99</b></span><span>SOURCE <b>TEMP</b></span></div>
       <div class="limit-row">
         <span>94</span>
         <span class="track"><i></i><span class="pin" id="tempPin" style="left:38%"></span></span>
@@ -331,15 +331,15 @@
   </main>
 
   <footer class="mon-foot">
-    <span class="foot-item"><i></i>HR LIMITS <b>60â€“100</b></span>
-    <span class="foot-item"><i class="cyan"></i>SpOâ‚‚ <b>95â€“100</b></span>
-    <span class="foot-item"><i class="amber"></i>TEMP <b>97â€“99</b></span>
+    <span class="foot-item"><i></i>HR LIMITS <b>60–100</b></span>
+    <span class="foot-item"><i class="cyan"></i>SpO₂ <b>95–100</b></span>
+    <span class="foot-item"><i class="amber"></i>TEMP <b>97–99</b></span>
     <span class="foot-item">ALARM <b>ON</b></span>
     <span class="foot-item">DEBOUNCE <b>3 s</b></span>
     <span class="spacer"></span>
     <span class="foot-item battery"><span class="cell"><i></i></span><span class="nub"></span><b id="battery">94%</b></span>
     <span class="foot-item">SIGNAL <b>4/5</b></span>
-    <span class="foot-item">ESP32 Â· <b>WARD 3</b></span>
+    <span class="foot-item">ESP32 · <b>WARD 3</b></span>
     <span class="foot-item" style="color:#375b49">FICTIONAL DEMO DATA</span>
   </footer>
 </div>
@@ -487,20 +487,20 @@
     bar.className = 'alarm' + (s.overall.level === 'normal' ? '' : ' ' + s.overall.level);
     const glyph = $('#alarmGlyph');
     if (s.overall.level === 'normal') {
-      glyph.textContent = 'âœ“';
+      glyph.textContent = '✓';
       $('#alarmMsg').textContent = 'ALL PARAMETERS WITHIN SET LIMITS';
-      $('#alarmDetail').textContent = 'Sinus rhythm Â· sensors connected Â· no action required';
+      $('#alarmDetail').textContent = 'Sinus rhythm · sensors connected · no action required';
     } else if (s.overall.level === 'warning') {
       glyph.textContent = '!';
       $('#alarmMsg').textContent = 'PARAMETER OUTSIDE LIMIT';
-      $('#alarmDetail').textContent = 'Warning Â· verify sensor and re-check patient';
+      $('#alarmDetail').textContent = 'Warning · verify sensor and re-check patient';
     } else {
       glyph.textContent = '!';
-      $('#alarmMsg').textContent = 'CRITICAL â€” CHECK PATIENT NOW';
-      $('#alarmDetail').textContent = 'Vitals far out of range Â· alarm active';
+      $('#alarmMsg').textContent = 'CRITICAL — CHECK PATIENT NOW';
+      $('#alarmDetail').textContent = 'Vitals far out of range · alarm active';
     }
     $('#alarmTime').textContent = VitalsSim.formatTime(s.now);
-    $('#rhythmText').textContent = (s.overall.level === 'critical' ? 'TACHYCARDIA' : 'SINUS RHYTHM') + ' Â· ' + Math.round(s.values.hr) + ' BPM';
+    $('#rhythmText').textContent = (s.overall.level === 'critical' ? 'TACHYCARDIA' : 'SINUS RHYTHM') + ' · ' + Math.round(s.values.hr) + ' BPM';
     $('#battery').textContent = s.battery + '%';
   }
 

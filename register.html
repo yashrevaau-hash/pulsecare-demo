@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#6750a4">
-<title>Register patient Â· PulseCare</title>
+<title>Register patient · PulseCare</title>
 <link rel="stylesheet" href="m3-app.css">
 <style>
   * { -webkit-tap-highlight-color: transparent; }
@@ -103,7 +103,7 @@
 
   <div class="intro" id="intro">
     <h1>Register a patient</h1>
-    <p>Enter the patientâ€™s details below. They will appear in the live monitoring dashboard on the doctorâ€™s screen.</p>
+    <p>Enter the patient’s details below. They will appear in the live monitoring dashboard on the doctor’s screen.</p>
   </div>
 
   <section class="form-card" id="formCard">
@@ -177,8 +177,8 @@
         Register patient
       </button>
     </form>
-    <div class="privacy">PulseCare demo Â· The doctorâ€™s dashboard updates automatically.</div>
-    <div class="connecting" id="serverNote">Connecting to monitoring stationâ€¦</div>
+    <div class="privacy">PulseCare demo · The doctor’s dashboard updates automatically.</div>
+    <div class="connecting" id="serverNote">Connecting to monitoring station…</div>
   </section>
 
   <section class="form-card success" id="successCard">
@@ -188,10 +188,10 @@
     <h2>Patient registered</h2>
     <p>The details have been sent to the monitoring dashboard. The care team can now see this patient.</p>
     <div class="success-card">
-      <div><span>Patient</span><b id="successName">â€”</b></div>
-      <div><span>Patient ID</span><b id="successId">â€”</b></div>
-      <div><span>Phone</span><b id="successPhone">â€”</b></div>
-      <div><span>Blood group</span><b id="successBlood">â€”</b></div>
+      <div><span>Patient</span><b id="successName">—</b></div>
+      <div><span>Patient ID</span><b id="successId">—</b></div>
+      <div><span>Phone</span><b id="successPhone">—</b></div>
+      <div><span>Blood group</span><b id="successBlood">—</b></div>
     </div>
     <button class="btn primary" id="registerAnother" type="button">Register another patient</button>
   </section>
@@ -261,7 +261,7 @@
       if (data.patientId) idInput.value = data.patientId;
       serverNote.textContent = 'Connected to the monitoring station';
     } catch (err) {
-      serverNote.textContent = 'Cannot reach the monitoring station â€” keep the demo server running';
+      serverNote.textContent = 'Cannot reach the monitoring station — keep the demo server running';
     }
   }
 
@@ -276,7 +276,7 @@
       return;
     }
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Registeringâ€¦';
+    submitBtn.textContent = 'Registering…';
     try {
       const res = await fetch('https://s20zb4zf-3000.inc1.devtunnels.ms/api/patients', {
         method: 'POST',

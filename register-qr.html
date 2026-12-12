@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Register via phone Â· PulseCare</title>
+<title>Register via phone · PulseCare</title>
 <link rel="stylesheet" href="m3-app.css">
 <style>
   .qr-layout { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 14px; align-items: start; }
@@ -98,7 +98,7 @@
   <div class="main">
     <header class="app-bar">
       <button class="icon-btn menu-btn" aria-label="Navigation"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-      <div class="app-bar-title"><b>Register via phone</b><span>Patients Â· bedside registration</span></div>
+      <div class="app-bar-title"><b>Register via phone</b><span>Patients · bedside registration</span></div>
       <div class="bar-right">
         <span class="top-date" id="today">Today</span>
         <a class="btn ghost" href="patients.html" style="height:31px;padding:0 10px;font-size:9px;">Patient directory</a>
@@ -109,7 +109,7 @@
     <main class="content">
       <div class="page-head">
         <div>
-          <div class="eyebrow">New patient Â· QR registration</div>
+          <div class="eyebrow">New patient · QR registration</div>
           <h1>Scan to register</h1>
           <p>Open the camera on a phone, scan the code, and fill in the patient details.</p>
         </div>
@@ -121,20 +121,20 @@
       <div class="qr-layout">
         <section class="card qr-card">
           <h2>Patient registration QR</h2>
-          <p class="sub">No Wi-Fi pairing required Â· works over the secure demo link</p>
+          <p class="sub">No Wi-Fi pairing required · works over the secure demo link</p>
           <div class="qr-frame">
-            <div id="qrcode"><div class="qr-placeholder"><div class="spinner"></div>Starting secure registration linkâ€¦</div></div>
+            <div id="qrcode"><div class="qr-placeholder"><div class="spinner"></div>Starting secure registration link…</div></div>
           </div>
           <div class="url-box" id="urlBox" hidden>
-            <span id="regUrl">â€”</span>
+            <span id="regUrl">—</span>
             <button id="copyUrl" type="button">Copy</button>
           </div>
           <div class="qr-links" id="qrLinks" hidden>
             <a id="openForm" href="register.html" target="_blank" rel="noopener">Open on this PC</a>
             <a href="patients.html">View patients</a>
           </div>
-          <div class="qr-status waiting" id="qrStatus"><i></i>Starting secure linkâ€¦</div>
-          <div class="tunnel-note" id="tunnelNote">The phone can be on mobile data â€” it does not need to share your Wi-Fi.</div>
+          <div class="qr-status waiting" id="qrStatus"><i></i>Starting secure link…</div>
+          <div class="tunnel-note" id="tunnelNote">The phone can be on mobile data — it does not need to share your Wi-Fi.</div>
         </section>
 
         <div class="side-stack">
@@ -155,12 +155,12 @@
             <div class="reg-list" id="regList">
               <div class="reg-empty">No phone registrations yet.<br>Scan the QR code to add the first patient.</div>
             </div>
-            <div class="reg-foot"><span>Stored securely on this demo station</span><a href="patients.html">Open directory â†’</a></div>
+            <div class="reg-foot"><span>Stored securely on this demo station</span><a href="patients.html">Open directory →</a></div>
           </section>
         </div>
       </div>
 
-      <footer class="foot"><span><b>PulseCare</b> Â· phone registration</span><span>Demo only Â· patient details are stored locally</span></footer>
+      <footer class="foot"><span><b>PulseCare</b> · phone registration</span><span>Demo only · patient details are stored locally</span></footer>
     </main>
   </div>
 </div>
@@ -211,13 +211,13 @@
     $('#regList').innerHTML = list.map((p) => (
       '<div class="reg-item">' +
         '<div class="reg-top"><span class="reg-avatar">' + escapeHtml(initials(p.name)) + '</span>' +
-          '<div><div class="reg-name">' + escapeHtml(p.name) + '</div><div class="reg-id">' + escapeHtml(p.patientId) + ' Â· ' + escapeHtml(p.age) + ' yrs Â· ' + escapeHtml(p.gender) + '</div></div>' +
+          '<div><div class="reg-name">' + escapeHtml(p.name) + '</div><div class="reg-id">' + escapeHtml(p.patientId) + ' · ' + escapeHtml(p.age) + ' yrs · ' + escapeHtml(p.gender) + '</div></div>' +
           '<span class="reg-time">' + relative(p.registeredAt) + '</span>' +
         '</div>' +
         '<div class="reg-details">' +
           '<span>Blood <b>' + escapeHtml(p.bloodGroup) + '</b></span>' +
           '<span>Phone <b>' + escapeHtml(p.phone) + '</b></span>' +
-          '<span>Email <b>' + escapeHtml(p.email || 'â€”') + '</b></span>' +
+          '<span>Email <b>' + escapeHtml(p.email || '—') + '</b></span>' +
           '<span>Registered <b>' + new Date(p.registeredAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</b></span>' +
         '</div>' +
       '</div>'
@@ -271,7 +271,7 @@
     renderQr(url + '/register.html');
     if (isTunnel) {
       setQrStatus('ready', 'Ready to scan');
-      $('#tunnelNote').textContent = 'Secure public link active. The phone can be on mobile data â€” no shared Wi-Fi needed.';
+      $('#tunnelNote').textContent = 'Secure public link active. The phone can be on mobile data — no shared Wi-Fi needed.';
     } else {
       setQrStatus('waiting', 'Local link only');
       $('#tunnelNote').textContent = 'Public tunnel is unavailable. This fallback link only works on the same network as this PC.';
@@ -287,8 +287,8 @@
           return;
         }
         if (config.tunnelStatus === 'starting') {
-          $('#tunnelNote').textContent = 'Starting a secure public link. This usually takes a few secondsâ€¦';
-          setQrStatus('waiting', 'Starting secure linkâ€¦');
+          $('#tunnelNote').textContent = 'Starting a secure public link. This usually takes a few seconds…';
+          setQrStatus('waiting', 'Starting secure link…');
           setTimeout(checkConfig, 2000);
           return;
         }

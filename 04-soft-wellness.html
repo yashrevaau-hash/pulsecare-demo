@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>04 Â· Soft Wellness</title>
+<title>04 · Soft Wellness</title>
 <style>
   :root {
     --ink: #24352f;
@@ -248,7 +248,7 @@
       <div class="hello">
         <div class="eyebrow">Good morning, Jane</div>
         <h1>Your vitals are looking steady today.</h1>
-        <p>Your sensors are quietly checking in every second. Everything is being looked after â€” just focus on resting and feeling better.</p>
+        <p>Your sensors are quietly checking in every second. Everything is being looked after — just focus on resting and feeling better.</p>
         <div class="hero-meta">
           <span class="soft-pill"><i></i>Post-op day 2</span>
           <span class="soft-pill"><i></i>Room ICU-03</span>
@@ -267,7 +267,7 @@
         <div class="score-copy">
           <h2 id="scoreTitle">Doing well</h2>
           <p id="scoreNote">All three vitals are resting comfortably in their healthy range.</p>
-          <div class="score-meta"><i></i><span id="scoreMeta">Sensors connected Â· updated now</span></div>
+          <div class="score-meta"><i></i><span id="scoreMeta">Sensors connected · updated now</span></div>
         </div>
       </aside>
     </section>
@@ -297,7 +297,7 @@
           </div>
           <div class="vc-info">
             <span class="normal-label">Usual range</span>
-            <strong id="hrRange">60 â€“ 100 bpm</strong>
+            <strong id="hrRange">60 – 100 bpm</strong>
             <span class="note" id="hrNote">Steady and relaxed</span>
           </div>
         </div>
@@ -318,11 +318,11 @@
               <circle class="ring-track" cx="51" cy="51" r="43"></circle>
               <circle class="ring-progress" id="spo2Ring" cx="51" cy="51" r="43" stroke-dasharray="270" stroke-dashoffset="120"></circle>
             </svg>
-            <div class="value-wrap"><b id="spo2Val">--</b><span>% SpOâ‚‚</span></div>
+            <div class="value-wrap"><b id="spo2Val">--</b><span>% SpO₂</span></div>
           </div>
           <div class="vc-info">
             <span class="normal-label">Usual range</span>
-            <strong id="spo2Range">95 â€“ 100 %</strong>
+            <strong id="spo2Range">95 – 100 %</strong>
             <span class="note" id="spo2Note">Breathing comfortably</span>
           </div>
         </div>
@@ -343,11 +343,11 @@
               <circle class="ring-track" cx="51" cy="51" r="43"></circle>
               <circle class="ring-progress" id="tempRing" cx="51" cy="51" r="43" stroke-dasharray="270" stroke-dashoffset="130"></circle>
             </svg>
-            <div class="value-wrap"><b id="tempVal">--</b><span>Â°F</span></div>
+            <div class="value-wrap"><b id="tempVal">--</b><span>°F</span></div>
           </div>
           <div class="vc-info">
             <span class="normal-label">Usual range</span>
-            <strong id="tempRange">97 â€“ 99 Â°F</strong>
+            <strong id="tempRange">97 – 99 °F</strong>
             <span class="note" id="tempNote">Warm and comfortable</span>
           </div>
         </div>
@@ -376,8 +376,8 @@
             <span class="care-count">2 / 4</span>
           </div>
           <ul class="plan-list">
-            <li class="plan-item done"><span class="plan-check">âœ“</span><span class="plan-text">Morning medication</span><span class="plan-time">8:00 AM</span></li>
-            <li class="plan-item done"><span class="plan-check">âœ“</span><span class="plan-text">Breathing exercises</span><span class="plan-time">9:30 AM</span></li>
+            <li class="plan-item done"><span class="plan-check">✓</span><span class="plan-text">Morning medication</span><span class="plan-time">8:00 AM</span></li>
+            <li class="plan-item done"><span class="plan-check">✓</span><span class="plan-text">Breathing exercises</span><span class="plan-time">9:30 AM</span></li>
             <li class="plan-item next"><span class="plan-check"></span><span class="plan-text">Short walk with nurse</span><span class="plan-time">11:00 AM</span></li>
             <li class="plan-item"><span class="plan-check"></span><span class="plan-text">Evening vitals review</span><span class="plan-time">6:00 PM</span></li>
           </ul>
@@ -394,8 +394,8 @@
     </section>
 
     <footer class="foot">
-      <span><b>wellnest</b> Â· a calmer view of patient monitoring</span>
-      <span>Demo data Â· not for clinical use</span>
+      <span><b>wellnest</b> · a calmer view of patient monitoring</span>
+      <span>Demo data · not for clinical use</span>
     </footer>
   </main>
 </div>
@@ -531,7 +531,7 @@
     const pct = rangePosition(key, value);
     ring.style.strokeDashoffset = String(C * (1 - pct / 100));
     ring.style.stroke = statusColor[st.level] || tone[key];
-    $('#' + key + 'Range').textContent = key === 'hr' ? '60 â€“ 100 bpm' : key === 'spo2' ? '95 â€“ 100 %' : '97 â€“ 99 Â°F';
+    $('#' + key + 'Range').textContent = key === 'hr' ? '60 – 100 bpm' : key === 'spo2' ? '95 – 100 %' : '97 – 99 °F';
     $('#' + key + 'Note').textContent = st.level === 'normal'
       ? (key === 'hr' ? 'Steady and relaxed' : key === 'spo2' ? 'Breathing comfortably' : 'Warm and comfortable')
       : st.level === 'warning'
@@ -562,7 +562,7 @@
       : s.overall.level === 'warning'
       ? 'One reading is a little outside the usual range. Your care team is keeping an eye on it.'
       : 'All three vitals are resting comfortably in their healthy range.';
-    $('#scoreMeta').textContent = 'Sensors connected Â· updated ' + VitalsSim.formatTime(s.now);
+    $('#scoreMeta').textContent = 'Sensors connected · updated ' + VitalsSim.formatTime(s.now);
     $('#scoreMeta').parentElement.className = 'score-meta';
   }
 
@@ -575,7 +575,7 @@
     $('#alertTitle').textContent = s.overall.level === 'critical' ? 'Your care team is on the way' : 'A small change to check';
     $('#alertText').textContent = s.overall.level === 'critical'
       ? 'We noticed a reading that needs attention. A nurse has been alerted.'
-      : 'One of your readings is a little outside the usual range â€” no need to worry.';
+      : 'One of your readings is a little outside the usual range — no need to worry.';
     $('#alertTime').textContent = VitalsSim.formatTime(s.now);
   }
 

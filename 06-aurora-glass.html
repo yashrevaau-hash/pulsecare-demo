@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>06 Â· Aurora Glass</title>
+<title>06 · Aurora Glass</title>
 <style>
   :root {
     --text: #eef2ff;
@@ -256,7 +256,7 @@
 <div class="app">
   <header class="top">
     <a class="brand" href="index.html">
-      <span class="brand-mark"><span>âœš</span></span>
+      <span class="brand-mark"><span>✚</span></span>
       <span class="brand-name">Aura<em>Care</em></span>
     </a>
     <nav class="top-nav">
@@ -282,13 +282,13 @@
     <section class="glass patient">
       <div class="p-avatar">JD<i></i></div>
       <div class="p-name">
-        <div class="eyebrow">Patient Â· ICU-03 Â· Bed 3</div>
+        <div class="eyebrow">Patient · ICU-03 · Bed 3</div>
         <h1>Jane Doe</h1>
-        <p>PT-0042 &nbsp;Â·&nbsp; 58 years, female &nbsp;Â·&nbsp; post-op day 2</p>
+        <p>PT-0042 &nbsp;·&nbsp; 58 years, female &nbsp;·&nbsp; post-op day 2</p>
       </div>
       <div class="p-meta">
         <div class="item"><span>Attending</span><b>Dr. A. Mehta</b></div>
-        <div class="item"><span>Sensor hub</span><b>ESP32 Â· A7</b></div>
+        <div class="item"><span>Sensor hub</span><b>ESP32 · A7</b></div>
         <div class="item"><span>Admitted</span><b>Dec 09</b></div>
         <span class="overall" id="overallPill"><i></i>Stable</span>
       </div>
@@ -311,7 +311,7 @@
         <div class="v-value"><span class="num" id="hrVal">--</span></div>
         <div class="v-state"><i></i><span id="hrState">Within normal range</span></div>
         <canvas class="v-spark" id="hrSpark"></canvas>
-        <div class="v-foot"><span>normal <b>60â€“100</b></span><span id="hrDelta">steady Â· 10s</span></div>
+        <div class="v-foot"><span>normal <b>60–100</b></span><span id="hrDelta">steady · 10s</span></div>
       </article>
 
       <article class="glass vital" data-vital="spo2" style="--accent:#67e8f9; --accent-2:#818cf8; --glow:#67e8f9; --gc:#67e8f9;">
@@ -319,12 +319,12 @@
         <div class="v-head">
           <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6.6 6 11a6 6 0 11-12 0c0-4.4 6-11 6-11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15.5a3.2 3.2 0 003 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
           <span class="v-label">Blood oxygen</span>
-          <span class="v-unit">% SpOâ‚‚</span>
+          <span class="v-unit">% SpO₂</span>
         </div>
         <div class="v-value"><span class="num" id="spo2Val">--</span></div>
         <div class="v-state"><i></i><span id="spo2State">Within normal range</span></div>
         <canvas class="v-spark" id="spo2Spark"></canvas>
-        <div class="v-foot"><span>normal <b>95â€“100</b></span><span id="spo2Delta">steady Â· 10s</span></div>
+        <div class="v-foot"><span>normal <b>95–100</b></span><span id="spo2Delta">steady · 10s</span></div>
       </article>
 
       <article class="glass vital" data-vital="temp" style="--accent:#f0abfc; --accent-2:#fbbf24; --glow:#f0abfc; --gc:#f0abfc;">
@@ -332,12 +332,12 @@
         <div class="v-head">
           <span class="v-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
           <span class="v-label">Body temp</span>
-          <span class="v-unit">Â°F</span>
+          <span class="v-unit">°F</span>
         </div>
         <div class="v-value"><span class="num" id="tempVal">--</span></div>
         <div class="v-state"><i></i><span id="tempState">Within normal range</span></div>
         <canvas class="v-spark" id="tempSpark"></canvas>
-        <div class="v-foot"><span>normal <b>97â€“99</b></span><span id="tempDelta">steady Â· 10s</span></div>
+        <div class="v-foot"><span>normal <b>97–99</b></span><span id="tempDelta">steady · 10s</span></div>
       </article>
     </section>
 
@@ -346,7 +346,7 @@
         <div class="card-head">
           <div>
             <div class="card-title">Heart rate over time</div>
-            <div class="card-sub">Aurora stream Â· last 48 seconds Â· 1 Hz</div>
+            <div class="card-sub">Aurora stream · last 48 seconds · 1 Hz</div>
           </div>
           <div class="chart-legend">
             <span><i class="line"></i>heart rate</span>
@@ -358,7 +358,7 @@
           <div><span>Average</span><b id="avg">--<small>bpm</small></b></div>
           <div><span>Low</span><b id="min">--<small>bpm</small></b></div>
           <div><span>High</span><b id="max">--<small>bpm</small></b></div>
-          <div><span>Transfer</span><b>1 Hz<small>Â· encrypted</small></b></div>
+          <div><span>Transfer</span><b>1 Hz<small>· encrypted</small></b></div>
         </div>
       </article>
 
@@ -372,17 +372,17 @@
             <div class="g-row" style="--gc:#6ee7b7">
               <div class="g-top"><i></i><span>Heart rate</span><b id="g-hr">--</b></div>
               <div class="g-track"><span class="g-zone"></span><span class="g-pin" id="pin-hr"></span></div>
-              <div class="g-scale"><span>40</span><span>60â€“100</span><span>160</span></div>
+              <div class="g-scale"><span>40</span><span>60–100</span><span>160</span></div>
             </div>
             <div class="g-row" style="--gc:#67e8f9">
               <div class="g-top"><i></i><span>Blood oxygen</span><b id="g-spo2">--</b></div>
               <div class="g-track"><span class="g-zone" style="left:50%;width:40%"></span><span class="g-pin" id="pin-spo2"></span></div>
-              <div class="g-scale"><span>84</span><span>95â€“100</span><span>100</span></div>
+              <div class="g-scale"><span>84</span><span>95–100</span><span>100</span></div>
             </div>
             <div class="g-row" style="--gc:#f0abfc">
               <div class="g-top"><i></i><span>Temperature</span><b id="g-temp">--</b></div>
               <div class="g-track"><span class="g-zone" style="left:25%;width:50%"></span><span class="g-pin" id="pin-temp"></span></div>
-              <div class="g-scale"><span>94</span><span>97â€“99</span><span>106</span></div>
+              <div class="g-scale"><span>94</span><span>97–99</span><span>106</span></div>
             </div>
           </div>
           <div class="debounce">Alarm sounds after 3s of an abnormal reading. Values and pins update live.</div>
@@ -399,8 +399,8 @@
     </section>
 
     <footer class="foot">
-      <span>AuraCare Â· patient health monitoring Â· concept 06</span>
-      <span>simulated telemetry Â· fictional patient Â· not for clinical use</span>
+      <span>AuraCare · patient health monitoring · concept 06</span>
+      <span>simulated telemetry · fictional patient · not for clinical use</span>
     </footer>
   </main>
 </div>
@@ -537,9 +537,9 @@
   function deltaText(key, data) {
     const diff = data[data.length - 1] - data[Math.max(0, data.length - 11)];
     const threshold = key === 'temp' ? .15 : key === 'spo2' ? .6 : 1.4;
-    if (Math.abs(diff) < threshold) return 'steady Â· 10s';
+    if (Math.abs(diff) < threshold) return 'steady · 10s';
     const abs = key === 'temp' ? Math.abs(diff).toFixed(1) : Math.abs(Math.round(diff));
-    return (diff > 0 ? 'â†‘ ' : 'â†“ ') + abs + ' Â· 10s';
+    return (diff > 0 ? '↑ ' : '↓ ') + abs + ' · 10s';
   }
 
   function updateVital(key, s) {
@@ -548,11 +548,11 @@
     card.classList.toggle('warning', st.level === 'warning');
     card.classList.toggle('critical', st.level === 'critical');
     $('#' + key + 'Val').textContent = key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key]);
-    $('#' + key + 'State').textContent = st.level === 'normal' ? 'Within normal range' : st.level === 'warning' ? 'Outside normal band' : 'Critical â€” check patient';
+    $('#' + key + 'State').textContent = st.level === 'normal' ? 'Within normal range' : st.level === 'warning' ? 'Outside normal band' : 'Critical — check patient';
     $('#' + key + 'Delta').textContent = deltaText(key, s.history[key]);
     const color = st.level === 'critical' ? '#fb7185' : st.level === 'warning' ? '#fbbf24' : base[key];
     drawSpark($('#' + key + 'Spark'), s.history[key], color);
-    $('#g-' + key).textContent = (key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key])) + (key === 'hr' ? ' bpm' : key === 'spo2' ? ' %' : ' Â°F');
+    $('#g-' + key).textContent = (key === 'temp' ? s.values[key].toFixed(1) : Math.round(s.values[key])) + (key === 'hr' ? ' bpm' : key === 'spo2' ? ' %' : ' °F');
     const ranges = { hr: [40, 160], spo2: [84, 100], temp: [94, 106] };
     const pct = Math.max(1, Math.min(99, ((s.values[key] - ranges[key][0]) / (ranges[key][1] - ranges[key][0])) * 100));
     $('#pin-' + key).style.left = pct + '%';
@@ -566,7 +566,7 @@
     if (s.overall.level === 'normal') { alert.hidden = true; return; }
     alert.hidden = false;
     alert.className = 'alert' + (s.overall.level === 'critical' ? ' critical' : '');
-    $('#alertTitle').textContent = s.overall.level === 'critical' ? 'Critical reading â€” check patient now.' : 'Reading outside the normal band.';
+    $('#alertTitle').textContent = s.overall.level === 'critical' ? 'Critical reading — check patient now.' : 'Reading outside the normal band.';
     $('#alertNote').textContent = s.overall.level === 'critical'
       ? 'Alarm is active. Verify sensors and attend to the patient.'
       : 'Monitoring closely. Alarm arms after 3 seconds.';
