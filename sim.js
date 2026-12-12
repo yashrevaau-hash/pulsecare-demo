@@ -34,6 +34,8 @@
   let lastExternalAt = 0;
   let contact = null;
   let lastContact = null;
+  let lastPacketAt = 0;
+  let lastIngestAt = 0;
   try { sensor = localStorage.getItem('pulsecare-sensor-connected') === '1'; } catch (err) { sensor = false; }
 
   const values = { hr: 0, spo2: 0, temp: 0 };
@@ -155,6 +157,7 @@
       sensor,
       external,
       contact,
+      lastPacketAt,
       now: new Date(),
       battery: Math.round(battery),
       connected: !idle,
@@ -173,7 +176,7 @@
   function update() {
     tick += 1;
     if (external) {
-      if (Date.now() - lastExternalAt > 15000) {
+      if (Date.now() - lastExternalAt > 90000) {
         external = false;
         sensor = false;
         contact = null;
@@ -337,10 +340,14 @@
   function ingestReading(payload) {
     if (!payload || typeof payload !== 'object') return;
     const source = payload.reading && typeof payload.reading === 'object' ? payload.reading : payload;
+    let receivedAt = Date.now();
     if (payload.at) {
-      const receivedAt = Date.parse(payload.at);
-      if (Number.isFinite(receivedAt) && Date.now() - receivedAt > 15000) return;
+      const parsedAt = Date.parse(payload.at);
+      if (Number.isFinite(parsedAt)) receivedAt = parsedAt;
     }
+    if (receivedAt <= lastIngestAt) return;
+    lastIngestAt = receivedAt;
+    lastPacketAt = Date.now();
     const readNumber = (key) => {
       if (source[key] === undefined || source[key] === null || source[key] === '') return null;
       const n = Number(source[key]);
@@ -460,14 +467,18 @@
   syncButtons();
 
   if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) {
-    try {
-      fetch('https://s20zb4zf-3000.inc1.devtunnels.ms/api/vitals', { cache: 'no-store' })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (data && data.reading) ingestReading({ reading: data.reading, at: data.at });
-        })
-        .catch(() => { /* sensor offline */ });
-    } catch (err) { /* ignore */ }
+    const loadLatestReading = () => {
+      try {
+        fetch('https://s20zb4zf-3000.inc1.devtunnels.ms/api/vitals', { cache: 'no-store' })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (data && data.reading) ingestReading({ reading: data.reading, at: data.at });
+          })
+          .catch(() => { /* sensor offline */ });
+      } catch (err) { /* ignore */ }
+    };
+    loadLatestReading();
+    setInterval(loadLatestReading, 2000);
     try {
       const stream = new EventSource('https://s20zb4zf-3000.inc1.devtunnels.ms/api/events');
       stream.addEventListener('vitals', (event) => {

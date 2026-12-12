@@ -1153,11 +1153,17 @@
     const deleteActive = $('#deleteActivePatient');
     if (deleteActive) deleteActive.hidden = !s.patient;
     const telemetryNote = $('#telemetryNote');
-    if (telemetryNote) telemetryNote.textContent = noContact
-      ? 'Sensor connected Â· waiting for finger contact'
-      : s.idle
-      ? (s.idleReason === 'no-sensor' ? 'Sensor not connected Â· telemetry idle' : 'No patient Â· telemetry idle')
-      : 'Telemetry connected Â· debounce 3s';
+    if (telemetryNote) {
+      const packetAge = s.lastPacketAt ? Math.max(0, Math.round((Date.now() - s.lastPacketAt) / 1000)) : null;
+      const ageText = packetAge === null ? '' : ' Â· last packet ' + packetAge + 's ago';
+      telemetryNote.textContent = noContact
+        ? 'Sensor connected' + ageText + ' Â· waiting for finger contact'
+        : !s.idle && s.external
+        ? 'Live sensor' + ageText + ' Â· debounce 3s'
+        : s.idle
+        ? (s.idleReason === 'no-sensor' ? 'Sensor not connected Â· telemetry idle' : 'No patient Â· telemetry idle')
+        : 'Telemetry connected Â· debounce 3s';
+    }
     updateActivePatient(s.patient, s.sensor);
     ['hr', 'spo2', 'temp'].forEach((key) => updateVital(key, s));
     updateStatus(s);
